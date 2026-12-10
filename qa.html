@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tanya & Jawab Aspirasi - RAT Koperasi SAI</title>
+  <title>Tanya & Jawab Aspirasi - RAT KOPKARSAI</title>
+  <link rel="icon" type="image/png" href="logo.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -15,10 +16,10 @@
 
   <header class="main-header">
     <div class="container brand">
-      <div class="brand-logo">SAI</div>
+      <img src="logo.png" alt="Logo KOPKARSAI" class="brand-logo-img" onerror="this.style.display='none'" />
       <div>
         <h1>Tanya & Jawab Aspirasi RAT</h1>
-        <p class="subtitle">Koperasi Konsumen Usaha Bersama SAI</p>
+        <p class="subtitle">Sampaikan Pertanyaan atau Usulan Resmi Sidang RAT</p>
       </div>
     </div>
   </header>
@@ -29,134 +30,173 @@
     </div>
   </div>
 
-  <main class="container main-content">
+  <main class="container sub-page-content">
+    <!-- FORM KIRIM PERTANYAAN (LANGSUNG TANPA REGISTRASI) -->
     <div class="card">
-      <h2>Sampaikan Pertanyaan / Usulan</h2>
-      <p class="muted">Khusus anggota yang telah melakukan registrasi kehadiran RAT.</p>
-      <form id="formKirimQa" class="mt-1">
-        <div class="form-group">
-          <label>Topik / Bidang</label>
-          <select id="qaTopik" class="form-control">
-            <option value="Laporan Keuangan & SHU">Laporan Keuangan & SHU</option>
-            <option value="Unit Usaha & Toko">Unit Usaha & Toko</option>
-            <option value="Simpan Pinjam">Simpan Pinjam</option>
-            <option value="Rencana Kerja & Usulan Umum">Rencana Kerja & Usulan Umum</option>
-          </select>
+      <h3>Kirim Pertanyaan / Aspirasi</h3>
+      <p class="small muted mt-1">Isi Nama dan NIK Anda. Untuk menjaga privasi, Nama dan NIK Anda akan disensor (<code>***</code>) pada tampilan peserta umum dan hanya terlihat lengkap oleh Admin/Pengurus.</p>
+
+      <form id="formQa" class="mt-1">
+        <div class="admin-grid">
+          <div class="form-group">
+            <label for="qaNama">Nama Lengkap</label>
+            <input type="text" id="qaNama" class="form-control" required placeholder="Masukkan nama lengkap Anda" />
+          </div>
+          <div class="form-group">
+            <label for="qaNik">NIK Anggota</label>
+            <input type="text" id="qaNik" class="form-control" required placeholder="Masukkan NIK Anda" />
+          </div>
         </div>
         <div class="form-group">
-          <label>Pertanyaan / Aspirasi Anda</label>
-          <textarea id="qaIsi" class="form-control" rows="3" placeholder="Tuliskan pertanyaan Anda..." required></textarea>
+          <label for="qaText">Pertanyaan atau Usulan RAT</label>
+          <textarea id="qaText" class="form-control" rows="3" required placeholder="Tuliskan pertanyaan atau masukan Anda untuk dibahas dalam RAT..."></textarea>
         </div>
-        <button type="submit" class="btn btn-primary">Kirim ke Moderator</button>
+        <button type="submit" class="btn btn-primary">📩 Kirim Pertanyaan</button>
       </form>
+      <p id="qaFeedback" class="mt-1"></p>
     </div>
 
+    <!-- DAFTAR TANYA JAWAB -->
     <div class="card">
       <div class="flex-between">
-        <h3>Pertanyaan Terpilih & Jawaban Pengurus</h3>
-        <button id="btnRefreshQa" class="btn btn-outline">🔄 Refresh</button>
+        <h3>Daftar Pertanyaan & Jawaban Pengurus</h3>
+        <button id="btnRefreshQa" class="btn btn-outline btn-sm">🔄 Refresh</button>
       </div>
-      <div id="qaPublicList" class="qa-list">
+      <div id="qaListContainer" class="qa-list">
         <p class="muted">Memuat daftar pertanyaan...</p>
       </div>
     </div>
-
-    <!-- PANEL ADMIN -->
-    <div class="card admin-panel admin-only hidden">
-      <div class="flex-between">
-        <h3>⚙️ [Admin] Moderasi Pertanyaan Masuk</h3>
-        <button id="btnAdminLoadAllQa" class="btn btn-secondary">Muat Semua Antrean</button>
-      </div>
-      <div id="qaAdminList" class="qa-list mt-1"></div>
-    </div>
   </main>
 
+  <footer class="main-footer">
+    <p>&copy; 2026 Koperasi Konsumen Usaha Bersama SAI (KOPKARSAI) &bull; <strong>k-kubsai.my.id</strong></p>
+  </footer>
+
   <script type="module">
-    import { auth, db, initGlobalAuth } from "./firebase-config.js";
+    import { db, initGlobalAuth } from "./firebase-config.js";
     import { ref, get, push, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    document.getElementById("formKirimQa").addEventListener("submit", async (e) => {
+    let isAdminUser = false;
+
+    initGlobalAuth((adminState) => {
+      isAdminUser = adminState;
+      loadQaList();
+    });
+
+    // Fungsi sensor Nama & NIK dengan tanda "*" untuk tampilan guest
+    function maskText(str, visiblePrefix = 2) {
+      const clean = String(str || "").trim();
+      if (!clean) return "***";
+      return clean.split(" ").map(word => {
+        if (word.length <= visiblePrefix) return word[0] + "*".repeat(Math.max(2, word.length - 1));
+        return word.slice(0, visiblePrefix) + "*".repeat(word.length - visiblePrefix);
+      }).join(" ");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Kirim Pertanyaan
+    document.getElementById("formQa").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const member = JSON.parse(localStorage.getItem("rat_sai_member") || "null");
-      if (!member || !member.hadir) {
-        alert("Silakan lakukan registrasi kehadiran terlebih dahulu sebelum mengirim pertanyaan.");
-        return (window.location.href = "registrasi.html");
-      }
-      const topik = document.getElementById("qaTopik").value;
-      const isi = document.getElementById("qaIsi").value.trim();
-      if (!isi) return;
+      const nama = document.getElementById("qaNama").value.trim();
+      const nik = document.getElementById("qaNik").value.trim().toUpperCase();
+      const pertanyaan = document.getElementById("qaText").value.trim();
+      if (!nama || !nik || !pertanyaan) return;
 
       await push(ref(db, "qa"), {
-        nik: member.nik, nama: member.nama, divisi: member.divisi,
-        topik, isi, jawaban: "", status: "pending",
-        waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+        nama,
+        nik,
+        pertanyaan,
+        jawaban: "",
+        waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+        createdAt: Date.now()
       });
-      document.getElementById("qaIsi").value = "";
-      alert("Pertanyaan terkirim ke moderator!");
-      if (auth.currentUser) loadAdminQa();
+
+      document.getElementById("qaText").value = "";
+      const fb = document.getElementById("qaFeedback");
+      fb.textContent = "✓ Pertanyaan Anda berhasil dikirim dan langsung tampil di forum.";
+      fb.className = "text-success mt-1";
+      loadQaList();
     });
 
-    async function loadPublicQa() {
-      const container = document.getElementById("qaPublicList");
+    async function loadQaList() {
       const snap = await get(ref(db, "qa"));
-      const approved = [];
+      const container = document.getElementById("qaListContainer");
+      const items = [];
+
       if (snap.exists()) {
-        snap.forEach(c => { if (c.val().status === "approved") approved.push(c.val()); });
+        snap.forEach(c => items.push({ id: c.key, ...c.val() }));
       }
-      container.innerHTML = approved.length ? approved.map(q => `
-        <div class="qa-item">
-          <div class="flex-between">
-            <span class="badge badge-primary">${q.topik}</span>
-            <span class="small muted">${q.nama} (${q.divisi}) &bull; ${q.waktu}</span>
+      items.reverse(); // Terbaru di atas
+
+      if (!items.length) {
+        container.innerHTML = `<p class="muted">Belum ada pertanyaan yang masuk.</p>`;
+        return;
+      }
+
+      container.innerHTML = items.map(q => {
+        const displayNama = isAdminUser ? escapeHtml(q.nama) : escapeHtml(maskText(q.nama, 2));
+        const displayNik = isAdminUser ? escapeHtml(q.nik) : escapeHtml(maskText(q.nik, 2));
+        const hasAnswer = Boolean(q.jawaban && q.jawaban.trim());
+
+        return `
+          <div class="qa-item">
+            <div class="flex-between">
+              <div>
+                <strong>${displayNama}</strong>
+                <span class="small muted"> (NIK: ${displayNik}) &bull; ${q.waktu || ""}</span>
+              </div>
+              <span class="badge ${hasAnswer ? "badge-success" : "badge-warning"}">
+                ${hasAnswer ? "✓ Sudah Dijawab" : "Menunggu Jawaban"}
+              </span>
+            </div>
+
+            <p class="mt-1" style="font-size:0.98rem;">${escapeHtml(q.pertanyaan)}</p>
+
+            ${hasAnswer ? `
+              <div class="qa-answer">
+                <strong>Jawaban Pengurus / Panitia:</strong><br/>
+                <span>${escapeHtml(q.jawaban)}</span>
+              </div>
+            ` : ""}
+
+            ${isAdminUser ? `
+              <div style="margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+                <label class="small" style="font-weight:700; color:#92400e;">[Admin] Tulis / Edit Jawaban Resmi:</label>
+                <div class="input-row mt-1">
+                  <input type="text" id="ansInput_${q.id}" class="form-control" value="${escapeHtml(q.jawaban || "")}" placeholder="Ketik jawaban pengurus di sini..." />
+                  <button type="button" class="btn btn-success btn-sm" onclick="saveQaAnswer('${q.id}')">Simpan Jawaban</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteQaItem('${q.id}')">Hapus</button>
+                </div>
+              </div>
+            ` : ""}
           </div>
-          <p class="mt-1"><strong>Q:</strong> ${q.isi}</p>
-          ${q.jawaban ? `<div class="qa-answer"><strong>Jawaban:</strong> ${q.jawaban}</div>` : ""}
-        </div>
-      `).join("") : `<p class="muted">Belum ada pertanyaan yang ditampilkan moderator.</p>`;
+        `;
+      }).join("");
     }
 
-    async function loadAdminQa() {
-      if (!auth.currentUser) return;
-      const container = document.getElementById("qaAdminList");
-      const snap = await get(ref(db, "qa"));
-      if (!snap.exists()) { container.innerHTML = `<p class="muted">Belum ada pertanyaan masuk.</p>`; return; }
-      const list = [];
-      snap.forEach(c => list.push({ id: c.key, ...c.val() }));
-
-      container.innerHTML = list.reverse().map(q => `
-        <div class="qa-item">
-          <div class="flex-between">
-            <span><strong>${q.nama}</strong> (${q.nik} - ${q.divisi}) | <em>${q.topik}</em></span>
-            <span class="badge ${q.status === 'approved' ? 'badge-success' : 'badge-warning'}">${q.status}</span>
-          </div>
-          <p class="mt-1">${q.isi}</p>
-          <div class="input-row mt-1">
-            <input type="text" id="ans-${q.id}" class="form-control" value="${q.jawaban || ''}" placeholder="Ketik jawaban pengurus..." />
-            <button class="btn btn-success btn-sm" onclick="approveQa('${q.id}')">Tampilkan</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteQa('${q.id}')">Hapus</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    window.approveQa = async (id) => {
-      const jawaban = document.getElementById(`ans-${id}`).value.trim();
-      await update(ref(db, `qa/${id}`), { status: "approved", jawaban });
-      loadAdminQa(); loadPublicQa();
+    window.saveQaAnswer = async (id) => {
+      const input = document.getElementById(`ansInput_${id}`);
+      if (!input) return;
+      const jawaban = input.value.trim();
+      await update(ref(db, `qa/${id}`), { jawaban });
+      alert("✓ Jawaban berhasil disimpan dan langsung tampil di halaman peserta!");
+      loadQaList();
     };
-    window.deleteQa = async (id) => {
+
+    window.deleteQaItem = async (id) => {
       if (!confirm("Hapus pertanyaan ini?")) return;
       await remove(ref(db, `qa/${id}`));
-      loadAdminQa(); loadPublicQa();
+      loadQaList();
     };
 
-    document.getElementById("btnRefreshQa").addEventListener("click", loadPublicQa);
-    document.getElementById("btnAdminLoadAllQa").addEventListener("click", loadAdminQa);
-
-    initGlobalAuth((isAdmin) => {
-      loadPublicQa();
-      if (isAdmin) loadAdminQa();
-    });
+    document.getElementById("btnRefreshQa").addEventListener("click", loadQaList);
   </script>
 </body>
 </html>
