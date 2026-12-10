@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registrasi Peserta - RAT Koperasi SAI</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <div id="adminBanner" class="admin-banner hidden">
+    <span>🔐 <strong>MODE ADMIN AKTIF</strong> (<span id="adminEmailLabel"></span>)</span>
+    <button id="btnLogoutGlobal" class="btn btn-sm btn-danger">Logout Admin</button>
+  </div>
+
+  <header class="main-header">
+    <div class="container brand">
+      <div class="brand-logo">SAI</div>
+      <div>
+        <h1>Registrasi Peserta RAT</h1>
+        <p class="subtitle">Koperasi Konsumen Usaha Bersama SAI</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="sub-nav">
+    <div class="container">
+      <a href="index.html" class="back-link">&larr; Kembali ke Halaman Utama</a>
+    </div>
+  </div>
+
+  <main class="container main-content">
+    <div class="card">
+      <div class="flex-between">
+        <h2>Form Kehadiran Anggota</h2>
+        <span id="regStatusBadge" class="badge badge-success">Registrasi Dibuka</span>
+      </div>
+      <p class="muted">Masukkan NIK Anda untuk memverifikasi keanggotaan koperasi dan mencatat kehadiran resmi.</p>
+
+      <div id="regClosedAlert" class="alert hidden">
+        Sesi registrasi mandiri sedang ditutup oleh panitia. Silakan hubungi meja registrasi.
+      </div>
+
+      <div id="regStep1" class="mt-1">
+        <div class="form-group">
+          <label for="inputRegNik">Nomor Induk Karyawan (NIK)</label>
+          <div class="input-row">
+            <input type="text" id="inputRegNik" class="form-control" placeholder="Ketik NIK Anda..." />
+            <button id="btnCekNik" class="btn btn-primary">Cek NIK</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="regStep2" class="verify-box hidden">
+        <h4>Data Anggota Ditemukan:</h4>
+        <table class="info-table">
+          <tr><td>NIK</td><td><strong id="verNik"></strong></td></tr>
+          <tr><td>Nama Lengkap</td><td><strong id="verNama"></strong></td></tr>
+          <tr><td>Divisi / Bagian</td><td><strong id="verDivisi"></strong></td></tr>
+          <tr><td>Status Kehadiran</td><td id="verStatus"></td></tr>
+        </table>
+
+        <div id="verFormFields">
+          <div class="form-group hidden" id="groupVerKode">
+            <label for="inputVerKode">Kode Verifikasi (Tanggal Lahir / PIN Koperasi)</label>
+            <input type="text" id="inputVerKode" class="form-control" placeholder="Masukkan kode verifikasi..." />
+          </div>
+          <div class="form-group">
+            <label for="inputVerWa">Nomor WhatsApp Aktif</label>
+            <input type="tel" id="inputVerWa" class="form-control" placeholder="Contoh: 081234567890" />
+          </div>
+          <div class="btn-group">
+            <button id="btnConfirmHadir" class="btn btn-success">✓ Konfirmasi Kehadiran RAT</button>
+            <button id="btnCancelReg" class="btn btn-outline">Batal</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL ADMIN -->
+    <div class="card admin-panel admin-only hidden">
+      <h3>⚙️ [Admin] Master Data Anggota & Meja Registrasi</h3>
+      <div class="admin-grid">
+        <div class="sub-box">
+          <h4>1. Upload Master Anggota (.xlsx)</h4>
+          <p class="small muted">Kolom wajib: <code>NIK</code>, <code>NAMA</code>, <code>DIVISI</code>. Opsional: <code>KODE</code>.</p>
+          <input type="file" id="fileMasterExcel" accept=".xlsx,.xls" class="form-control mt-1" />
+          <div class="btn-group">
+            <button id="btnUploadMaster" class="btn btn-primary">Upload Excel</button>
+            <button id="btnDownloadTemplateMember" class="btn btn-outline">Template Excel</button>
+          </div>
+        </div>
+
+        <div class="sub-box">
+          <h4>2. Kontrol Sesi & Scan RFID Panitia</h4>
+          <button id="btnToggleRegOpen" class="btn btn-secondary mb-1">Buka / Tutup Registrasi Mandiri</button>
+          <div class="form-group mt-1">
+            <label class="small">Scan RFID / Input Cepat NIK (Otomatis Hadir):</label>
+            <div class="input-row">
+              <input type="text" id="admQuickScanNik" class="form-control" placeholder="Scan Kartu / NIK..." />
+              <button id="btnAdmQuickHadir" class="btn btn-success">Hadir</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { db, initGlobalAuth } from "./firebase-config.js";
+    import { ref, get, set, update, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    initGlobalAuth();
+
+    let regOpen = true;
+    let currentCandidate = null;
+
+    async function loadRegConfig() {
+      const snap = await get(ref(db, "config/regOpen"));
+      regOpen = snap.exists() ? snap.val() : true;
+      document.getElementById("regStatusBadge").textContent = regOpen ? "Registrasi Dibuka" : "Registrasi Ditutup";
+      document.getElementById("regStatusBadge").className = `badge ${regOpen ? "badge-success" : "badge-warning"}`;
+      document.getElementById("regClosedAlert").classList.toggle("hidden", regOpen);
+      document.getElementById("regStep1").classList.toggle("hidden", !regOpen);
+    }
+
+    document.getElementById("btnToggleRegOpen").addEventListener("click", async () => {
+      regOpen = !regOpen;
+      await update(ref(db, "config"), { regOpen });
+      await loadRegConfig();
+    });
+
+    async function cekNik() {
+      const nik = document.getElementById("inputRegNik").value.trim().toUpperCase();
+      if (!nik) return alert("Masukkan NIK terlebih dahulu.");
+      const snap = await get(ref(db, `members/${nik}`));
+      if (!snap.exists()) return alert("NIK tidak ditemukan dalam database anggota koperasi.");
+
+      currentCandidate = snap.val();
+      document.getElementById("verNik").textContent = currentCandidate.nik;
+      document.getElementById("verNama").textContent = currentCandidate.nama;
+      document.getElementById("verDivisi").textContent = currentCandidate.divisi;
+
+      const verStatus = document.getElementById("verStatus");
+      const verFields = document.getElementById("verFormFields");
+      if (currentCandidate.hadir) {
+        verStatus.innerHTML = `<span class="badge badge-success">Sudah Hadir (${currentCandidate.waktuHadir || "-"})</span>`;
+        verFields.classList.add("hidden");
+        localStorage.setItem("rat_sai_member", JSON.stringify(currentCandidate));
+      } else {
+        verStatus.innerHTML = `<span class="badge badge-warning">Belum Registrasi</span>`;
+        verFields.classList.remove("hidden");
+        document.getElementById("groupVerKode").classList.toggle("hidden", !currentCandidate.kode);
+      }
+      document.getElementById("regStep2").classList.remove("hidden");
+    }
+
+    document.getElementById("btnCekNik").addEventListener("click", cekNik);
+    document.getElementById("inputRegNik").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); cekNik(); } });
+    document.getElementById("btnCancelReg").addEventListener("click", () => document.getElementById("regStep2").classList.add("hidden"));
+
+    document.getElementById("btnConfirmHadir").addEventListener("click", async () => {
+      if (!currentCandidate) return;
+      if (currentCandidate.kode) {
+        const kode = document.getElementById("inputVerKode").value.trim();
+        if (kode !== String(currentCandidate.kode).trim()) return alert("Kode verifikasi salah.");
+      }
+      const wa = document.getElementById("inputVerWa").value.trim() || "-";
+      const waktuHadir = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const updated = { ...currentCandidate, hadir: true, wa, waktuHadir };
+
+      await set(ref(db, `members/${currentCandidate.nik}`), updated);
+      await runTransaction(ref(db, "stats/hadirCount"), (c) => (c || 0) + 1);
+
+      localStorage.setItem("rat_sai_member", JSON.stringify(updated));
+      alert(`✓ Kehadiran tercatat untuk ${currentCandidate.nama}!`);
+      window.location.href = "index.html";
+    });
+
+    // Admin Upload & Scan
+    document.getElementById("btnDownloadTemplateMember").addEventListener("click", () => {
+      const ws = XLSX.utils.json_to_sheet([
+        { NIK: "100201", NAMA: "BUDI SANTOSO", DIVISI: "PRODUKSI", KODE: "15081995" },
+        { NIK: "100202", NAMA: "SITI AMINAH", DIVISI: "ENGINEERING", KODE: "" }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "MasterAnggota");
+      XLSX.writeFile(wb, "Template_Master_Anggota_RAT.xlsx");
+    });
+
+    document.getElementById("btnUploadMaster").addEventListener("click", async () => {
+      const file = document.getElementById("fileMasterExcel").files[0];
+      if (!file) return alert("Pilih file Excel terlebih dahulu.");
+      const wb = XLSX.read(await file.arrayBuffer());
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      const membersObj = {};
+      let count = 0;
+      rows.forEach(r => {
+        const nik = String(r.NIK || r.nik || "").trim().toUpperCase();
+        const nama = String(r.NAMA || r.nama || "").trim();
+        const divisi = String(r.DIVISI || r.divisi || "UMUM").trim();
+        const kode = String(r.KODE || r.kode || "").trim();
+        if (nik && nama) {
+          membersObj[nik] = { nik, nama, divisi, kode, hadir: false };
+          count++;
+        }
+      });
+      await set(ref(db, "members"), membersObj);
+      await set(ref(db, "stats"), { totalCount: count, hadirCount: 0 });
+      alert(`Berhasil mengunggah ${count} data anggota!`);
+    });
+
+    async function quickHadir() {
+      const el = document.getElementById("admQuickScanNik");
+      const nik = el.value.trim().toUpperCase();
+      if (!nik) return;
+      const snap = await get(ref(db, `members/${nik}`));
+      if (!snap.exists()) { el.value = ""; return alert(`NIK ${nik} tidak terdaftar!`); }
+      const m = snap.val();
+      if (m.hadir) { el.value = ""; return alert(`${m.nama} sudah hadir sebelumnya.`); }
+      await update(ref(db, `members/${nik}`), { hadir: true, waktuHadir: new Date().toLocaleTimeString("id-ID") });
+      await runTransaction(ref(db, "stats/hadirCount"), (c) => (c || 0) + 1);
+      el.value = "";
+      alert(`✓ Hadir: ${m.nama} (${m.divisi})`);
+    }
+    document.getElementById("btnAdmQuickHadir").addEventListener("click", quickHadir);
+    document.getElementById("admQuickScanNik").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); quickHadir(); } });
+
+    loadRegConfig();
+  </script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presensi & Kuorum - RAT Koperasi SAI</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <div id="adminBanner" class="admin-banner hidden">
+    <span>🔐 <strong>MODE ADMIN AKTIF</strong> (<span id="adminEmailLabel"></span>)</span>
+    <button id="btnLogoutGlobal" class="btn btn-sm btn-danger">Logout Admin</button>
+  </div>
+
+  <header class="main-header">
+    <div class="container brand">
+      <div class="brand-logo">SAI</div>
+      <div>
+        <h1>Presensi & Indikator Kuorum</h1>
+        <p class="subtitle">Koperasi Konsumen Usaha Bersama SAI</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="sub-nav">
+    <div class="container">
+      <a href="index.html" class="back-link">&larr; Kembali ke Halaman Utama</a>
+    </div>
+  </div>
+
+  <main class="container main-content">
+    <div class="card">
+      <div class="flex-between">
+        <div>
+          <h2>Rekap Kehadiran RAT</h2>
+          <p class="small muted" id="presensiLastUpdate">Memuat data...</p>
+        </div>
+        <button id="btnRefreshPresensi" class="btn btn-primary">🔄 Refresh Data Presensi</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">Total Anggota</span>
+          <strong class="stat-value" id="statTotalMember">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Anggota Hadir</span>
+          <strong class="stat-value text-success" id="statTotalHadir">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Persentase</span>
+          <strong class="stat-value" id="statPersenHadir">0%</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Status Kuorum (<span id="statTargetLabel">50</span>%)</span>
+          <strong class="stat-value" id="statStatusKuorum">-</strong>
+        </div>
+      </div>
+
+      <div class="progress-wrapper">
+        <div id="kuorumProgressBar" class="progress-bar" style="width: 0%;">0%</div>
+      </div>
+
+      <h3 class="mt-2">Kehadiran per Divisi / Bagian</h3>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr><th>Divisi</th><th>Terdaftar</th><th>Hadir</th><th>Persentase</th></tr>
+          </thead>
+          <tbody id="tbodyDivisiPresensi"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PANEL ADMIN -->
+    <div class="card admin-panel admin-only hidden">
+      <div class="flex-between">
+        <h3>⚙️ [Admin] Detail Daftar Anggota & Export</h3>
+        <button id="btnExportPresensiExcel" class="btn btn-success">📥 Export Excel (.xlsx)</button>
+      </div>
+      <div class="form-group mt-1">
+        <input type="text" id="admSearchMember" class="form-control" placeholder="Cari NIK, Nama, atau Divisi..." />
+      </div>
+      <div class="table-responsive max-h-300">
+        <table class="data-table">
+          <thead>
+            <tr><th>NIK</th><th>Nama</th><th>Divisi</th><th>No. WA</th><th>Status</th><th>Waktu Hadir</th></tr>
+          </thead>
+          <tbody id="tbodyAdminMembers"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { db, initGlobalAuth } from "./firebase-config.js";
+    import { ref, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    initGlobalAuth();
+    let cachedList = [];
+    let targetKuorum = 50;
+
+    async function refreshPresensi() {
+      const btn = document.getElementById("btnRefreshPresensi");
+      btn.disabled = true;
+      btn.textContent = "Memuat...";
+      try {
+        const [cfgSnap, memSnap] = await Promise.all([
+          get(ref(db, "config/targetKuorum")),
+          get(ref(db, "members"))
+        ]);
+        if (cfgSnap.exists()) targetKuorum = Number(cfgSnap.val()) || 50;
+        document.getElementById("statTargetLabel").textContent = targetKuorum;
+
+        cachedList = [];
+        let total = 0, hadir = 0;
+        const divMap = {};
+
+        if (memSnap.exists()) {
+          memSnap.forEach(c => {
+            const m = c.val();
+            cachedList.push(m);
+            total++;
+            if (!divMap[m.divisi]) divMap[m.divisi] = { total: 0, hadir: 0 };
+            divMap[m.divisi].total++;
+            if (m.hadir) { hadir++; divMap[m.divisi].hadir++; }
+          });
+        }
+
+        const persen = total > 0 ? ((hadir / total) * 100).toFixed(1) : 0;
+        const isKuorum = Number(persen) >= targetKuorum && total > 0;
+
+        document.getElementById("statTotalMember").textContent = total;
+        document.getElementById("statTotalHadir").textContent = hadir;
+        document.getElementById("statPersenHadir").textContent = `${persen}%`;
+        const stEl = document.getElementById("statStatusKuorum");
+        stEl.textContent = isKuorum ? "TERCAPAI" : "BELUM";
+        stEl.className = `stat-value ${isKuorum ? "text-success" : "text-danger"}`;
+
+        const bar = document.getElementById("kuorumProgressBar");
+        bar.style.width = `${Math.min(100, persen)}%`;
+        bar.textContent = `${persen}%`;
+
+        document.getElementById("tbodyDivisiPresensi").innerHTML = Object.keys(divMap).sort().map(div => {
+          const d = divMap[div];
+          const p = d.total > 0 ? ((d.hadir / d.total) * 100).toFixed(1) : 0;
+          return `<tr><td><strong>${div}</strong></td><td>${d.total}</td><td>${d.hadir}</td><td>${p}%</td></tr>`;
+        }).join("") || `<tr><td colspan="4" class="text-center muted">Belum ada data anggota.</td></tr>`;
+
+        renderAdminTable(cachedList);
+        document.getElementById("presensiLastUpdate").textContent = `Terakhir diperbarui: ${new Date().toLocaleTimeString("id-ID")} WIB`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔄 Refresh Data Presensi";
+      }
+    }
+
+    function renderAdminTable(list) {
+      document.getElementById("tbodyAdminMembers").innerHTML = list.slice(0, 400).map(m => `
+        <tr>
+          <td>${m.nik}</td><td>${m.nama}</td><td>${m.divisi}</td><td>${m.wa || "-"}</td>
+          <td>${m.hadir ? '<span class="badge badge-success">Hadir</span>' : '<span class="badge badge-warning">Belum</span>'}</td>
+          <td>${m.waktuHadir || "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("btnRefreshPresensi").addEventListener("click", refreshPresensi);
+    document.getElementById("admSearchMember").addEventListener("input", (e) => {
+      const q = e.target.value.toLowerCase();
+      renderAdminTable(cachedList.filter(m => m.nik.toLowerCase().includes(q) || m.nama.toLowerCase().includes(q) || m.divisi.toLowerCase().includes(q)));
+    });
+
+    document.getElementById("btnExportPresensiExcel").addEventListener("click", () => {
+      if (!cachedList.length) return alert("Data kosong.");
+      const rows = cachedList.map((m, i) => ({
+        NO: i + 1, NIK: m.nik, NAMA: m.nama, DIVISI: m.divisi, NO_WA: m.wa || "-",
+        STATUS: m.hadir ? "HADIR" : "TIDAK HADIR", WAKTU_HADIR: m.waktuHadir || "-"
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "PresensiRAT");
+      XLSX.writeFile(wb, "Rekap_Presensi_RAT_SAI.xlsx");
+    });
+
+    refreshPresensi();
+  </script>
+</body>
+</html>

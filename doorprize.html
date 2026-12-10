@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doorprize RAT - Koperasi SAI</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <div id="adminBanner" class="admin-banner hidden">
+    <span>🔐 <strong>MODE ADMIN AKTIF</strong> (<span id="adminEmailLabel"></span>)</span>
+    <button id="btnLogoutGlobal" class="btn btn-sm btn-danger">Logout Admin</button>
+  </div>
+
+  <header class="main-header">
+    <div class="container brand">
+      <div class="brand-logo">SAI</div>
+      <div>
+        <h1>Doorprize RAT Koperasi SAI</h1>
+        <p class="subtitle">Koperasi Konsumen Usaha Bersama SAI</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="sub-nav">
+    <div class="container">
+      <a href="index.html" class="back-link">&larr; Kembali ke Halaman Utama</a>
+    </div>
+  </div>
+
+  <main class="container main-content">
+    <div class="card">
+      <div class="flex-between">
+        <div>
+          <h2>Panggung & Daftar Pemenang Doorprize</h2>
+          <p class="muted">Khusus peserta yang telah tercatat hadir RAT.</p>
+        </div>
+        <button id="btnRefreshDoorprize" class="btn btn-primary">🔄 Refresh Pemenang</button>
+      </div>
+
+      <div class="draw-stage">
+        <div class="draw-badge" id="dpCurrentBatchLabel">MENUNGGU SESI UNDIAN</div>
+        <img id="dpCurrentPrizeImg" src="" alt="Hadiah" class="prize-img hidden" />
+        <h3 id="dpCurrentPrizeName">Siap Mengundi Doorprize RAT</h3>
+        <div class="draw-roll-box">
+          <div id="dpRollNik" class="roll-nik">--------</div>
+          <div id="dpRollNama" class="roll-nama">---</div>
+          <div id="dpRollDivisi" class="roll-divisi">-</div>
+        </div>
+      </div>
+
+      <h3 class="mt-2">Daftar Pemenang</h3>
+      <div class="form-group mt-1">
+        <input type="text" id="dpSearchWinner" class="form-control" placeholder="Cari NIK atau Nama pemenang..." />
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr><th>No</th><th>NIK</th><th>Nama</th><th>Divisi</th><th>Hadiah</th><th>Gambar</th><th>Status</th></tr>
+          </thead>
+          <tbody id="tbodyWinners"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PANEL ADMIN -->
+    <div class="card admin-panel admin-only hidden">
+      <h3>⚙️ [Admin] Operator & Pengaturan Doorprize</h3>
+      <div class="admin-grid">
+        <div class="sub-box">
+          <h4>1. Upload Daftar Hadiah (.xlsx)</h4>
+          <p class="small muted">Kolom wajib: <code>BATCH</code>, <code>HADIAH</code>, <code>STOK</code>. Opsional: <code>GAMBAR_URL</code>.</p>
+          <input type="file" id="filePrizeExcel" accept=".xlsx,.xls" class="form-control mt-1" />
+          <div class="btn-group">
+            <button id="btnUploadPrizes" class="btn btn-primary">Upload Hadiah</button>
+            <button id="btnDownloadTemplatePrize" class="btn btn-outline">Template Excel</button>
+          </div>
+        </div>
+
+        <div class="sub-box">
+          <h4>2. Eksekusi Undian (Jeda 3 Detik)</h4>
+          <div class="form-group mt-1">
+            <label>Pilih Batch / Hadiah:</label>
+            <select id="admSelectPrize" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label>Jumlah Tarik Sekaligus:</label>
+            <input type="number" id="admDrawCount" class="form-control" value="1" min="1" max="20" />
+          </div>
+          <button id="btnStartDraw" class="btn btn-success btn-lg">🎰 MULAI UNDI SEKARANG</button>
+        </div>
+      </div>
+
+      <div class="admin-grid mt-2">
+        <div class="sub-box">
+          <h4>3. Verifikasi Klaim (Scan RFID / Input NIK)</h4>
+          <div class="input-row mt-1">
+            <input type="text" id="admClaimNik" class="form-control" placeholder="Scan Kartu / NIK..." />
+            <button id="btnVerifyClaim" class="btn btn-success">✓ Klaim</button>
+          </div>
+        </div>
+
+        <div class="sub-box">
+          <h4>4. Laporan & Reset Data</h4>
+          <div class="btn-group">
+            <button id="btnExportWinnersExcel" class="btn btn-secondary">📥 Export Pemenang</button>
+            <button id="btnResetDoorprize" class="btn btn-danger">⚠️ Reset Undian</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Reset Berproteksi -->
+  <div id="resetModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="flex-between">
+        <h3 class="text-danger">Verifikasi Ulang Reset</h3>
+        <button id="btnCloseResetModal" class="btn-close">&times;</button>
+      </div>
+      <p class="small">Masukkan kembali Email & Password Admin untuk mereset data pemenang.</p>
+      <form id="formConfirmReset" class="mt-1">
+        <div class="form-group"><label>Email Admin</label><input type="email" id="resetEmail" class="form-control" required /></div>
+        <div class="form-group"><label>Password Admin</label><input type="password" id="resetPassword" class="form-control" required /></div>
+        <button type="submit" class="btn btn-danger w-100">Konfirmasi Reset</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { auth, db, initGlobalAuth } from "./firebase-config.js";
+    import { EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { ref, get, set, update, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    let prizesData = {}, winnersData = {}, isDrawing = false;
+
+    async function refreshDoorprize() {
+      const [pSnap, wSnap] = await Promise.all([get(ref(db, "doorprize/prizes")), get(ref(db, "doorprize/winners"))]);
+      prizesData = pSnap.exists() ? pSnap.val() : {};
+      winnersData = wSnap.exists() ? wSnap.val() : {};
+      populateDropdown();
+      renderWinners(document.getElementById("dpSearchWinner").value.trim().toLowerCase());
+    }
+
+    function populateDropdown() {
+      const sel = document.getElementById("admSelectPrize");
+      sel.innerHTML = Object.keys(prizesData).map(k => {
+        const p = prizesData[k];
+        const sisa = Number(p.stok) - Number(p.terpakai || 0);
+        return `<option value="${k}" ${sisa <= 0 ? "disabled" : ""}>[${p.batch}] ${p.hadiah} (Sisa: ${sisa}/${p.stok})</option>`;
+      }).join("") || `<option value="">Belum ada data hadiah</option>`;
+    }
+
+    function renderWinners(filter = "") {
+      const tbody = document.getElementById("tbodyWinners");
+      const isAdmin = !!auth.currentUser;
+      const list = Object.keys(winnersData).map(k => ({ id: k, ...winnersData[k] }))
+        .filter(w => w.nik.toLowerCase().includes(filter) || w.nama.toLowerCase().includes(filter) || w.hadiah.toLowerCase().includes(filter));
+
+      tbody.innerHTML = list.length ? list.map((w, i) => `
+        <tr>
+          <td>${i + 1}</td><td><strong>${w.nik}</strong></td><td>${w.nama}</td><td>${w.divisi}</td>
+          <td>${w.hadiah} <span class="small muted">(${w.batch})</span></td>
+          <td>${w.gambar ? `<img src="${w.gambar}" class="winner-thumb">` : "-"}</td>
+          <td>
+            ${w.claimed ? '<span class="badge badge-success">✓ Diklaim</span>' : '<span class="badge badge-warning">Belum</span>'}
+            ${isAdmin ? `<button class="btn btn-danger btn-sm" style="margin-left:6px;" onclick="disqualifyWinner('${w.id}')">Gugurkan</button>` : ""}
+          </td>
+        </tr>
+      `).join("") : `<tr><td colspan="7" class="text-center muted">Belum ada data pemenang.</td></tr>`;
+    }
+
+    document.getElementById("btnRefreshDoorprize").addEventListener("click", refreshDoorprize);
+    document.getElementById("dpSearchWinner").addEventListener("input", (e) => renderWinners(e.target.value.trim().toLowerCase()));
+
+    document.getElementById("btnDownloadTemplatePrize").addEventListener("click", () => {
+      const ws = XLSX.utils.json_to_sheet([{ BATCH: "BATCH 1", HADIAH: "Setrika Listrik", STOK: 5, GAMBAR_URL: "" }]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Hadiah");
+      XLSX.writeFile(wb, "Template_Hadiah_Doorprize.xlsx");
+    });
+
+    document.getElementById("btnUploadPrizes").addEventListener("click", async () => {
+      const file = document.getElementById("filePrizeExcel").files[0];
+      if (!file) return alert("Pilih file Excel hadiah.");
+      const wb = XLSX.read(await file.arrayBuffer());
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      const obj = {};
+      rows.forEach((r, idx) => {
+        const hadiah = String(r.HADIAH || r.hadiah || "").trim();
+        if (hadiah) {
+          obj[`prize_${idx + 1}`] = {
+            batch: String(r.BATCH || r.batch || "BATCH 1").trim(),
+            hadiah, stok: Number(r.STOK || r.stok || 1), terpakai: 0,
+            gambar: String(r.GAMBAR_URL || r.gambar_url || "").trim()
+          };
+        }
+      });
+      await set(ref(db, "doorprize/prizes"), obj);
+      await refreshDoorprize();
+      alert("Daftar hadiah diunggah!");
+    });
+
+    document.getElementById("btnStartDraw").addEventListener("click", async () => {
+      if (isDrawing) return;
+      const prizeKey = document.getElementById("admSelectPrize").value;
+      if (!prizeKey || !prizesData[prizeKey]) return alert("Pilih hadiah.");
+      const prize = prizesData[prizeKey];
+      const sisa = Number(prize.stok) - Number(prize.terpakai || 0);
+      const count = Math.min(Number(document.getElementById("admDrawCount").value) || 1, sisa);
+      if (sisa <= 0) return alert("Stok habis.");
+
+      const [mSnap, wSnap] = await Promise.all([get(ref(db, "members")), get(ref(db, "doorprize/winners"))]);
+      if (!mSnap.exists()) return alert("Data anggota kosong.");
+      const wonNiks = new Set(Object.values(wSnap.exists() ? wSnap.val() : {}).map(w => w.nik));
+      const pool = [];
+      mSnap.forEach(c => { const m = c.val(); if (m.hadir && !wonNiks.has(m.nik)) pool.push(m); });
+
+      if (pool.length < count) return alert(`Peserta hadir memenuhi syarat kurang (Sisa: ${pool.length}).`);
+
+      isDrawing = true;
+      document.getElementById("btnStartDraw").disabled = true;
+      document.getElementById("dpCurrentBatchLabel").textContent = prize.batch;
+      document.getElementById("dpCurrentPrizeName").textContent = prize.hadiah;
+      const img = document.getElementById("dpCurrentPrizeImg");
+      if (prize.gambar) { img.src = prize.gambar; img.classList.remove("hidden"); } else img.classList.add("hidden");
+
+      for (let i = 0; i < count; i++) {
+        await new Promise(res => {
+          const iv = setInterval(() => {
+            const r = pool[Math.floor(Math.random() * pool.length)];
+            document.getElementById("dpRollNik").textContent = r.nik;
+            document.getElementById("dpRollNama").textContent = r.nama;
+            document.getElementById("dpRollDivisi").textContent = r.divisi;
+          }, 75);
+          setTimeout(() => { clearInterval(iv); res(); }, 3000);
+        });
+
+        const chosen = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+        document.getElementById("dpRollNik").textContent = chosen.nik;
+        document.getElementById("dpRollNama").textContent = chosen.nama;
+        document.getElementById("dpRollDivisi").textContent = chosen.divisi;
+
+        await push(ref(db, "doorprize/winners"), {
+          nik: chosen.nik, nama: chosen.nama, divisi: chosen.divisi,
+          batch: prize.batch, hadiah: prize.hadiah, gambar: prize.gambar || "", prizeKey, claimed: false
+        });
+        prize.terpakai = Number(prize.terpakai || 0) + 1;
+        await update(ref(db, `doorprize/prizes/${prizeKey}`), { terpakai: prize.terpakai });
+        await refreshDoorprize();
+      }
+      isDrawing = false;
+      document.getElementById("btnStartDraw").disabled = false;
+    });
+
+    async function verifyClaim() {
+      const el = document.getElementById("admClaimNik");
+      const nik = el.value.trim().toUpperCase();
+      if (!nik) return;
+      const key = Object.keys(winnersData).find(k => winnersData[k].nik === nik);
+      if (!key) { el.value = ""; return alert(`NIK ${nik} bukan pemenang!`); }
+      await update(ref(db, `doorprize/winners/${key}`), { claimed: true });
+      el.value = "";
+      await refreshDoorprize();
+      alert(`✓ Klaim terverifikasi: ${winnersData[key].nama}`);
+    }
+    document.getElementById("btnVerifyClaim").addEventListener("click", verifyClaim);
+    document.getElementById("admClaimNik").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); verifyClaim(); } });
+
+    window.disqualifyWinner = async (id) => {
+      const w = winnersData[id];
+      if (!w || !confirm(`Gugurkan ${w.nama} (${w.hadiah})? Stok dikembalikan.`)) return;
+      if (w.prizeKey && prizesData[w.prizeKey]) {
+        await update(ref(db, `doorprize/prizes/${w.prizeKey}`), { terpakai: Math.max(0, Number(prizesData[w.prizeKey].terpakai || 1) - 1) });
+      }
+      await set(ref(db, `doorprize/winners/${id}`), null);
+      await refreshDoorprize();
+    };
+
+    document.getElementById("btnExportWinnersExcel").addEventListener("click", () => {
+      const rows = Object.values(winnersData).map((w, i) => ({
+        NO: i + 1, NIK: w.nik, NAMA: w.nama, DIVISI: w.divisi, BATCH: w.batch, HADIAH: w.hadiah, STATUS: w.claimed ? "DIKLAIM" : "BELUM"
+      }));
+      if (!rows.length) return alert("Data kosong.");
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Pemenang");
+      XLSX.writeFile(wb, "Pemenang_Doorprize_RAT_SAI.xlsx");
+    });
+
+    const resetModal = document.getElementById("resetModal");
+    document.getElementById("btnResetDoorprize").addEventListener("click", () => resetModal.classList.remove("hidden"));
+    document.getElementById("btnCloseResetModal").addEventListener("click", () => resetModal.classList.add("hidden"));
+    document.getElementById("formConfirmReset").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const cred = EmailAuthProvider.credential(document.getElementById("resetEmail").value.trim(), document.getElementById("resetPassword").value);
+        await reauthenticateWithCredential(auth.currentUser, cred);
+        await set(ref(db, "doorprize/winners"), null);
+        for (const k of Object.keys(prizesData)) await update(ref(db, `doorprize/prizes/${k}`), { terpakai: 0 });
+        resetModal.classList.add("hidden");
+        document.getElementById("formConfirmReset").reset();
+        await refreshDoorprize();
+        alert("Data doorprize berhasil direset.");
+      } catch { alert("Email atau password admin salah."); }
+    });
+
+    initGlobalAuth(() => refreshDoorprize());
+  </script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAT Koperasi Konsumen Usaha Bersama SAI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="adminBanner" class="admin-banner hidden">
+    <span>🔐 <strong>MODE ADMIN AKTIF</strong> (<span id="adminEmailLabel"></span>)</span>
+    <button id="btnLogoutGlobal" class="btn btn-sm btn-danger">Logout Admin</button>
+  </div>
+
+  <header class="main-header">
+    <div class="container header-flex">
+      <div class="brand">
+        <div class="brand-logo">SAI</div>
+        <div>
+          <h1>Koperasi Konsumen Usaha Bersama SAI</h1>
+          <p class="subtitle">Portal Resmi Rapat Anggota Tahunan (RAT)</p>
+        </div>
+      </div>
+      <div>
+        <button id="btnOpenLoginModal" class="btn btn-outline-light guest-only">Login Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+
+    <!-- Sambutan Singkat -->
+    <div class="card hero-card">
+      <span class="badge badge-primary">Rapat Anggota Tahunan</span>
+      <h2 id="displayJudulAcara">Selamat Datang di Portal RAT Koperasi Konsumen Usaha Bersama SAI</h2>
+      <p id="displaySambutan">Pilih menu layanan RAT di bawah ini untuk melakukan registrasi kehadiran, memantau kuorum, mengunduh materi LPJ & RAPB, menyampaikan aspirasi, atau mengikuti doorprize.</p>
+    </div>
+
+    <!-- Status Sesi Anggota (Jika sudah registrasi) -->
+    <div id="memberSessionCard" class="card session-card hidden">
+      <div class="flex-between">
+        <div>
+          <span class="badge badge-success">✓ Terdaftar & Hadir RAT</span>
+          <h3 id="sessNama" class="mt-1">-</h3>
+          <p class="muted small">NIK: <strong id="sessNik">-</strong> | Divisi: <strong id="sessDivisi">-</strong></p>
+        </div>
+        <button id="btnClearSession" class="btn btn-sm btn-outline">Ganti NIK</button>
+      </div>
+    </div>
+
+    <!-- 5 KARTU MENU UTAMA -->
+    <div class="menu-grid">
+      <a href="registrasi.html" class="menu-card">
+        <div>
+          <div class="menu-icon">📝</div>
+          <h3 class="mt-1">1. Registrasi Peserta</h3>
+          <p class="mt-1">Verifikasi NIK anggota aktif dan konfirmasi kehadiran RAT.</p>
+        </div>
+        <span class="menu-cta">Buka Registrasi &rarr;</span>
+      </a>
+
+      <a href="presensi.html" class="menu-card">
+        <div>
+          <div class="menu-icon">📊</div>
+          <h3 class="mt-1">2. Presensi & Kuorum</h3>
+          <p class="mt-1">Cek jumlah kehadiran anggota dan pencapaian batas kuorum rapat.</p>
+        </div>
+        <span class="menu-cta">Lihat Presensi &rarr;</span>
+      </a>
+
+      <a href="materi.html" class="menu-card">
+        <div>
+          <div class="menu-icon">📚</div>
+          <h3 class="mt-1">3. Materi RAT Digital</h3>
+          <p class="mt-1">Baca dan unduh dokumen LPJ Pengurus, Pengawas, dan RK/RAPB.</p>
+        </div>
+        <span class="menu-cta">Buka Materi &rarr;</span>
+      </a>
+
+      <a href="qa.html" class="menu-card">
+        <div>
+          <div class="menu-icon">💬</div>
+          <h3 class="mt-1">4. Tanya & Jawab Aspirasi</h3>
+          <p class="mt-1">Kirim pertanyaan atau usulan resmi untuk dibahas dalam sidang RAT.</p>
+        </div>
+        <span class="menu-cta">Masuk Forum Q&A &rarr;</span>
+      </a>
+
+      <a href="doorprize.html" class="menu-card">
+        <div>
+          <div class="menu-icon">🎁</div>
+          <h3 class="mt-1">5. Doorprize RAT</h3>
+          <p class="mt-1">Pantau pengundian hadiah dan cek daftar pemenang doorprize RAT.</p>
+        </div>
+        <span class="menu-cta">Buka Doorprize &rarr;</span>
+      </a>
+    </div>
+
+    <!-- Jadwal & Informasi Acara -->
+    <div class="card">
+      <h3>Jadwal & Susunan Acara RAT</h3>
+      <div id="displayRundown" class="rundown-box">Memuat informasi acara...</div>
+    </div>
+
+    <!-- PANEL ADMIN: Edit Halaman Utama -->
+    <div class="card admin-panel admin-only hidden">
+      <h3>⚙️ [Admin] Edit Informasi Halaman Utama</h3>
+      <div class="form-group">
+        <label>Judul Utama Acara</label>
+        <input type="text" id="admJudulAcara" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label>Teks Sambutan</label>
+        <textarea id="admSambutan" class="form-control" rows="2"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Susunan Acara / Rundown</label>
+        <textarea id="admRundown" class="form-control" rows="4"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Target Kuorum (%)</label>
+        <input type="number" id="admTargetKuorum" class="form-control" value="50" min="1" max="100" />
+      </div>
+      <button id="btnSaveHomeConfig" class="btn btn-primary">Simpan Perubahan</button>
+    </div>
+
+  </main>
+
+  <!-- Modal Login Admin Global -->
+  <div id="loginModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="flex-between">
+        <h3>Login Admin RAT</h3>
+        <button id="btnCloseLoginModal" class="btn-close">&times;</button>
+      </div>
+      <p class="small muted">Login sekali di sini untuk membuka fitur admin di seluruh menu.</p>
+      <form id="formAdminLogin" class="mt-1">
+        <div class="form-group">
+          <label>Email Admin</label>
+          <input type="email" id="loginEmail" class="form-control" required placeholder="admin@k-kubsai.my.id" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" class="form-control" required placeholder="••••••••" />
+        </div>
+        <p id="loginErrorMsg" class="text-danger small hidden"></p>
+        <button type="submit" class="btn btn-primary w-100">Masuk Mode Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="main-footer">
+    <p>&copy; 2026 Koperasi Konsumen Usaha Bersama SAI &bull; <strong>k-kubsai.my.id</strong></p>
+  </footer>
+
+  <script type="module">
+    import { auth, db, initGlobalAuth } from "./firebase-config.js";
+    import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    initGlobalAuth();
+
+    // Modal Login
+    const loginModal = document.getElementById("loginModal");
+    document.getElementById("btnOpenLoginModal").addEventListener("click", () => loginModal.classList.remove("hidden"));
+    document.getElementById("btnCloseLoginModal").addEventListener("click", () => loginModal.classList.add("hidden"));
+
+    document.getElementById("formAdminLogin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPassword").value;
+      const errEl = document.getElementById("loginErrorMsg");
+      errEl.classList.add("hidden");
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        loginModal.classList.add("hidden");
+        document.getElementById("formAdminLogin").reset();
+      } catch {
+        errEl.textContent = "Login gagal: Email atau password salah.";
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    // Sesi Anggota di HP
+    function renderMemberSession() {
+      const saved = JSON.parse(localStorage.getItem("rat_sai_member") || "null");
+      const card = document.getElementById("memberSessionCard");
+      if (saved) {
+        card.classList.remove("hidden");
+        document.getElementById("sessNama").textContent = saved.nama;
+        document.getElementById("sessNik").textContent = saved.nik;
+        document.getElementById("sessDivisi").textContent = saved.divisi;
+      } else {
+        card.classList.add("hidden");
+      }
+    }
+    document.getElementById("btnClearSession").addEventListener("click", () => {
+      localStorage.removeItem("rat_sai_member");
+      renderMemberSession();
+    });
+
+    // Config Halaman Utama
+    let appConfig = {
+      judul: "Selamat Datang di Portal RAT Koperasi Konsumen Usaha Bersama SAI",
+      sambutan: "Pilih menu layanan RAT di bawah ini untuk melakukan registrasi kehadiran, memantau kuorum, mengunduh materi LPJ & RAPB, menyampaikan aspirasi, atau mengikuti doorprize.",
+      rundown: "08.00 - Registrasi Peserta\n09.00 - Pembukaan & Laporan Kuorum\n09.30 - Penyampaian LPJ Pengurus & Pengawas\n11.00 - Tanya Jawab & Pengesahan\n12.00 - Pengundian Doorprize RAT",
+      targetKuorum: 50,
+      regOpen: true
+    };
+
+    async function loadConfig() {
+      const snap = await get(ref(db, "config"));
+      if (snap.exists()) appConfig = { ...appConfig, ...snap.val() };
+      document.getElementById("displayJudulAcara").textContent = appConfig.judul;
+      document.getElementById("displaySambutan").textContent = appConfig.sambutan;
+      document.getElementById("displayRundown").textContent = appConfig.rundown;
+
+      document.getElementById("admJudulAcara").value = appConfig.judul;
+      document.getElementById("admSambutan").value = appConfig.sambutan;
+      document.getElementById("admRundown").value = appConfig.rundown;
+      document.getElementById("admTargetKuorum").value = appConfig.targetKuorum;
+    }
+
+    document.getElementById("btnSaveHomeConfig").addEventListener("click", async () => {
+      appConfig.judul = document.getElementById("admJudulAcara").value.trim();
+      appConfig.sambutan = document.getElementById("admSambutan").value.trim();
+      appConfig.rundown = document.getElementById("admRundown").value.trim();
+      appConfig.targetKuorum = Number(document.getElementById("admTargetKuorum").value) || 50;
+      await set(ref(db, "config"), appConfig);
+      await loadConfig();
+      alert("Informasi halaman utama disimpan!");
+    });
+
+    renderMemberSession();
+    loadConfig();
+  </script>
+</body>
+</html>
