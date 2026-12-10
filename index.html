@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RAT Koperasi Konsumen Usaha Bersama SAI</title>
+  <title>RAT Koperasi Konsumen Usaha Bersama SAI (KOPKARSAI)</title>
+  <link rel="icon" type="image/png" href="logo.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -16,10 +17,10 @@
   <header class="main-header">
     <div class="container header-flex">
       <div class="brand">
-        <div class="brand-logo">SAI</div>
+        <img src="logo.png" alt="Logo KOPKARSAI" class="brand-logo-img" onerror="this.style.display='none'" />
         <div>
           <h1>Koperasi Konsumen Usaha Bersama SAI</h1>
-          <p class="subtitle">Portal Resmi Rapat Anggota Tahunan (RAT)</p>
+          <p class="subtitle">KOPKARSAI &bull; Portal Resmi Rapat Anggota Tahunan (RAT)</p>
         </div>
       </div>
       <div>
@@ -32,9 +33,17 @@
 
     <!-- Sambutan Singkat -->
     <div class="card hero-card">
-      <span class="badge badge-primary">Rapat Anggota Tahunan</span>
+      <span class="badge badge-gold">Rapat Anggota Tahunan KOPKARSAI</span>
       <h2 id="displayJudulAcara">Selamat Datang di Portal RAT Koperasi Konsumen Usaha Bersama SAI</h2>
       <p id="displaySambutan">Pilih menu layanan RAT di bawah ini untuk melakukan registrasi kehadiran, memantau kuorum, mengunduh materi LPJ & RAPB, menyampaikan aspirasi, atau mengikuti doorprize.</p>
+    </div>
+
+    <!-- GALERI FOTO BERGANTIAN (SLIDESHOW) -->
+    <div id="slideshowContainer" class="slideshow-wrapper hidden">
+      <div id="slidesTrack"></div>
+      <button type="button" class="slide-arrow prev" id="btnPrevSlide">&#10094;</button>
+      <button type="button" class="slide-arrow next" id="btnNextSlide">&#10095;</button>
+      <div class="slide-dots" id="slideDots"></div>
     </div>
 
     <!-- Status Sesi Anggota (Jika sudah registrasi) -->
@@ -103,7 +112,26 @@
       <div id="displayRundown" class="rundown-box">Memuat informasi acara...</div>
     </div>
 
-    <!-- PANEL ADMIN: Edit Halaman Utama -->
+    <!-- PANEL ADMIN 1: Upload Foto Slideshow -->
+    <div class="card admin-panel admin-only hidden">
+      <h3>🖼️ [Admin] Kelola Foto Galeri Bergantian (Halaman Utama)</h3>
+      <p class="small muted">Unggah foto kegiatan koperasi, pengurus, atau suasana RAT. Foto otomatis dikompresi agar cepat dimuat peserta.</p>
+      <div class="admin-grid mt-1">
+        <div class="form-group">
+          <label>Pilih File Foto (JPG / PNG)</label>
+          <input type="file" id="admGalleryFile" accept="image/*" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>Keterangan / Caption Foto (Opsional)</label>
+          <input type="text" id="admGalleryCaption" class="form-control" placeholder="Contoh: Rapat Anggota Tahunan KOPKARSAI" />
+        </div>
+      </div>
+      <button id="btnUploadGalleryPhoto" class="btn btn-primary">+ Unggah Foto ke Galeri</button>
+
+      <div id="adminGalleryList" class="gallery-admin-grid"></div>
+    </div>
+
+    <!-- PANEL ADMIN 2: Edit Informasi Halaman Utama -->
     <div class="card admin-panel admin-only hidden">
       <h3>⚙️ [Admin] Edit Informasi Halaman Utama</h3>
       <div class="form-group">
@@ -131,7 +159,7 @@
   <div id="loginModal" class="modal hidden">
     <div class="modal-content">
       <div class="flex-between">
-        <h3>Login Admin RAT</h3>
+        <h3>Login Admin KOPKARSAI</h3>
         <button id="btnCloseLoginModal" class="btn-close">&times;</button>
       </div>
       <p class="small muted">Login sekali di sini untuk membuka fitur admin di seluruh menu.</p>
@@ -151,17 +179,17 @@
   </div>
 
   <footer class="main-footer">
-    <p>&copy; 2026 Koperasi Konsumen Usaha Bersama SAI &bull; <strong>k-kubsai.my.id</strong></p>
+    <p>&copy; 2026 Koperasi Konsumen Usaha Bersama SAI (KOPKARSAI) &bull; <strong>k-kubsai.my.id</strong></p>
   </footer>
 
   <script type="module">
     import { auth, db, initGlobalAuth } from "./firebase-config.js";
     import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { ref, get, set, push, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     initGlobalAuth();
 
-    // Modal Login
+    // ==================== MODAL LOGIN ====================
     const loginModal = document.getElementById("loginModal");
     document.getElementById("btnOpenLoginModal").addEventListener("click", () => loginModal.classList.remove("hidden"));
     document.getElementById("btnCloseLoginModal").addEventListener("click", () => loginModal.classList.add("hidden"));
@@ -182,7 +210,128 @@
       }
     });
 
-    // Sesi Anggota di HP
+    // ==================== GALERI FOTO SLIDESHOW ====================
+    let slides = [];
+    let currentSlide = 0;
+    let slideTimer = null;
+
+    function showSlide(index) {
+      if (!slides.length) return;
+      currentSlide = (index + slides.length) % slides.length;
+      document.querySelectorAll(".slide-item").forEach((el, i) => el.classList.toggle("active", i === currentSlide));
+      document.querySelectorAll(".slide-dot").forEach((el, i) => el.classList.toggle("active", i === currentSlide));
+    }
+
+    function startAutoSlide() {
+      if (slideTimer) clearInterval(slideTimer);
+      if (slides.length > 1) {
+        slideTimer = setInterval(() => showSlide(currentSlide + 1), 4000);
+      }
+    }
+
+    document.getElementById("btnPrevSlide").addEventListener("click", () => { showSlide(currentSlide - 1); startAutoSlide(); });
+    document.getElementById("btnNextSlide").addEventListener("click", () => { showSlide(currentSlide + 1); startAutoSlide(); });
+
+    async function loadGallery() {
+      const snap = await get(ref(db, "gallery"));
+      slides = [];
+      if (snap.exists()) {
+        snap.forEach(c => slides.push({ id: c.key, ...c.val() }));
+      }
+
+      const wrapper = document.getElementById("slideshowContainer");
+      const track = document.getElementById("slidesTrack");
+      const dots = document.getElementById("slideDots");
+      const adminList = document.getElementById("adminGalleryList");
+
+      if (!slides.length) {
+        wrapper.classList.add("hidden");
+        adminList.innerHTML = `<p class="muted small mt-1">Belum ada foto galeri yang diunggah.</p>`;
+        return;
+      }
+
+      wrapper.classList.remove("hidden");
+      track.innerHTML = slides.map((s, idx) => `
+        <div class="slide-item ${idx === 0 ? "active" : ""}">
+          <img src="${s.imageData}" alt="Foto RAT ${idx + 1}" />
+          ${s.caption ? `<div class="slide-caption">${s.caption}</div>` : ""}
+        </div>
+      `).join("");
+
+      dots.innerHTML = slides.map((_, idx) => `
+        <button type="button" class="slide-dot ${idx === 0 ? "active" : ""}" onclick="goToSlide(${idx})"></button>
+      `).join("");
+
+      adminList.innerHTML = slides.map(s => `
+        <div class="gallery-thumb-card">
+          <img src="${s.imageData}" alt="Preview" />
+          <div class="gallery-thumb-body">
+            <span>${s.caption || "<em>Tanpa keterangan</em>"}</span>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteGalleryPhoto('${s.id}')">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+
+      currentSlide = 0;
+      startAutoSlide();
+    }
+
+    window.goToSlide = (idx) => { showSlide(idx); startAutoSlide(); };
+    window.deleteGalleryPhoto = async (id) => {
+      if (!confirm("Hapus foto ini dari galeri?")) return;
+      await remove(ref(db, `gallery/${id}`));
+      loadGallery();
+    };
+
+    // Kompresi gambar otomatis di browser sebelum simpan ke Firebase
+    function compressImageToBase64(file, maxWidth = 960, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("btnUploadGalleryPhoto").addEventListener("click", async () => {
+      const fileInput = document.getElementById("admGalleryFile");
+      const file = fileInput.files[0];
+      if (!file) return alert("Pilih file foto terlebih dahulu.");
+
+      const btn = document.getElementById("btnUploadGalleryPhoto");
+      btn.disabled = true;
+      btn.textContent = "Mengompresi & Mengunggah...";
+
+      try {
+        const base64 = await compressImageToBase64(file);
+        const caption = document.getElementById("admGalleryCaption").value.trim();
+        await push(ref(db, "gallery"), { imageData: base64, caption, createdAt: Date.now() });
+        fileInput.value = "";
+        document.getElementById("admGalleryCaption").value = "";
+        await loadGallery();
+        alert("Foto berhasil ditambahkan ke galeri halaman utama!");
+      } catch (err) {
+        alert("Gagal mengunggah foto: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "+ Unggah Foto ke Galeri";
+      }
+    });
+
+    // ==================== SESI ANGGOTA DI HP ====================
     function renderMemberSession() {
       const saved = JSON.parse(localStorage.getItem("rat_sai_member") || "null");
       const card = document.getElementById("memberSessionCard");
@@ -200,7 +349,7 @@
       renderMemberSession();
     });
 
-    // Config Halaman Utama
+    // ==================== CONFIG HALAMAN UTAMA ====================
     let appConfig = {
       judul: "Selamat Datang di Portal RAT Koperasi Konsumen Usaha Bersama SAI",
       sambutan: "Pilih menu layanan RAT di bawah ini untuk melakukan registrasi kehadiran, memantau kuorum, mengunduh materi LPJ & RAPB, menyampaikan aspirasi, atau mengikuti doorprize.",
@@ -234,6 +383,7 @@
 
     renderMemberSession();
     loadConfig();
+    loadGallery();
   </script>
 </body>
 </html>
