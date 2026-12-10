@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Presensi & Kuorum - RAT Koperasi SAI</title>
+  <title>Presensi & Kuorum (Admin) - RAT KOPKARSAI</title>
+  <link rel="icon" type="image/png" href="logo.png" />
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -11,181 +12,312 @@
 
   <div id="adminBanner" class="admin-banner hidden">
     <span>🔐 <strong>MODE ADMIN AKTIF</strong> (<span id="adminEmailLabel"></span>)</span>
-    <button id="btnLogoutGlobal" class="btn btn-sm btn-danger">Logout Admin</button>
+    <div style="display:flex; gap:8px;">
+      <a href="registrasi.html" class="btn btn-sm btn-accent">📝 Input Registrasi</a>
+      <button id="btnLogoutGlobal" class="btn btn-sm btn-danger">Logout Admin</button>
+    </div>
   </div>
 
   <header class="main-header">
     <div class="container brand">
-      <div class="brand-logo">SAI</div>
+      <img src="logo.png" alt="Logo KOPKARSAI" class="brand-logo-img" onerror="this.style.display='none'" />
       <div>
-        <h1>Presensi & Indikator Kuorum</h1>
-        <p class="subtitle">Koperasi Konsumen Usaha Bersama SAI</p>
+        <h1>Presensi & Indikator Kuorum RAT</h1>
+        <p class="subtitle">Hadir Sendiri + Perwakilan Sah (Maks. 10 Orang/Wakil)</p>
       </div>
     </div>
   </header>
 
   <div class="sub-nav">
-    <div class="container">
+    <div class="container flex-between">
       <a href="index.html" class="back-link">&larr; Kembali ke Halaman Utama</a>
+      <button id="btnExportPresensi" class="btn btn-success btn-sm">📥 Export Rekap Excel (.xlsx)</button>
     </div>
   </div>
 
-  <main class="container main-content">
+  <main class="container sub-page-content">
+    <!-- KARTU KUORUM UTAMA -->
     <div class="card">
       <div class="flex-between">
-        <div>
-          <h2>Rekap Kehadiran RAT</h2>
-          <p class="small muted" id="presensiLastUpdate">Memuat data...</p>
-        </div>
-        <button id="btnRefreshPresensi" class="btn btn-primary">🔄 Refresh Data Presensi</button>
+        <h3>Status Pencapaian Kuorum RAT</h3>
+        <button id="btnRefreshPresensi" class="btn btn-primary btn-sm">🔄 Refresh Data</button>
       </div>
+      <p class="small muted mt-1">Kuorum dihitung dari gabungan <strong>Kehadiran Diri Sendiri</strong> ditambah <strong>Anggota yang Diwakilkan</strong>.</p>
 
       <div class="stats-grid">
         <div class="stat-box">
-          <span class="stat-label">Total Anggota</span>
-          <strong class="stat-value" id="statTotalMember">0</strong>
+          <span class="stat-label">Total Anggota Aktif</span>
+          <strong id="statTotal" class="stat-value">0</strong>
         </div>
         <div class="stat-box">
-          <span class="stat-label">Anggota Hadir</span>
-          <strong class="stat-value text-success" id="statTotalHadir">0</strong>
+          <span class="stat-label">Hadir Sendiri</span>
+          <strong id="statHadirSendiri" class="stat-value text-success">0</strong>
         </div>
         <div class="stat-box">
-          <span class="stat-label">Persentase</span>
-          <strong class="stat-value" id="statPersenHadir">0%</strong>
+          <span class="stat-label">Diwakilkan (Kuasa)</span>
+          <strong id="statDiwakilkan" class="stat-value" style="color:#b45309;">0</strong>
         </div>
-        <div class="stat-box">
-          <span class="stat-label">Status Kuorum (<span id="statTargetLabel">50</span>%)</span>
-          <strong class="stat-value" id="statStatusKuorum">-</strong>
+        <div class="stat-box" style="background:var(--primary-light); border-color:#86efac;">
+          <span class="stat-label">Total Suara Kuorum</span>
+          <strong id="statKuorumTotal" class="stat-value" style="color:var(--primary-dark);">0 (0%)</strong>
         </div>
       </div>
 
       <div class="progress-wrapper">
-        <div id="kuorumProgressBar" class="progress-bar" style="width: 0%;">0%</div>
+        <div id="kuorumBar" class="progress-bar" style="width: 0%">0%</div>
+      </div>
+      <p id="kuorumStatusText" class="text-center mt-1 fw-bold">Memuat status kuorum terbaru...</p>
+    </div>
+
+    <!-- SUMMARY PENERIMA KUASA (ORANG YANG MEWAKILI) -->
+    <div class="card">
+      <div class="flex-between">
+        <div>
+          <h3>Summary Penerima Kuasa (Orang yang Mewakili)</h3>
+          <p class="small muted">Rekap anggota yang mewakili anggota lain (batas maksimal 10 orang per penerima kuasa).</p>
+        </div>
+        <span id="totalWakilBadge" class="badge badge-gold">0 Penerima Kuasa</span>
       </div>
 
-      <h3 class="mt-2">Kehadiran per Divisi / Bagian</h3>
-      <div class="table-responsive">
+      <div class="table-responsive max-h-300 mt-1">
         <table class="data-table">
           <thead>
-            <tr><th>Divisi</th><th>Terdaftar</th><th>Hadir</th><th>Persentase</th></tr>
+            <tr>
+              <th>NIK Wakil</th>
+              <th>Nama Penerima Kuasa</th>
+              <th>Divisi</th>
+              <th>Status Hadir Wakil</th>
+              <th>Jumlah Diwakili</th>
+              <th>Daftar Anggota yang Diwakili</th>
+            </tr>
           </thead>
-          <tbody id="tbodyDivisiPresensi"></tbody>
+          <tbody id="proxySummaryBody">
+            <tr><td colspan="6" class="text-center muted">Memuat data perwakilan...</td></tr>
+          </tbody>
         </table>
       </div>
     </div>
 
-    <!-- PANEL ADMIN -->
-    <div class="card admin-panel admin-only hidden">
+    <!-- DAFTAR LENGKAP STATUS KEHADIRAN & PERWAKILAN -->
+    <div class="card">
       <div class="flex-between">
-        <h3>⚙️ [Admin] Detail Daftar Anggota & Export</h3>
-        <button id="btnExportPresensiExcel" class="btn btn-success">📥 Export Excel (.xlsx)</button>
+        <h3>Daftar Kehadiran & Status Anggota</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="filterStatus" class="form-control" style="max-width:190px;">
+            <option value="all">Semua Status</option>
+            <option value="hadir">Hadir Sendiri</option>
+            <option value="mewakilkan">Diwakilkan</option>
+            <option value="belum">Belum Registrasi</option>
+          </select>
+          <input type="text" id="searchPresensi" class="form-control" style="max-width:210px;" placeholder="Cari NIK / Nama..." />
+        </div>
       </div>
-      <div class="form-group mt-1">
-        <input type="text" id="admSearchMember" class="form-control" placeholder="Cari NIK, Nama, atau Divisi..." />
-      </div>
-      <div class="table-responsive max-h-300">
+
+      <div class="table-responsive max-h-300 mt-1">
         <table class="data-table">
           <thead>
-            <tr><th>NIK</th><th>Nama</th><th>Divisi</th><th>No. WA</th><th>Status</th><th>Waktu Hadir</th></tr>
+            <tr>
+              <th>NIK</th>
+              <th>Nama Anggota</th>
+              <th>Divisi</th>
+              <th>Status Kehadiran</th>
+              <th>Keterangan / Wakil</th>
+            </tr>
           </thead>
-          <tbody id="tbodyAdminMembers"></tbody>
+          <tbody id="presensiTableBody">
+            <tr><td colspan="5" class="text-center muted">Memuat data...</td></tr>
+          </tbody>
         </table>
       </div>
     </div>
   </main>
 
+  <footer class="main-footer">
+    <p>&copy; 2026 Koperasi Konsumen Usaha Bersama SAI (KOPKARSAI) &bull; <strong>k-kubsai.my.id</strong></p>
+  </footer>
+
   <script type="module">
     import { db, initGlobalAuth } from "./firebase-config.js";
-    import { ref, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    initGlobalAuth();
-    let cachedList = [];
+    let allMembers = [];
     let targetKuorum = 50;
 
-    async function refreshPresensi() {
-      const btn = document.getElementById("btnRefreshPresensi");
-      btn.disabled = true;
-      btn.textContent = "Memuat...";
-      try {
-        const [cfgSnap, memSnap] = await Promise.all([
-          get(ref(db, "config/targetKuorum")),
-          get(ref(db, "members"))
-        ]);
-        if (cfgSnap.exists()) targetKuorum = Number(cfgSnap.val()) || 50;
-        document.getElementById("statTargetLabel").textContent = targetKuorum;
+    // Proteksi Halaman: Wajib Login Admin
+    initGlobalAuth((isAdmin) => {
+      if (!isAdmin) {
+        alert("Halaman Presensi & Kuorum hanya tersedia di Mode Admin.");
+        window.location.href = "index.html";
+      } else {
+        loadPresensiData();
+      }
+    });
 
-        cachedList = [];
-        let total = 0, hadir = 0;
-        const divMap = {};
+    async function loadPresensiData() {
+      const [cfgSnap, memSnap] = await Promise.all([
+        get(ref(db, "config")),
+        get(ref(db, "members"))
+      ]);
 
-        if (memSnap.exists()) {
-          memSnap.forEach(c => {
-            const m = c.val();
-            cachedList.push(m);
-            total++;
-            if (!divMap[m.divisi]) divMap[m.divisi] = { total: 0, hadir: 0 };
-            divMap[m.divisi].total++;
-            if (m.hadir) { hadir++; divMap[m.divisi].hadir++; }
-          });
+      if (cfgSnap.exists() && cfgSnap.val().targetKuorum) {
+        targetKuorum = Number(cfgSnap.val().targetKuorum) || 50;
+      }
+
+      allMembers = memSnap.exists() ? Object.values(memSnap.val()) : [];
+
+      const total = allMembers.length;
+      const hadirSendiri = allMembers.filter(m => (m.status === "hadir" || (m.hadir === true && m.status !== "mewakilkan"))).length;
+      const diwakilkan = allMembers.filter(m => m.status === "mewakilkan").length;
+      const totalSuaraKuorum = hadirSendiri + diwakilkan;
+      const persen = total > 0 ? ((totalSuaraKuorum / total) * 100).toFixed(1) : 0;
+
+      // Sinkronkan angka stats
+      await set(ref(db, "stats"), {
+        totalCount: total,
+        hadirSendiriCount: hadirSendiri,
+        diwakilkanCount: diwakilkan,
+        hadirCount: totalSuaraKuorum
+      });
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statHadirSendiri").textContent = hadirSendiri;
+      document.getElementById("statDiwakilkan").textContent = diwakilkan;
+      document.getElementById("statKuorumTotal").textContent = `${totalSuaraKuorum} (${persen}%)`;
+
+      const bar = document.getElementById("kuorumBar");
+      bar.style.width = `${Math.min(persen, 100)}%`;
+      bar.textContent = `${persen}% (${totalSuaraKuorum}/${total})`;
+
+      const statusText = document.getElementById("kuorumStatusText");
+      if (total === 0) {
+        statusText.textContent = "Data master anggota belum diunggah di menu Management Admin.";
+        statusText.className = "text-center mt-1 muted";
+      } else if (Number(persen) >= targetKuorum) {
+        statusText.textContent = `✅ KUORUM TERCAPAI (${persen}% dari target minimal ${targetKuorum}%)`;
+        statusText.className = "text-center mt-1 text-success";
+      } else {
+        statusText.textContent = `⏳ Belum Kuorum — Target minimal ${targetKuorum}% (Saat ini ${persen}%)`;
+        statusText.className = "text-center mt-1 text-danger";
+      }
+
+      renderProxySummary();
+      renderPresensiTable();
+    }
+
+    function renderProxySummary() {
+      const tbody = document.getElementById("proxySummaryBody");
+      const wakilList = allMembers
+        .filter(m => m.mewakiliList && Object.keys(m.mewakiliList).length > 0)
+        .sort((a, b) => Object.keys(b.mewakiliList).length - Object.keys(a.mewakiliList).length);
+
+      document.getElementById("totalWakilBadge").textContent = `${wakilList.length} Penerima Kuasa`;
+
+      if (!wakilList.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center muted">Belum ada anggota yang diwakilkan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = wakilList.map(w => {
+        const list = Object.values(w.mewakiliList);
+        const isHadir = w.status === "hadir" || w.hadir === true;
+        const namaDiwakili = list.map(p => `${p.nama} (${p.nik})`).join(", ");
+        return `
+          <tr>
+            <td><strong>${w.nik}</strong></td>
+            <td>${w.nama}</td>
+            <td>${w.divisi || "-"}</td>
+            <td>${isHadir ? '<span class="badge badge-success">Hadir</span>' : '<span class="badge badge-warning">Belum Cek-in</span>'}</td>
+            <td><span class="badge badge-primary">${list.length} / 10 Orang</span></td>
+            <td class="small">${namaDiwakili}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderPresensiTable() {
+      const q = document.getElementById("searchPresensi").value.trim().toLowerCase();
+      const filter = document.getElementById("filterStatus").value;
+      const tbody = document.getElementById("presensiTableBody");
+
+      const filtered = allMembers.filter(m => {
+        const st = m.status || (m.hadir ? "hadir" : "belum");
+        const matchStatus = filter === "all" || st === filter;
+        const matchText = !q || m.nik.toLowerCase().includes(q) || m.nama.toLowerCase().includes(q) || (m.divisi || "").toLowerCase().includes(q);
+        return matchStatus && matchText;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center muted">Tidak ada data yang sesuai filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.slice(0, 150).map(m => {
+        const st = m.status || (m.hadir ? "hadir" : "belum");
+        const proxyCount = m.mewakiliList ? Object.keys(m.mewakiliList).length : 0;
+
+        let badgeHtml = `<span class="badge badge-warning">Belum Registrasi</span>`;
+        let ketHtml = proxyCount > 0 ? `Ditunjuk mewakili <strong>${proxyCount} orang</strong>` : "-";
+
+        if (st === "hadir") {
+          badgeHtml = `<span class="badge badge-success">Hadir Sendiri</span>`;
+          ketHtml = `Pukul ${m.waktuHadir || "-"}` + (proxyCount > 0 ? ` &bull; <strong>Mewakili ${proxyCount} orang</strong>` : "");
+        } else if (st === "mewakilkan") {
+          badgeHtml = `<span class="badge badge-gold">Diwakilkan</span>`;
+          ketHtml = `Diwakili oleh <strong>${m.diwakiliOleh?.nama || "-"} (${m.diwakiliOleh?.nik || "-"})</strong>`;
         }
 
-        const persen = total > 0 ? ((hadir / total) * 100).toFixed(1) : 0;
-        const isKuorum = Number(persen) >= targetKuorum && total > 0;
-
-        document.getElementById("statTotalMember").textContent = total;
-        document.getElementById("statTotalHadir").textContent = hadir;
-        document.getElementById("statPersenHadir").textContent = `${persen}%`;
-        const stEl = document.getElementById("statStatusKuorum");
-        stEl.textContent = isKuorum ? "TERCAPAI" : "BELUM";
-        stEl.className = `stat-value ${isKuorum ? "text-success" : "text-danger"}`;
-
-        const bar = document.getElementById("kuorumProgressBar");
-        bar.style.width = `${Math.min(100, persen)}%`;
-        bar.textContent = `${persen}%`;
-
-        document.getElementById("tbodyDivisiPresensi").innerHTML = Object.keys(divMap).sort().map(div => {
-          const d = divMap[div];
-          const p = d.total > 0 ? ((d.hadir / d.total) * 100).toFixed(1) : 0;
-          return `<tr><td><strong>${div}</strong></td><td>${d.total}</td><td>${d.hadir}</td><td>${p}%</td></tr>`;
-        }).join("") || `<tr><td colspan="4" class="text-center muted">Belum ada data anggota.</td></tr>`;
-
-        renderAdminTable(cachedList);
-        document.getElementById("presensiLastUpdate").textContent = `Terakhir diperbarui: ${new Date().toLocaleTimeString("id-ID")} WIB`;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "🔄 Refresh Data Presensi";
-      }
+        return `
+          <tr>
+            <td><strong>${m.nik}</strong></td>
+            <td>${m.nama}</td>
+            <td>${m.divisi || "-"}</td>
+            <td>${badgeHtml}</td>
+            <td class="small">${ketHtml}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
-    function renderAdminTable(list) {
-      document.getElementById("tbodyAdminMembers").innerHTML = list.slice(0, 400).map(m => `
-        <tr>
-          <td>${m.nik}</td><td>${m.nama}</td><td>${m.divisi}</td><td>${m.wa || "-"}</td>
-          <td>${m.hadir ? '<span class="badge badge-success">Hadir</span>' : '<span class="badge badge-warning">Belum</span>'}</td>
-          <td>${m.waktuHadir || "-"}</td>
-        </tr>
-      `).join("");
-    }
+    document.getElementById("btnRefreshPresensi").addEventListener("click", loadPresensiData);
+    document.getElementById("searchPresensi").addEventListener("input", renderPresensiTable);
+    document.getElementById("filterStatus").addEventListener("change", renderPresensiTable);
 
-    document.getElementById("btnRefreshPresensi").addEventListener("click", refreshPresensi);
-    document.getElementById("admSearchMember").addEventListener("input", (e) => {
-      const q = e.target.value.toLowerCase();
-      renderAdminTable(cachedList.filter(m => m.nik.toLowerCase().includes(q) || m.nama.toLowerCase().includes(q) || m.divisi.toLowerCase().includes(q)));
-    });
-
-    document.getElementById("btnExportPresensiExcel").addEventListener("click", () => {
-      if (!cachedList.length) return alert("Data kosong.");
-      const rows = cachedList.map((m, i) => ({
-        NO: i + 1, NIK: m.nik, NAMA: m.nama, DIVISI: m.divisi, NO_WA: m.wa || "-",
-        STATUS: m.hadir ? "HADIR" : "TIDAK HADIR", WAKTU_HADIR: m.waktuHadir || "-"
-      }));
-      const ws = XLSX.utils.json_to_sheet(rows);
+    // Export Excel Lengkap (Sheet 1: Rekap Anggota, Sheet 2: Summary Penerima Kuasa)
+    document.getElementById("btnExportPresensi").addEventListener("click", () => {
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "PresensiRAT");
-      XLSX.writeFile(wb, "Rekap_Presensi_RAT_SAI.xlsx");
-    });
 
-    refreshPresensi();
+      const sheet1Data = allMembers.map(m => {
+        const st = m.status || (m.hadir ? "hadir" : "belum");
+        const proxyCount = m.mewakiliList ? Object.keys(m.mewakiliList).length : 0;
+        return {
+          NIK: m.nik,
+          NAMA: m.nama,
+          DIVISI: m.divisi || "-",
+          STATUS: st === "hadir" ? "HADIR SENDIRI" : (st === "mewakilkan" ? "DIWAKILKAN" : "BELUM REGISTRASI"),
+          SUARA_KUORUM: (st === "hadir" || st === "mewakilkan") ? 1 : 0,
+          DIWAKILI_OLEH: st === "mewakilkan" ? `${m.diwakiliOleh?.nama || ""} (${m.diwakiliOleh?.nik || ""})` : "-",
+          JUMLAH_YANG_DIWAKILI: proxyCount,
+          WAKTU: m.waktuHadir || "-"
+        };
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet1Data), "Presensi_Kuorum");
+
+      const sheet2Data = allMembers
+        .filter(m => m.mewakiliList && Object.keys(m.mewakiliList).length > 0)
+        .map(w => {
+          const list = Object.values(w.mewakiliList);
+          return {
+            NIK_WAKIL: w.nik,
+            NAMA_WAKIL: w.nama,
+            DIVISI: w.divisi || "-",
+            JUMLAH_DIWAKILI: list.length,
+            DAFTAR_PEMBERI_KUASA: list.map(p => `${p.nama} (${p.nik})`).join("; ")
+          };
+        });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2Data), "Summary_Perwakilan");
+
+      XLSX.writeFile(wb, "Rekap_Presensi_Kuorum_RAT_KOPKARSAI.xlsx");
+    });
   </script>
 </body>
 </html>
