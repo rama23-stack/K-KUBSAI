@@ -38,35 +38,10 @@
     <div class="card hero-card">
       <div class="flex-between">
         <span class="badge badge-gold">✨ Rapat Anggota Tahunan KOPKARSAI</span>
-        <span id="homeRegBadge" class="badge badge-success">Registrasi Dibuka</span>
+        <span id="homeRegBadge" class="badge badge-success">RAT Berlangsung</span>
       </div>
       <h2 id="displayJudulAcara">Selamat Datang di Portal RAT Koperasi Konsumen Usaha Bersama SAI</h2>
-      <p id="displaySambutan" class="muted">Pilih menu layanan RAT di bawah ini untuk melakukan registrasi kehadiran, memantau kuorum, mengunduh materi LPJ & RAPB, menyampaikan aspirasi, atau mengikuti doorprize.</p>
-    </div>
-
-    <!-- Ringkasan Statistik Cepat -->
-    <div class="home-stats-strip">
-      <div class="mini-stat">
-        <div>
-          <div class="mini-stat-label">Total Anggota</div>
-          <div class="mini-stat-val" id="homeTotalAnggota">-</div>
-        </div>
-        <span style="font-size:1.6rem;">👥</span>
-      </div>
-      <div class="mini-stat">
-        <div>
-          <div class="mini-stat-label">Tercatat Hadir</div>
-          <div class="mini-stat-val text-success" id="homeTotalHadir">-</div>
-        </div>
-        <span style="font-size:1.6rem;">✅</span>
-      </div>
-      <div class="mini-stat">
-        <div>
-          <div class="mini-stat-label">Target Kuorum</div>
-          <div class="mini-stat-val" id="homeTargetKuorum">50%</div>
-        </div>
-        <span style="font-size:1.6rem;">🎯</span>
-      </div>
+      <p id="displaySambutan" class="muted">Akses materi digital RAT, sampaikan pertanyaan atau aspirasi sidang, dan pantau pengundian doorprize secara langsung.</p>
     </div>
 
     <!-- Galeri Foto Bergantian (Slideshow) -->
@@ -77,93 +52,88 @@
       <div class="slide-dots" id="slideDots"></div>
     </div>
 
-    <!-- Status Sesi Anggota (Jika sudah registrasi di HP) -->
-    <div id="memberSessionCard" class="card session-card hidden">
-      <div class="flex-between">
-        <div>
-          <span class="badge badge-success">✓ Terdaftar & Hadir RAT</span>
-          <h3 id="sessNama" class="mt-1">-</h3>
-          <p class="muted small">NIK: <strong id="sessNik">-</strong> | Divisi: <strong id="sessDivisi">-</strong></p>
-        </div>
-        <button id="btnClearSession" class="btn btn-sm btn-outline">Ganti NIK</button>
-      </div>
-    </div>
-
-    <!-- 5 MENU UTAMA + MENU 6 MANAGEMENT ADMIN -->
+    <!-- MENU UTAMA -->
     <h3 class="section-title">Layanan & Menu Utama RAT</h3>
     <div class="menu-grid">
-      <a href="registrasi.html" class="menu-card">
-        <div>
-          <div class="menu-card-top">
-            <div class="menu-icon">📝</div>
-            <span class="menu-num">MENU 01</span>
-          </div>
-          <h3 class="mt-1">Registrasi Peserta</h3>
-          <p class="mt-1">Verifikasi NIK anggota aktif dan konfirmasi kehadiran resmi RAT.</p>
-        </div>
-        <span class="menu-cta">Mulai Registrasi &rarr;</span>
-      </a>
 
-      <a href="presensi.html" class="menu-card">
-        <div>
-          <div class="menu-card-top">
-            <div class="menu-icon">📊</div>
-            <span class="menu-num">MENU 02</span>
-          </div>
-          <h3 class="mt-1">Presensi & Kuorum</h3>
-          <p class="mt-1">Cek jumlah kehadiran anggota dan pencapaian batas kuorum rapat.</p>
-        </div>
-        <span class="menu-cta">Lihat Presensi &rarr;</span>
-      </a>
-
+      <!-- MENU PUBLIK 1: MATERI RAT -->
       <a href="materi.html" class="menu-card">
         <div>
           <div class="menu-card-top">
             <div class="menu-icon">📚</div>
-            <span class="menu-num">MENU 03</span>
+            <span class="menu-num">DOKUMEN RAT</span>
           </div>
-          <h3 class="mt-1">Materi RAT Digital</h3>
-          <p class="mt-1">Baca dan unduh dokumen LPJ Pengurus, Pengawas, dan RK/RAPB.</p>
+          <h3 class="mt-1">Materi & Tata Tertib RAT</h3>
+          <p class="mt-1">Baca dan unduh Tata Tertib, LPJ Pengurus, Pengawas, RK/RAPB, dan dokumen lainnya.</p>
         </div>
-        <span class="menu-cta">Buka Materi &rarr;</span>
+        <span class="menu-cta">Buka Dokumen &rarr;</span>
       </a>
 
+      <!-- MENU PUBLIK 2: TANYA JAWAB -->
       <a href="qa.html" class="menu-card">
         <div>
           <div class="menu-card-top">
             <div class="menu-icon">💬</div>
-            <span class="menu-num">MENU 04</span>
+            <span class="menu-num">FORUM SIDANG</span>
           </div>
           <h3 class="mt-1">Tanya & Jawab Aspirasi</h3>
-          <p class="mt-1">Kirim pertanyaan atau usulan resmi untuk dibahas dalam sidang RAT.</p>
+          <p class="mt-1">Kirim pertanyaan atau usulan resmi (identitas disensor di publik) dan lihat jawaban pengurus.</p>
         </div>
-        <span class="menu-cta">Masuk Forum Q&A &rarr;</span>
+        <span class="menu-cta">Masuk Tanya Jawab &rarr;</span>
       </a>
 
+      <!-- MENU PUBLIK 3: PANTAU DOORPRIZE -->
       <a href="doorprize.html" class="menu-card">
         <div>
           <div class="menu-card-top">
             <div class="menu-icon">🎁</div>
-            <span class="menu-num">MENU 05</span>
+            <span class="menu-num">UNDIAN HADIAH</span>
           </div>
           <h3 class="mt-1">Doorprize RAT</h3>
-          <p class="mt-1">Pantau pengundian hadiah dan cek daftar pemenang doorprize RAT.</p>
+          <p class="mt-1">Pantau layar pengundian hadiah dan daftar pemenang doorprize RAT KOPKARSAI.</p>
         </div>
-        <span class="menu-cta">Buka Doorprize &rarr;</span>
+        <span class="menu-cta">Lihat Doorprize &rarr;</span>
       </a>
 
-      <!-- MENU 6: MUNCUL OTOMATIS SAAT MODE ADMIN AKTIF -->
+      <!-- MENU KHUSUS ADMIN 1: REGISTRASI PESERTA -->
+      <a href="registrasi.html" class="menu-card admin-menu-card admin-only hidden">
+        <div>
+          <div class="menu-card-top">
+            <div class="menu-icon">📝</div>
+            <span class="menu-num">ADMIN &bull; MEJA PANITIA</span>
+          </div>
+          <h3 class="mt-1">Registrasi Peserta</h3>
+          <p class="mt-1">Catat kehadiran peserta (Hadir Sendiri atau Diwakilkan maks. 10 orang per wakil).</p>
+        </div>
+        <span class="menu-cta">Buka Registrasi &rarr;</span>
+      </a>
+
+      <!-- MENU KHUSUS ADMIN 2: PRESENSI & KUORUM -->
+      <a href="presensi.html" class="menu-card admin-menu-card admin-only hidden">
+        <div>
+          <div class="menu-card-top">
+            <div class="menu-icon">📊</div>
+            <span class="menu-num">ADMIN &bull; KUORUM</span>
+          </div>
+          <h3 class="mt-1">Presensi & Kuorum</h3>
+          <p class="mt-1">Rekap kehadiran, perhitungan suara kuorum, summary perwakilan, dan export Excel.</p>
+        </div>
+        <span class="menu-cta">Lihat Presensi &rarr;</span>
+      </a>
+
+      <!-- MENU KHUSUS ADMIN 3: MANAGEMENT ADMIN -->
       <a href="admin.html" class="menu-card admin-menu-card admin-only hidden">
         <div>
           <div class="menu-card-top">
             <div class="menu-icon">⚙️</div>
-            <span class="menu-num">MENU 06 &bull; ADMIN</span>
+            <span class="menu-num">ADMIN &bull; PUSAT KENDALI</span>
           </div>
           <h3 class="mt-1">Management Admin</h3>
-          <p class="mt-1">Kelola foto galeri slideshow, informasi halaman utama, dan upload/hapus master data anggota.</p>
+          <p class="mt-1">Kelola galeri foto, info halaman, upload/hapus master anggota, dokumen RAT, & undi doorprize.</p>
         </div>
-        <span class="menu-cta">Buka Panel Management &rarr;</span>
+        <span class="menu-cta">Buka Management Admin &rarr;</span>
       </a>
+
     </div>
 
     <!-- Jadwal & Susunan Acara -->
@@ -181,7 +151,7 @@
         <h3>Login Admin KOPKARSAI</h3>
         <button id="btnCloseLoginModal" class="btn-close">&times;</button>
       </div>
-      <p class="small muted mt-1">Masuk menggunakan akun panitia untuk membuka Menu 06 (Management Admin) dan kontrol operator.</p>
+      <p class="small muted mt-1">Masuk menggunakan akun panitia untuk membuka Registrasi, Presensi Kuorum, dan Management Admin.</p>
       <form id="formAdminLogin" class="mt-1">
         <div class="form-group">
           <label>Email Admin</label>
@@ -275,57 +245,18 @@
       startAutoSlide();
     }
 
-    // Sesi Anggota di HP
-    function renderMemberSession() {
-      const saved = JSON.parse(localStorage.getItem("rat_sai_member") || "null");
-      const card = document.getElementById("memberSessionCard");
-      if (saved) {
-        card.classList.remove("hidden");
-        document.getElementById("sessNama").textContent = saved.nama;
-        document.getElementById("sessNik").textContent = saved.nik;
-        document.getElementById("sessDivisi").textContent = saved.divisi;
-      } else {
-        card.classList.add("hidden");
-      }
-    }
-    document.getElementById("btnClearSession").addEventListener("click", () => {
-      localStorage.removeItem("rat_sai_member");
-      renderMemberSession();
-    });
-
-    // Load Config & Statistik Ringkas (Single get)
     async function loadHomeData() {
-      const [cfgSnap, statsSnap] = await Promise.all([
-        get(ref(db, "config")),
-        get(ref(db, "stats"))
-      ]);
-
+      const cfgSnap = await get(ref(db, "config"));
       if (cfgSnap.exists()) {
         const cfg = cfgSnap.val();
         if (cfg.judul) document.getElementById("displayJudulAcara").textContent = cfg.judul;
         if (cfg.sambutan) document.getElementById("displaySambutan").textContent = cfg.sambutan;
         if (cfg.rundown) document.getElementById("displayRundown").textContent = cfg.rundown;
-        if (cfg.targetKuorum) document.getElementById("homeTargetKuorum").textContent = `${cfg.targetKuorum}%`;
-
-        const regBadge = document.getElementById("homeRegBadge");
-        const isOpen = cfg.regOpen !== false;
-        regBadge.textContent = isOpen ? "Registrasi Dibuka" : "Registrasi Ditutup";
-        regBadge.className = `badge ${isOpen ? "badge-success" : "badge-warning"}`;
       } else {
         document.getElementById("displayRundown").textContent = "08.00 - Registrasi Peserta\n09.00 - Pembukaan & Laporan Kuorum\n09.30 - Penyampaian LPJ Pengurus & Pengawas\n11.00 - Tanya Jawab & Pengesahan\n12.00 - Pengundian Doorprize RAT";
       }
-
-      if (statsSnap.exists()) {
-        const st = statsSnap.val();
-        document.getElementById("homeTotalAnggota").textContent = st.totalCount ?? 0;
-        document.getElementById("homeTotalHadir").textContent = st.hadirCount ?? 0;
-      } else {
-        document.getElementById("homeTotalAnggota").textContent = "0";
-        document.getElementById("homeTotalHadir").textContent = "0";
-      }
     }
 
-    renderMemberSession();
     loadHomeData();
     loadGallery();
   </script>
