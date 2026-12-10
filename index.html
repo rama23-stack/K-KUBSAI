@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RAT Koperasi Konsumen Usaha Bersama SAI (KOPKARSAI)</title>
+  <title>Registrasi Peserta - RAT KOPKARSAI</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -12,253 +12,535 @@
   <div id="adminBanner" class="admin-banner hidden">
     <span>🔐 <strong>MODE ADMIN AKTIF</strong> (<span id="adminEmailLabel"></span>)</span>
     <div style="display:flex; gap:8px;">
-      <a href="admin.html" class="btn btn-sm btn-accent">⚙️ Management Admin</a>
-      <button id="btnLogoutGlobal" class="btn btn-sm btn-danger">Logout</button>
+      <a href="admin.html" class="btn btn-sm btn-accent">⚙️ Buka/Tutup di Admin</a>
+      <button id="btnLogoutGlobal" class="btn btn-sm btn-danger">Logout Admin</button>
     </div>
   </div>
 
   <header class="main-header">
-    <div class="container header-flex">
-      <div class="brand">
-        <img src="logo.png" alt="Logo KOPKARSAI" class="brand-logo-img" onerror="this.style.display='none'" />
-        <div>
-          <h1>Koperasi Konsumen Usaha Bersama SAI</h1>
-          <p class="subtitle">KOPKARSAI &bull; Portal Resmi Rapat Anggota Tahunan (RAT)</p>
-        </div>
-      </div>
+    <div class="container brand">
+      <img src="logo.png" alt="Logo KOPKARSAI" class="brand-logo-img" onerror="this.style.display='none'" />
       <div>
-        <button id="btnOpenLoginModal" class="btn btn-outline-light guest-only">🔐 Login Admin</button>
+        <h1>Registrasi Peserta RAT</h1>
+        <p class="subtitle">Konfirmasi Kehadiran Langsung atau Perwakilan (Maks. 10 Orang/Wakil)</p>
       </div>
     </div>
   </header>
 
-  <main class="container main-content">
-
-    <!-- Hero Card Sambutan -->
-    <div class="card hero-card">
-      <div class="flex-between">
-        <span class="badge badge-gold">✨ Rapat Anggota Tahunan KOPKARSAI</span>
-        <span id="homeRegBadge" class="badge badge-success">RAT Berlangsung</span>
-      </div>
-      <h2 id="displayJudulAcara">Selamat Datang di Portal RAT Koperasi Konsumen Usaha Bersama SAI</h2>
-      <p id="displaySambutan" class="muted">Akses materi digital RAT, sampaikan pertanyaan atau aspirasi sidang, dan pantau pengundian doorprize secara langsung.</p>
-    </div>
-
-    <!-- Galeri Foto Bergantian (Slideshow) -->
-    <div id="slideshowContainer" class="slideshow-wrapper hidden">
-      <div id="slidesTrack"></div>
-      <button type="button" class="slide-arrow prev" id="btnPrevSlide">&#10094;</button>
-      <button type="button" class="slide-arrow next" id="btnNextSlide">&#10095;</button>
-      <div class="slide-dots" id="slideDots"></div>
-    </div>
-
-    <!-- MENU UTAMA -->
-    <h3 class="section-title">Layanan & Menu Utama RAT</h3>
-    <div class="menu-grid">
-
-      <!-- MENU PUBLIK 1: MATERI RAT -->
-      <a href="materi.html" class="menu-card">
-        <div>
-          <div class="menu-card-top">
-            <div class="menu-icon">📚</div>
-            <span class="menu-num">DOKUMEN RAT</span>
-          </div>
-          <h3 class="mt-1">Materi & Tata Tertib RAT</h3>
-          <p class="mt-1">Baca dan unduh Tata Tertib, LPJ Pengurus, Pengawas, RK/RAPB, dan dokumen lainnya.</p>
-        </div>
-        <span class="menu-cta">Buka Dokumen &rarr;</span>
-      </a>
-
-      <!-- MENU PUBLIK 2: TANYA JAWAB -->
-      <a href="qa.html" class="menu-card">
-        <div>
-          <div class="menu-card-top">
-            <div class="menu-icon">💬</div>
-            <span class="menu-num">FORUM SIDANG</span>
-          </div>
-          <h3 class="mt-1">Tanya & Jawab Aspirasi</h3>
-          <p class="mt-1">Kirim pertanyaan atau usulan resmi (identitas disensor di publik) dan lihat jawaban pengurus.</p>
-        </div>
-        <span class="menu-cta">Masuk Tanya Jawab &rarr;</span>
-      </a>
-
-      <!-- MENU PUBLIK 3: PANTAU DOORPRIZE -->
-      <a href="doorprize.html" class="menu-card">
-        <div>
-          <div class="menu-card-top">
-            <div class="menu-icon">🎁</div>
-            <span class="menu-num">UNDIAN HADIAH</span>
-          </div>
-          <h3 class="mt-1">Doorprize RAT</h3>
-          <p class="mt-1">Pantau layar pengundian hadiah dan daftar pemenang doorprize RAT KOPKARSAI.</p>
-        </div>
-        <span class="menu-cta">Lihat Doorprize &rarr;</span>
-      </a>
-
-      <!-- MENU KHUSUS ADMIN 1: REGISTRASI PESERTA -->
-      <a href="registrasi.html" class="menu-card admin-menu-card admin-only hidden">
-        <div>
-          <div class="menu-card-top">
-            <div class="menu-icon">📝</div>
-            <span class="menu-num">ADMIN &bull; MEJA PANITIA</span>
-          </div>
-          <h3 class="mt-1">Registrasi Peserta</h3>
-          <p class="mt-1">Catat kehadiran peserta (Hadir Sendiri atau Diwakilkan maks. 10 orang per wakil).</p>
-        </div>
-        <span class="menu-cta">Buka Registrasi &rarr;</span>
-      </a>
-
-      <!-- MENU KHUSUS ADMIN 2: PRESENSI & KUORUM -->
-      <a href="presensi.html" class="menu-card admin-menu-card admin-only hidden">
-        <div>
-          <div class="menu-card-top">
-            <div class="menu-icon">📊</div>
-            <span class="menu-num">ADMIN &bull; KUORUM</span>
-          </div>
-          <h3 class="mt-1">Presensi & Kuorum</h3>
-          <p class="mt-1">Rekap kehadiran, perhitungan suara kuorum, summary perwakilan, dan export Excel.</p>
-        </div>
-        <span class="menu-cta">Lihat Presensi &rarr;</span>
-      </a>
-
-      <!-- MENU KHUSUS ADMIN 3: MANAGEMENT ADMIN -->
-      <a href="admin.html" class="menu-card admin-menu-card admin-only hidden">
-        <div>
-          <div class="menu-card-top">
-            <div class="menu-icon">⚙️</div>
-            <span class="menu-num">ADMIN &bull; PUSAT KENDALI</span>
-          </div>
-          <h3 class="mt-1">Management Admin</h3>
-          <p class="mt-1">Kelola galeri foto, info halaman, upload/hapus master anggota, dokumen RAT, & undi doorprize.</p>
-        </div>
-        <span class="menu-cta">Buka Management Admin &rarr;</span>
-      </a>
-
-    </div>
-
-    <!-- Jadwal & Susunan Acara -->
-    <h3 class="section-title">Jadwal & Susunan Acara</h3>
-    <div class="card">
-      <div id="displayRundown" class="rundown-box" style="margin-top:0;">Memuat informasi acara...</div>
-    </div>
-
-  </main>
-
-  <!-- Modal Login Admin Global -->
-  <div id="loginModal" class="modal hidden">
-    <div class="modal-content">
-      <div class="flex-between">
-        <h3>Login Admin KOPKARSAI</h3>
-        <button id="btnCloseLoginModal" class="btn-close">&times;</button>
-      </div>
-      <p class="small muted mt-1">Masuk menggunakan akun panitia untuk membuka Registrasi, Presensi Kuorum, dan Management Admin.</p>
-      <form id="formAdminLogin" class="mt-1">
-        <div class="form-group">
-          <label>Email Admin</label>
-          <input type="email" id="loginEmail" class="form-control" required placeholder="admin@k-kubsai.my.id" />
-        </div>
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" id="loginPassword" class="form-control" required placeholder="••••••••" />
-        </div>
-        <p id="loginErrorMsg" class="text-danger small hidden"></p>
-        <button type="submit" class="btn btn-primary w-100">Masuk Mode Admin</button>
-      </form>
+  <div class="sub-nav">
+    <div class="container">
+      <a href="index.html" class="back-link">&larr; Kembali ke Halaman Utama</a>
     </div>
   </div>
+
+  <main class="container sub-page-content">
+    <div class="card">
+      <div class="flex-between">
+        <h3>1. Verifikasi NIK Anggota</h3>
+        <span id="regStatusBadge" class="badge badge-success">Sesi Registrasi Dibuka</span>
+      </div>
+
+      <div id="regClosedAlert" class="alert hidden">
+        🔒 <strong>Registrasi Kehadiran Ditutup:</strong> Sesi pengisian registrasi saat ini sedang dikunci/ditutup oleh Panitia RAT. Silakan hubungi panitia jika memerlukan bantuan.
+      </div>
+
+      <!-- Form Cek NIK -->
+      <div id="regFormContainer" class="mt-1">
+        <div class="form-group">
+          <label for="inputNik">Masukkan Nomor Induk Karyawan (NIK) Anda</label>
+          <div class="input-row">
+            <input type="text" id="inputNik" class="form-control" placeholder="Contoh: 100201" autocomplete="off" />
+            <button id="btnCekNik" class="btn btn-primary">Cek NIK</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hasil Pencarian Data Anggota -->
+      <div id="verifyBox" class="verify-box hidden">
+        <div class="flex-between">
+          <h4>Data Anggota Ditemukan</h4>
+          <span id="verStatusBadge" class="badge badge-primary">Belum Registrasi</span>
+        </div>
+
+        <table class="info-table">
+          <tr><td width="130">NIK</td><td>: <strong id="verNik">-</strong></td></tr>
+          <tr><td>Nama Lengkap</td><td>: <strong id="verNama">-</strong></td></tr>
+          <tr><td>Divisi / Bagian</td><td>: <strong id="verDivisi">-</strong></td></tr>
+          <tr id="verDetailRow" class="hidden"><td>Keterangan</td><td>: <span id="verDetailText">-</span></td></tr>
+        </table>
+
+        <!-- Jika anggota memiliki kode PIN opsional -->
+        <div id="kodeGroup" class="form-group hidden">
+          <label for="inputKode">Kode Verifikasi / PIN Anggota</label>
+          <input type="text" id="inputKode" class="form-control" placeholder="Masukkan kode verifikasi" />
+        </div>
+
+        <!-- 2 PILIHAN UTAMA: HADIR atau TIDAK HADIR -->
+        <div id="actionButtonsGroup" class="mt-2">
+          <p class="small muted mb-1">Silakan pilih status kehadiran Anda pada RAT KOPKARSAI:</p>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+            <button id="btnPilihHadir" class="btn btn-success btn-lg">
+              ✅ HADIR (Sebagai Diri Sendiri)
+            </button>
+            <button id="btnPilihTidakHadir" class="btn btn-outline btn-lg" style="border: 2px solid #d97706; color: #92400e;">
+              🤝 TIDAK HADIR (Diwakilkan)
+            </button>
+          </div>
+        </div>
+
+        <!-- FORM PILIH WAKIL (MUNCUL JIKA KLIK TIDAK HADIR) -->
+        <div id="proxySelectionBox" class="hidden mt-2" style="background:#fffbeb; border:2px solid #f59e0b; border-radius:12px; padding:16px;">
+          <h4 style="color:#92400e;">Pilih Anggota yang Mewakili Anda</h4>
+          <p class="small muted mt-1">Ketik NIK atau Nama anggota aktif yang akan mewakili Anda (maksimal 1 orang mewakili 10 anggota).</p>
+
+          <div class="form-group mt-1">
+            <label>Cari NIK / Nama Penerima Kuasa (Wakil)</label>
+            <div class="input-row">
+              <input type="text" id="inputCariWakil" class="form-control" placeholder="Ketik NIK atau Nama wakil..." autocomplete="off" />
+              <button type="button" id="btnCariWakil" class="btn btn-primary">Cari Wakil</button>
+            </div>
+          </div>
+
+          <div id="hasilCariWakil" class="mt-1"></div>
+
+          <!-- Wakil yang terpilih -->
+          <div id="selectedWakilBox" class="hidden mt-1" style="background:#fff; border:1px solid #15803d; border-radius:10px; padding:12px;">
+            <div class="flex-between">
+              <div>
+                <span class="badge badge-success">Wakil Terpilih</span>
+                <p class="mt-1"><strong id="selWakilNama">-</strong> (NIK: <span id="selWakilNik">-</span>)</p>
+                <p class="small muted">Divisi: <span id="selWakilDivisi">-</span> &bull; Kuota Mewakili: <strong id="selWakilKuota">0/10</strong></p>
+              </div>
+              <button type="button" id="btnBatalWakil" class="btn btn-sm btn-outline">Ganti</button>
+            </div>
+            <button type="button" id="btnConfirmTidakHadir" class="btn btn-primary btn-lg mt-2">
+              Konfirmasi Tidak Hadir & Simpan Perwakilan
+            </button>
+          </div>
+        </div>
+
+        <p id="regMessage" class="mt-1"></p>
+      </div>
+    </div>
+
+    <!-- Ringkasan Kehadiran & Daftar yang Diwakili -->
+    <div id="mySummaryCard" class="card session-card hidden">
+      <div class="flex-between">
+        <div>
+          <span id="mySummaryBadge" class="badge badge-success">-</span>
+          <h3 id="mySummaryNama" class="mt-1">-</h3>
+          <p class="small muted" id="mySummaryInfo">-</p>
+        </div>
+        <a href="index.html" class="btn btn-primary btn-sm">Ke Halaman Utama &rarr;</a>
+      </div>
+      <div id="myProxyListBox" class="hidden mt-2" style="background:#fff; padding:12px; border-radius:10px; border:1px solid #bbf7d0;">
+        <strong class="small text-success">Daftar Anggota yang Anda Wakili (<span id="myProxyCount">0</span>/10 Orang):</strong>
+        <ul id="myProxyUl" class="small mt-1" style="padding-left:18px;"></ul>
+      </div>
+    </div>
+  </main>
 
   <footer class="main-footer">
     <p>&copy; 2026 Koperasi Konsumen Usaha Bersama SAI (KOPKARSAI) &bull; <strong>k-kubsai.my.id</strong></p>
   </footer>
 
   <script type="module">
-    import { auth, db, initGlobalAuth } from "./firebase-config.js";
-    import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { ref, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { db, initGlobalAuth } from "./firebase-config.js";
+    import { ref, get, update, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     initGlobalAuth();
 
-    // Modal Login
-    const loginModal = document.getElementById("loginModal");
-    document.getElementById("btnOpenLoginModal").addEventListener("click", () => loginModal.classList.remove("hidden"));
-    document.getElementById("btnCloseLoginModal").addEventListener("click", () => loginModal.classList.add("hidden"));
+    let regOpen = true;
+    let verifiedMember = null;
+    let selectedWakil = null;
+    let cachedMembers = null;
 
-    document.getElementById("formAdminLogin").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("loginEmail").value.trim();
-      const pass = document.getElementById("loginPassword").value;
-      const errEl = document.getElementById("loginErrorMsg");
-      errEl.classList.add("hidden");
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-        loginModal.classList.add("hidden");
-        document.getElementById("formAdminLogin").reset();
-      } catch {
-        errEl.textContent = "Login gagal: Email atau password salah.";
-        errEl.classList.remove("hidden");
+    async function loadRegConfig() {
+      const snap = await get(ref(db, "config"));
+      if (snap.exists() && snap.val().regOpen === false) {
+        regOpen = false;
+      } else {
+        regOpen = true;
+      }
+      const badge = document.getElementById("regStatusBadge");
+      badge.textContent = regOpen ? "Sesi Registrasi Dibuka" : "🔒 Sesi Registrasi Ditutup";
+      badge.className = `badge ${regOpen ? "badge-success" : "badge-warning"}`;
+      document.getElementById("regClosedAlert").classList.toggle("hidden", regOpen);
+      document.getElementById("regFormContainer").classList.toggle("hidden", !regOpen);
+    }
+
+    function showMessage(msg, isError = false) {
+      const el = document.getElementById("regMessage");
+      el.textContent = msg;
+      el.className = isError ? "text-danger mt-1" : "text-success mt-1";
+    }
+
+    // ==================== 1. CEK NIK ANGGOTA ====================
+    document.getElementById("btnCekNik").addEventListener("click", cekNikAction);
+    document.getElementById("inputNik").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        cekNikAction();
       }
     });
 
-    // Galeri Slideshow
-    let slides = [], currentSlide = 0, slideTimer = null;
+    async function cekNikAction() {
+      if (!regOpen) return alert("Sesi registrasi sedang ditutup oleh admin.");
+      const nik = document.getElementById("inputNik").value.trim().toUpperCase();
+      if (!nik) return alert("Silakan masukkan NIK Anda.");
 
-    function showSlide(index) {
-      if (!slides.length) return;
-      currentSlide = (index + slides.length) % slides.length;
-      document.querySelectorAll(".slide-item").forEach((el, i) => el.classList.toggle("active", i === currentSlide));
-      document.querySelectorAll(".slide-dot").forEach((el, i) => el.classList.toggle("active", i === currentSlide));
-    }
+      const snap = await get(ref(db, `members/${nik}`));
+      const box = document.getElementById("verifyBox");
+      box.classList.remove("hidden");
+      document.getElementById("regMessage").textContent = "";
+      document.getElementById("proxySelectionBox").classList.add("hidden");
+      document.getElementById("selectedWakilBox").classList.add("hidden");
+      document.getElementById("hasilCariWakil").innerHTML = "";
+      selectedWakil = null;
 
-    function startAutoSlide() {
-      if (slideTimer) clearInterval(slideTimer);
-      if (slides.length > 1) slideTimer = setInterval(() => showSlide(currentSlide + 1), 4000);
-    }
-
-    document.getElementById("btnPrevSlide").addEventListener("click", () => { showSlide(currentSlide - 1); startAutoSlide(); });
-    document.getElementById("btnNextSlide").addEventListener("click", () => { showSlide(currentSlide + 1); startAutoSlide(); });
-    window.goToSlide = (idx) => { showSlide(idx); startAutoSlide(); };
-
-    async function loadGallery() {
-      const snap = await get(ref(db, "gallery"));
-      slides = [];
-      if (snap.exists()) snap.forEach(c => slides.push({ id: c.key, ...c.val() }));
-
-      const wrapper = document.getElementById("slideshowContainer");
-      if (!slides.length) {
-        wrapper.classList.add("hidden");
+      if (!snap.exists()) {
+        verifiedMember = null;
+        document.getElementById("verNik").textContent = nik;
+        document.getElementById("verNama").textContent = "TIDAK DITEMUKAN";
+        document.getElementById("verDivisi").textContent = "-";
+        document.getElementById("verStatusBadge").textContent = "Tidak Terdaftar";
+        document.getElementById("verStatusBadge").className = "badge badge-warning";
+        document.getElementById("verDetailRow").classList.add("hidden");
+        document.getElementById("kodeGroup").classList.add("hidden");
+        document.getElementById("actionButtonsGroup").classList.add("hidden");
+        showMessage("NIK tidak ditemukan dalam database anggota aktif KOPKARSAI.", true);
         return;
       }
 
-      wrapper.classList.remove("hidden");
-      document.getElementById("slidesTrack").innerHTML = slides.map((s, idx) => `
-        <div class="slide-item ${idx === 0 ? "active" : ""}">
-          <img src="${s.imageData}" alt="Foto RAT ${idx + 1}" />
-          ${s.caption ? `<div class="slide-caption">${s.caption}</div>` : ""}
-        </div>
-      `).join("");
+      verifiedMember = snap.val();
+      const status = verifiedMember.status || (verifiedMember.hadir ? "hadir" : "");
+      const mewakiliList = verifiedMember.mewakiliList ? Object.values(verifiedMember.mewakiliList) : [];
 
-      document.getElementById("slideDots").innerHTML = slides.map((_, idx) => `
-        <button type="button" class="slide-dot ${idx === 0 ? "active" : ""}" onclick="goToSlide(${idx})"></button>
-      `).join("");
+      document.getElementById("verNik").textContent = verifiedMember.nik;
+      document.getElementById("verNama").textContent = verifiedMember.nama;
+      document.getElementById("verDivisi").textContent = verifiedMember.divisi || "-";
 
-      currentSlide = 0;
-      startAutoSlide();
+      const statusBadge = document.getElementById("verStatusBadge");
+      const detailRow = document.getElementById("verDetailRow");
+      const detailText = document.getElementById("verDetailText");
+
+      if (status === "hadir") {
+        statusBadge.textContent = "✓ Sudah Tercatat HADIR";
+        statusBadge.className = "badge badge-success";
+        detailRow.classList.remove("hidden");
+        detailText.innerHTML = `Hadir sebagai diri sendiri` +
+          (mewakiliList.length ? ` &bull; <strong>Mewakili ${mewakiliList.length} orang</strong>` : "");
+        document.getElementById("kodeGroup").classList.add("hidden");
+        document.getElementById("actionButtonsGroup").classList.add("hidden");
+        renderMySummary(verifiedMember);
+        showMessage("Data kehadiran Anda sudah tercatat sebelumnya.");
+        return;
+      }
+
+      if (status === "mewakilkan") {
+        statusBadge.textContent = "🤝 Sudah Tercatat DIWAKILKAN";
+        statusBadge.className = "badge badge-gold";
+        detailRow.classList.remove("hidden");
+        const w = verifiedMember.diwakiliOleh || {};
+        detailText.innerHTML = `Tidak hadir &bull; Diwakili oleh <strong>${w.nama || "-"} (${w.nik || "-"})</strong>`;
+        document.getElementById("kodeGroup").classList.add("hidden");
+        document.getElementById("actionButtonsGroup").classList.add("hidden");
+        renderMySummary(verifiedMember);
+        showMessage("Status perwakilan Anda sudah tercatat sebelumnya.");
+        return;
+      }
+
+      statusBadge.textContent = "Belum Registrasi";
+      statusBadge.className = "badge badge-primary";
+      if (mewakiliList.length > 0) {
+        detailRow.classList.remove("hidden");
+        detailText.innerHTML = `Sudah ditunjuk mewakili <strong>${mewakiliList.length}/10 anggota</strong>`;
+      } else {
+        detailRow.classList.add("hidden");
+      }
+
+      document.getElementById("kodeGroup").classList.toggle("hidden", !verifiedMember.kode);
+      document.getElementById("inputKode").value = "";
+      document.getElementById("actionButtonsGroup").classList.remove("hidden");
     }
 
-    async function loadHomeData() {
-      const cfgSnap = await get(ref(db, "config"));
-      if (cfgSnap.exists()) {
-        const cfg = cfgSnap.val();
-        if (cfg.judul) document.getElementById("displayJudulAcara").textContent = cfg.judul;
-        if (cfg.sambutan) document.getElementById("displaySambutan").textContent = cfg.sambutan;
-        if (cfg.rundown) document.getElementById("displayRundown").textContent = cfg.rundown;
+    function validatePin() {
+      if (!verifiedMember) return false;
+      if (verifiedMember.kode) {
+        const inputKode = document.getElementById("inputKode").value.trim();
+        if (inputKode !== String(verifiedMember.kode).trim()) {
+          showMessage("Kode verifikasi / PIN salah.", true);
+          return false;
+        }
+      }
+      return true;
+    }
+
+    // ==================== 2. PILIHAN A: HADIR (1 KEHADIRAN DIRI SENDIRI) ====================
+    document.getElementById("btnPilihHadir").addEventListener("click", async () => {
+      if (!verifiedMember || !validatePin()) return;
+
+      const btn = document.getElementById("btnPilihHadir");
+      btn.disabled = true;
+
+      try {
+        const latestSnap = await get(ref(db, `members/${verifiedMember.nik}`));
+        const latest = latestSnap.val();
+        if (latest.status === "hadir" || latest.status === "mewakilkan" || latest.hadir === true) {
+          showMessage("Status Anda sudah tercatat sebelumnya.", true);
+          return;
+        }
+
+        const waktu = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+        await update(ref(db, `members/${verifiedMember.nik}`), {
+          hadir: true,
+          status: "hadir",
+          waktuHadir: waktu
+        });
+
+        await runTransaction(ref(db, "stats"), (st) => {
+          const cur = st || { totalCount: 0, hadirCount: 0, hadirSendiriCount: 0, diwakilkanCount: 0 };
+          cur.hadirSendiriCount = (cur.hadirSendiriCount || cur.hadirCount || 0) + 1;
+          cur.diwakilkanCount = cur.diwakilkanCount || 0;
+          cur.hadirCount = cur.hadirSendiriCount + cur.diwakilkanCount;
+          return cur;
+        });
+
+        cachedMembers = null;
+        verifiedMember.status = "hadir";
+        verifiedMember.hadir = true;
+        verifiedMember.waktuHadir = waktu;
+
+        localStorage.setItem("rat_sai_member", JSON.stringify({
+          nik: verifiedMember.nik,
+          nama: verifiedMember.nama,
+          divisi: verifiedMember.divisi
+        }));
+
+        document.getElementById("actionButtonsGroup").classList.add("hidden");
+        document.getElementById("proxySelectionBox").classList.add("hidden");
+        document.getElementById("verStatusBadge").textContent = "✓ Sudah Tercatat HADIR";
+        document.getElementById("verStatusBadge").className = "badge badge-success";
+        showMessage("✓ Registrasi HADIR berhasil! 1 kehadiran sebagai diri sendiri telah dicatat.");
+        renderMySummary(verifiedMember);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // ==================== 3. PILIHAN B: TIDAK HADIR (DIWAKILKAN) ====================
+    document.getElementById("btnPilihTidakHadir").addEventListener("click", () => {
+      if (!verifiedMember || !validatePin()) return;
+
+      const existingProxies = verifiedMember.mewakiliList ? Object.keys(verifiedMember.mewakiliList).length : 0;
+      if (existingProxies > 0) {
+        alert(`Anda sudah ditunjuk sebagai wakil untuk ${existingProxies} orang lainnya, sehingga tidak dapat memilih status Tidak Hadir.`);
+        return;
+      }
+
+      document.getElementById("proxySelectionBox").classList.remove("hidden");
+      document.getElementById("inputCariWakil").focus();
+    });
+
+    document.getElementById("btnCariWakil").addEventListener("click", cariWakilAction);
+    document.getElementById("inputCariWakil").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        cariWakilAction();
+      }
+    });
+
+    async function cariWakilAction() {
+      const q = document.getElementById("inputCariWakil").value.trim().toLowerCase();
+      const resBox = document.getElementById("hasilCariWakil");
+      if (q.length < 2) {
+        resBox.innerHTML = `<p class="small text-danger">Ketik minimal 2 huruf/angka NIK atau nama wakil.</p>`;
+        return;
+      }
+
+      resBox.innerHTML = `<p class="small muted">Mencari data anggota...</p>`;
+      if (!cachedMembers) {
+        const snap = await get(ref(db, "members"));
+        cachedMembers = snap.exists() ? Object.values(snap.val()) : [];
+      }
+
+      const matches = cachedMembers.filter(m =>
+        m.nik !== verifiedMember.nik &&
+        (m.nik.toLowerCase().includes(q) || m.nama.toLowerCase().includes(q))
+      ).slice(0, 10);
+
+      if (!matches.length) {
+        resBox.innerHTML = `<p class="small text-danger">Anggota wakil tidak ditemukan.</p>`;
+        return;
+      }
+
+      resBox.innerHTML = matches.map(m => {
+        const mStatus = m.status || (m.hadir ? "hadir" : "");
+        const countProxy = m.mewakiliList ? Object.keys(m.mewakiliList).length : 0;
+        const isMewakilkan = mStatus === "mewakilkan";
+        const isFull = countProxy >= 10;
+        const disabled = isMewakilkan || isFull;
+
+        let statusInfo = `Mewakili: <strong>${countProxy}/10 orang</strong>`;
+        if (isMewakilkan) statusInfo = `<span class="text-danger">Tidak bisa dipilih (Status: Tidak Hadir/Mewakilkan)</span>`;
+        else if (isFull) statusInfo = `<span class="text-danger">Kuota Penuh (10/10)</span>`;
+
+        return `
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <strong>${m.nama}</strong> <span class="small muted">(${m.nik} - ${m.divisi || "-"})</span><br/>
+              <span class="small">${statusInfo}</span>
+            </div>
+            <button type="button" class="btn btn-sm ${disabled ? "btn-secondary" : "btn-primary"}"
+              ${disabled ? "disabled" : `onclick="selectWakil('${m.nik}')"`}>
+              ${disabled ? "Tidak Tersedia" : "Pilih Wakil"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.selectWakil = async (nikWakil) => {
+      const snap = await get(ref(db, `members/${nikWakil}`));
+      if (!snap.exists()) return alert("Data wakil tidak ditemukan.");
+      const w = snap.val();
+      const countProxy = w.mewakiliList ? Object.keys(w.mewakiliList).length : 0;
+
+      if (w.status === "mewakilkan") {
+        return alert("Anggota tersebut berstatus Tidak Hadir (Mewakilkan), sehingga tidak dapat mewakili anggota lain.");
+      }
+      if (countProxy >= 10) {
+        return alert(`Kuota perwakilan ${w.nama} sudah mencapai batas maksimal (10/10 orang). Silakan pilih wakil lain.`);
+      }
+
+      selectedWakil = w;
+      document.getElementById("hasilCariWakil").innerHTML = "";
+      document.getElementById("selectedWakilBox").classList.remove("hidden");
+      document.getElementById("selWakilNama").textContent = w.nama;
+      document.getElementById("selWakilNik").textContent = w.nik;
+      document.getElementById("selWakilDivisi").textContent = w.divisi || "-";
+      document.getElementById("selWakilKuota").textContent = `${countProxy}/10 orang`;
+    };
+
+    document.getElementById("btnBatalWakil").addEventListener("click", () => {
+      selectedWakil = null;
+      document.getElementById("selectedWakilBox").classList.add("hidden");
+    });
+
+    document.getElementById("btnConfirmTidakHadir").addEventListener("click", async () => {
+      if (!verifiedMember || !selectedWakil) return alert("Silakan pilih anggota wakil terlebih dahulu.");
+
+      const btn = document.getElementById("btnConfirmTidakHadir");
+      btn.disabled = true;
+
+      try {
+        const [selfSnap, wakilSnap] = await Promise.all([
+          get(ref(db, `members/${verifiedMember.nik}`)),
+          get(ref(db, `members/${selectedWakil.nik}`))
+        ]);
+
+        const selfData = selfSnap.val();
+        const wakilData = wakilSnap.val();
+
+        if (selfData.status === "hadir" || selfData.status === "mewakilkan" || selfData.hadir === true) {
+          showMessage("Status kehadiran Anda sudah tercatat sebelumnya.", true);
+          return;
+        }
+
+        const currentProxies = wakilData.mewakiliList ? Object.keys(wakilData.mewakiliList) : [];
+        if (wakilData.status === "mewakilkan") {
+          alert("Wakil yang dipilih berstatus Tidak Hadir. Silakan pilih wakil lain.");
+          return;
+        }
+        if (currentProxies.length >= 10) {
+          alert(`Maaf, kuota ${wakilData.nama} sudah penuh (10/10). Silakan pilih wakil lainnya.`);
+          return;
+        }
+
+        const waktu = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+
+        await update(ref(db, `members/${verifiedMember.nik}`), {
+          hadir: false,
+          status: "mewakilkan",
+          waktuHadir: waktu,
+          diwakiliOleh: {
+            nik: wakilData.nik,
+            nama: wakilData.nama,
+            divisi: wakilData.divisi || "-"
+          }
+        });
+
+        await update(ref(db, `members/${wakilData.nik}/mewakiliList`), {
+          [verifiedMember.nik]: {
+            nik: verifiedMember.nik,
+            nama: verifiedMember.nama,
+            divisi: verifiedMember.divisi || "-",
+            waktu
+          }
+        });
+
+        await runTransaction(ref(db, "stats"), (st) => {
+          const cur = st || { totalCount: 0, hadirCount: 0, hadirSendiriCount: 0, diwakilkanCount: 0 };
+          cur.hadirSendiriCount = cur.hadirSendiriCount || cur.hadirCount || 0;
+          cur.diwakilkanCount = (cur.diwakilkanCount || 0) + 1;
+          cur.hadirCount = cur.hadirSendiriCount + cur.diwakilkanCount;
+          return cur;
+        });
+
+        cachedMembers = null;
+        verifiedMember.status = "mewakilkan";
+        verifiedMember.diwakiliOleh = { nik: wakilData.nik, nama: wakilData.nama };
+
+        localStorage.setItem("rat_sai_member", JSON.stringify({
+          nik: verifiedMember.nik,
+          nama: verifiedMember.nama,
+          divisi: verifiedMember.divisi
+        }));
+
+        document.getElementById("actionButtonsGroup").classList.add("hidden");
+        document.getElementById("proxySelectionBox").classList.add("hidden");
+        document.getElementById("verStatusBadge").textContent = "🤝 Sudah Tercatat DIWAKILKAN";
+        document.getElementById("verStatusBadge").className = "badge badge-gold";
+        showMessage(`✓ Berhasil dicatat! Kehadiran Anda diwakilkan kepada ${wakilData.nama} (${wakilData.nik}) dan tetap dihitung dalam kuorum.`);
+        renderMySummary(verifiedMember);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function renderMySummary(m) {
+      const card = document.getElementById("mySummaryCard");
+      card.classList.remove("hidden");
+      document.getElementById("mySummaryNama").textContent = `${m.nama} (${m.nik})`;
+
+      const status = m.status || (m.hadir ? "hadir" : "");
+      const badge = document.getElementById("mySummaryBadge");
+      const info = document.getElementById("mySummaryInfo");
+
+      if (status === "hadir") {
+        badge.textContent = "✓ Hadir Sebagai Diri Sendiri (1 Suara)";
+        badge.className = "badge badge-success";
+        info.textContent = `Divisi: ${m.divisi || "-"} • Tercatat pukul ${m.waktuHadir || "-"}`;
+      } else if (status === "mewakilkan") {
+        badge.textContent = "🤝 Tidak Hadir (Diwakilkan)";
+        badge.className = "badge badge-gold";
+        info.textContent = `Diwakili oleh: ${m.diwakiliOleh?.nama || "-"} (${m.diwakiliOleh?.nik || "-"})`;
+      }
+
+      const proxies = m.mewakiliList ? Object.values(m.mewakiliList) : [];
+      const proxyBox = document.getElementById("myProxyListBox");
+      if (proxies.length > 0) {
+        proxyBox.classList.remove("hidden");
+        document.getElementById("myProxyCount").textContent = proxies.length;
+        document.getElementById("myProxyUl").innerHTML = proxies.map(p =>
+          `<li><strong>${p.nama}</strong> (${p.nik} - ${p.divisi || "-"})</li>`
+        ).join("");
       } else {
-        document.getElementById("displayRundown").textContent = "08.00 - Registrasi Peserta\n09.00 - Pembukaan & Laporan Kuorum\n09.30 - Penyampaian LPJ Pengurus & Pengawas\n11.00 - Tanya Jawab & Pengesahan\n12.00 - Pengundian Doorprize RAT";
+        proxyBox.classList.add("hidden");
       }
     }
 
-    loadHomeData();
-    loadGallery();
+    loadRegConfig();
   </script>
 </body>
 </html>
