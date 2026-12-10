@@ -20,23 +20,27 @@
       <img src="logo.png" alt="Logo KOPKARSAI" class="brand-logo-img" onerror="this.style.display='none'" />
       <div>
         <h1>Management Admin RAT</h1>
-        <p class="subtitle">Pusat Pengaturan Galeri, Informasi Halaman & Master Anggota</p>
+        <p class="subtitle">Pusat Kendali Galeri, Info, Master Anggota, Dokumen & Doorprize</p>
       </div>
     </div>
   </header>
 
   <div class="sub-nav">
-    <div class="container">
+    <div class="container flex-between">
       <a href="index.html" class="back-link">&larr; Kembali ke Halaman Utama</a>
+      <div style="display:flex; gap:8px;">
+        <a href="registrasi.html" class="btn btn-sm btn-outline">📝 Registrasi</a>
+        <a href="presensi.html" class="btn btn-sm btn-outline">📊 Presensi Kuorum</a>
+      </div>
     </div>
   </div>
 
-  <main class="container sub-page-content" id="adminMainArea">
+  <main class="container sub-page-content">
 
     <!-- ==================== 1. KELOLA FOTO GALERI ==================== -->
     <h3 class="section-title">1. Kelola Foto Galeri Bergantian (Slideshow Beranda)</h3>
     <div class="card">
-      <p class="small muted">Unggah foto dokumentasi koperasi atau suasana RAT. Gambar otomatis dikompresi agar ringan dimuat di HP peserta.</p>
+      <p class="small muted">Unggah foto dokumentasi koperasi atau suasana RAT. Gambar otomatis dikompresi agar ringan dimuat peserta.</p>
       <div class="admin-grid mt-1">
         <div class="form-group">
           <label>Pilih File Foto (JPG / PNG)</label>
@@ -48,14 +52,13 @@
         </div>
       </div>
       <button id="btnUploadGalleryPhoto" class="btn btn-primary">+ Unggah Foto ke Galeri</button>
-
       <div id="adminGalleryList" class="gallery-admin-grid mt-2">
         <p class="muted small">Memuat galeri...</p>
       </div>
     </div>
 
     <!-- ==================== 2. KELOLA INFORMASI HALAMAN ==================== -->
-    <h3 class="section-title">2. Kelola Informasi Halaman Utama & Sesi Registrasi</h3>
+    <h3 class="section-title">2. Kelola Informasi Halaman Utama</h3>
     <div class="card">
       <div class="form-group">
         <label>Judul Utama Acara</label>
@@ -69,18 +72,9 @@
         <label>Susunan Acara / Rundown</label>
         <textarea id="admRundown" class="form-control" rows="4"></textarea>
       </div>
-      <div class="admin-grid">
-        <div class="form-group">
-          <label>Target Persentase Kuorum (%)</label>
-          <input type="number" id="admTargetKuorum" class="form-control" value="50" min="1" max="100" />
-        </div>
-        <div class="form-group">
-          <label>Status Sesi Registrasi Mandiri</label>
-          <select id="admRegOpen" class="form-control">
-            <option value="true">Dibuka (Peserta bisa registrasi)</option>
-            <option value="false">Ditutup (Registrasi dikunci)</option>
-          </select>
-        </div>
+      <div class="form-group" style="max-width:260px;">
+        <label>Target Persentase Kuorum (%)</label>
+        <input type="number" id="admTargetKuorum" class="form-control" value="50" min="1" max="100" />
       </div>
       <button id="btnSaveHomeConfig" class="btn btn-primary">💾 Simpan Informasi Halaman</button>
     </div>
@@ -97,10 +91,9 @@
       </div>
 
       <div class="admin-grid mt-2">
-        <!-- Upload Master Anggota -->
         <div class="sub-box">
           <h4>📤 Upload Master Anggota (.xlsx)</h4>
-          <p class="small muted mt-1">Kolom wajib: <code>NIK</code>, <code>NAMA</code>, <code>DIVISI</code>. Opsional: <code>KODE</code> (PIN/Tanggal Lahir).</p>
+          <p class="small muted mt-1">Kolom wajib: <code>NIK</code>, <code>NAMA</code>, <code>DIVISI</code>. Opsional: <code>KODE</code>.</p>
           <input type="file" id="fileMasterExcel" accept=".xlsx,.xls" class="form-control mt-1" />
           <div class="btn-group">
             <button id="btnUploadMaster" class="btn btn-primary">Upload & Timpa Master</button>
@@ -108,10 +101,9 @@
           </div>
         </div>
 
-        <!-- Hapus Data Master Anggota -->
         <div class="sub-box" style="border-color: #fca5a5; background: #fef2f2;">
           <h4 class="text-danger">🗑️ Hapus Data Master Anggota</h4>
-          <p class="small muted mt-1">Menghapus permanen seluruh data anggota di database (atau hapus satu NIK tertentu).</p>
+          <p class="small muted mt-1">Hapus satu NIK tertentu atau hapus permanen seluruh data anggota.</p>
           <div class="input-row mt-1">
             <input type="text" id="delSingleNik" class="form-control" placeholder="Ketik NIK untuk hapus 1 anggota..." />
             <button id="btnDeleteSingleMember" class="btn btn-danger btn-sm">Hapus NIK</button>
@@ -123,6 +115,123 @@
       </div>
     </div>
 
+    <!-- ==================== 4. KELOLA DOKUMEN & MATERI RAT ==================== -->
+    <h3 class="section-title">4. Kelola Dokumen & Materi RAT (Tata Tertib, LPJ, Lainnya)</h3>
+    <div class="card">
+      <div class="admin-grid">
+        <div class="form-group">
+          <label>Kategori Dokumen</label>
+          <select id="matKategori" class="form-control">
+            <option value="Tata Tertib RAT">Tata Tertib RAT</option>
+            <option value="LPJ Pengurus">LPJ Pengurus</option>
+            <option value="Laporan Pengawas">Laporan Pengawas</option>
+            <option value="RK & RAPB">RK & RAPB</option>
+            <option value="Dokumen Lainnya">Dokumen Lainnya</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Judul Dokumen</label>
+          <input type="text" id="matJudul" class="form-control" placeholder="Contoh: Tata Tertib Sidang RAT 2026" />
+        </div>
+      </div>
+      <div class="admin-grid">
+        <div class="form-group">
+          <label>Tautan File (Google Drive / PDF URL)</label>
+          <input type="url" id="matUrl" class="form-control" placeholder="https://drive.google.com/..." />
+        </div>
+        <div class="form-group">
+          <label>Ringkasan Singkat (Opsional)</label>
+          <input type="text" id="matDesc" class="form-control" placeholder="Keterangan singkat dokumen..." />
+        </div>
+      </div>
+      <button id="btnAddMateri" class="btn btn-primary">+ Tambahkan Dokumen RAT</button>
+
+      <div class="table-responsive max-h-300 mt-2">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Kategori</th>
+              <th>Judul Dokumen</th>
+              <th>Link</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adminMateriTableBody">
+            <tr><td colspan="4" class="text-center muted">Memuat daftar dokumen...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== 5. PENGUNDIAN DOORPRIZE RAT ==================== -->
+    <h3 class="section-title">5. Pengaturan & Start Pengundian Doorprize RAT</h3>
+    <div class="card">
+      <div class="admin-grid">
+        <div class="sub-box">
+          <h4>📦 Upload Daftar Hadiah (.xlsx)</h4>
+          <p class="small muted mt-1">Kolom: <code>BATCH</code>, <code>HADIAH</code>, <code>QTY</code>, <code>GAMBAR</code> (URL gambar).</p>
+          <input type="file" id="filePrizeExcel" accept=".xlsx,.xls" class="form-control mt-1" />
+          <div class="btn-group">
+            <button id="btnUploadPrizes" class="btn btn-primary">Upload Hadiah</button>
+            <button id="btnDownloadTemplatePrize" class="btn btn-outline">Template Hadiah</button>
+          </div>
+        </div>
+
+        <div class="sub-box">
+          <h4>🎲 Kontrol Panggung & Start Undian</h4>
+          <div class="form-group mt-1">
+            <label>Pilih Hadiah yang Akan Diundi</label>
+            <select id="selectDrawPrize" class="form-control"></select>
+          </div>
+          <div class="btn-group">
+            <button id="btnStartDraw" class="btn btn-success btn-lg">🎰 START UNDIAN (3 DETIK)</button>
+          </div>
+          <p class="small muted mt-1">Layar peserta di <code>doorprize.html</code> akan ikut berputar secara real-time saat tombol Start ditekan.</p>
+        </div>
+      </div>
+
+      <!-- Preview Hasil Undian di Admin -->
+      <div id="adminDrawStage" class="draw-stage mt-2">
+        <span class="draw-badge" id="admDrawBatchBadge">SIAP MENGUNDI</span>
+        <h3 id="admDrawPrizeName">Pilih Hadiah & Tekan START UNDIAN</h3>
+        <div class="draw-roll-box">
+          <div id="admRollNik" class="roll-nik">------</div>
+          <div id="admRollNama" class="roll-nama">MENUNGGU UNDIAN</div>
+          <div id="admRollDivisi" class="roll-divisi">-</div>
+        </div>
+        <div id="admClaimButtons" class="btn-group hidden" style="justify-content:center; margin-top:14px;">
+          <button id="btnClaimWin" class="btn btn-accent">✅ Sah / Hadir Klaim Hadiah</button>
+          <button id="btnForfeitWin" class="btn btn-danger">❌ Gugurkan (Tidak Hadir)</button>
+        </div>
+      </div>
+
+      <!-- Rekap Pemenang & Reset -->
+      <div class="flex-between mt-2">
+        <h4>Daftar Pemenang Doorprize</h4>
+        <div style="display:flex; gap:8px;">
+          <button id="btnExportWinners" class="btn btn-sm btn-success">📥 Export Pemenang (.xlsx)</button>
+          <button id="btnResetDoorprize" class="btn btn-sm btn-danger">⚠️ Reset Data Doorprize</button>
+        </div>
+      </div>
+      <div class="table-responsive max-h-300 mt-1">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>NO</th>
+              <th>NIK</th>
+              <th>NAMA</th>
+              <th>DIVISI</th>
+              <th>HADIAH</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="adminWinnersBody">
+            <tr><td colspan="6" class="text-center muted">Belum ada pemenang doorprize.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
   </main>
 
   <footer class="main-footer">
@@ -130,10 +239,10 @@
   </footer>
 
   <script type="module">
-    import { db, initGlobalAuth } from "./firebase-config.js";
-    import { ref, get, set, push, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { auth, db, initGlobalAuth } from "./firebase-config.js";
+    import { EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { ref, get, set, push, update, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // Proteksi Halaman: Jika belum login admin, kembalikan ke index.html
     initGlobalAuth((isAdmin) => {
       if (!isAdmin) {
         alert("Akses ditolak. Silakan Login Admin terlebih dahulu di Halaman Utama.");
@@ -142,6 +251,8 @@
         loadGalleryAdmin();
         loadConfigAdmin();
         loadMasterStats();
+        loadMaterialsAdmin();
+        loadDoorprizeAdmin();
       }
     });
 
@@ -155,7 +266,6 @@
       }
       const list = [];
       snap.forEach(c => list.push({ id: c.key, ...c.val() }));
-
       container.innerHTML = list.map(s => `
         <div class="gallery-thumb-card">
           <img src="${s.imageData}" alt="Galeri" />
@@ -198,11 +308,9 @@
       const fileInput = document.getElementById("admGalleryFile");
       const file = fileInput.files[0];
       if (!file) return alert("Pilih file foto terlebih dahulu.");
-
       const btn = document.getElementById("btnUploadGalleryPhoto");
       btn.disabled = true;
       btn.textContent = "Mengunggah...";
-
       try {
         const imageData = await compressImageToBase64(file);
         const caption = document.getElementById("admGalleryCaption").value.trim();
@@ -224,27 +332,23 @@
       const snap = await get(ref(db, "config"));
       const cfg = snap.exists() ? snap.val() : {
         judul: "Selamat Datang di Portal RAT Koperasi Konsumen Usaha Bersama SAI",
-        sambutan: "Pilih menu layanan RAT di bawah ini untuk melakukan registrasi kehadiran, memantau kuorum, mengunduh materi LPJ & RAPB, menyampaikan aspirasi, atau mengikuti doorprize.",
+        sambutan: "Akses materi digital RAT, sampaikan pertanyaan atau aspirasi sidang, dan pantau pengundian doorprize secara langsung.",
         rundown: "08.00 - Registrasi Peserta\n09.00 - Pembukaan & Laporan Kuorum\n09.30 - Penyampaian LPJ Pengurus & Pengawas\n11.00 - Tanya Jawab & Pengesahan\n12.00 - Pengundian Doorprize RAT",
-        targetKuorum: 50,
-        regOpen: true
+        targetKuorum: 50
       };
       document.getElementById("admJudulAcara").value = cfg.judul || "";
       document.getElementById("admSambutan").value = cfg.sambutan || "";
       document.getElementById("admRundown").value = cfg.rundown || "";
       document.getElementById("admTargetKuorum").value = cfg.targetKuorum || 50;
-      document.getElementById("admRegOpen").value = cfg.regOpen === false ? "false" : "true";
     }
 
     document.getElementById("btnSaveHomeConfig").addEventListener("click", async () => {
-      const payload = {
+      await update(ref(db, "config"), {
         judul: document.getElementById("admJudulAcara").value.trim(),
         sambutan: document.getElementById("admSambutan").value.trim(),
         rundown: document.getElementById("admRundown").value.trim(),
-        targetKuorum: Number(document.getElementById("admTargetKuorum").value) || 50,
-        regOpen: document.getElementById("admRegOpen").value === "true"
-      };
-      await set(ref(db, "config"), payload);
+        targetKuorum: Number(document.getElementById("admTargetKuorum").value) || 50
+      });
       alert("✓ Informasi halaman utama berhasil disimpan!");
     });
 
@@ -254,17 +358,16 @@
       if (snap.exists()) {
         const st = snap.val();
         document.getElementById("masterStatsInfo").innerHTML =
-          `Total Terdaftar: <span class="text-success">${st.totalCount || 0} Anggota</span> &bull; Sudah Hadir: <span>${st.hadirCount || 0} Anggota</span>`;
+          `Total Terdaftar: <span class="text-success">${st.totalCount || 0} Anggota</span> &bull; Suara Kuorum: <span>${st.hadirCount || 0}</span>`;
       } else {
         document.getElementById("masterStatsInfo").textContent = "0 Anggota (Database master masih kosong)";
       }
     }
-
     document.getElementById("btnRefreshMasterStats").addEventListener("click", loadMasterStats);
 
     document.getElementById("btnDownloadTemplateMember").addEventListener("click", () => {
       const ws = XLSX.utils.json_to_sheet([
-        { NIK: "100201", NAMA: "BUDI SANTOSO", DIVISI: "PRODUKSI", KODE: "15081995" },
+        { NIK: "100201", NAMA: "BUDI SANTOSO", DIVISI: "PRODUKSI", KODE: "" },
         { NIK: "100202", NAMA: "SITI AMINAH", DIVISI: "ENGINEERING", KODE: "" }
       ]);
       const wb = XLSX.utils.book_new();
@@ -275,7 +378,7 @@
     document.getElementById("btnUploadMaster").addEventListener("click", async () => {
       const file = document.getElementById("fileMasterExcel").files[0];
       if (!file) return alert("Pilih file Excel master anggota terlebih dahulu.");
-      if (!confirm("Upload file ini akan menggantikan data master anggota yang ada sebelumnya. Lanjutkan?")) return;
+      if (!confirm("Upload file ini akan menggantikan data master anggota sebelumnya. Lanjutkan?")) return;
 
       const wb = XLSX.read(await file.arrayBuffer());
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
@@ -288,52 +391,283 @@
         const divisi = String(r.DIVISI || r.divisi || "UMUM").trim();
         const kode = String(r.KODE || r.kode || "").trim();
         if (nik && nama) {
-          membersObj[nik] = { nik, nama, divisi, kode, hadir: false };
+          membersObj[nik] = { nik, nama, divisi, kode, hadir: false, status: "" };
           count++;
         }
       });
 
-      if (!count) return alert("Tidak ada baris valid ditemukan di Excel. Pastikan nama kolom: NIK, NAMA, DIVISI.");
-
+      if (!count) return alert("Tidak ada baris valid ditemukan di Excel.");
       await set(ref(db, "members"), membersObj);
-      await set(ref(db, "stats"), { totalCount: count, hadirCount: 0 });
+      await set(ref(db, "stats"), { totalCount: count, hadirCount: 0, hadirSendiriCount: 0, diwakilkanCount: 0 });
       document.getElementById("fileMasterExcel").value = "";
       await loadMasterStats();
       alert(`✓ Berhasil mengunggah ${count} data master anggota!`);
     });
 
-    // Hapus 1 Anggota berdasarkan NIK
     document.getElementById("btnDeleteSingleMember").addEventListener("click", async () => {
       const inputEl = document.getElementById("delSingleNik");
       const nik = inputEl.value.trim().toUpperCase();
       if (!nik) return alert("Masukkan NIK anggota yang akan dihapus.");
-
       const snap = await get(ref(db, `members/${nik}`));
-      if (!snap.exists()) return alert(`NIK ${nik} tidak ditemukan di database.`);
-
+      if (!snap.exists()) return alert(`NIK ${nik} tidak ditemukan.`);
       const m = snap.val();
       if (!confirm(`Hapus anggota ${m.nama} (${nik}) dari database?`)) return;
 
       await remove(ref(db, `members/${nik}`));
       await runTransaction(ref(db, "stats/totalCount"), (c) => Math.max(0, (c || 1) - 1));
-      if (m.hadir) {
-        await runTransaction(ref(db, "stats/hadirCount"), (c) => Math.max(0, (c || 1) - 1));
-      }
-
       inputEl.value = "";
       await loadMasterStats();
       alert(`✓ Data anggota ${m.nama} (${nik}) berhasil dihapus.`);
     });
 
-    // Hapus SEMUA Data Master Anggota
     document.getElementById("btnDeleteAllMembers").addEventListener("click", async () => {
-      const konfirmasi = prompt("PERINGATAN: Seluruh data master anggota dan status kehadirannya akan dihapus permanen.\n\nKetik kata HAPUS untuk melanjutkan:");
+      const konfirmasi = prompt("PERINGATAN: Seluruh data master anggota akan dihapus permanen.\nKetik HAPUS untuk melanjutkan:");
       if (konfirmasi !== "HAPUS") return alert("Penghapusan dibatalkan.");
-
       await remove(ref(db, "members"));
-      await set(ref(db, "stats"), { totalCount: 0, hadirCount: 0 });
+      await set(ref(db, "stats"), { totalCount: 0, hadirCount: 0, hadirSendiriCount: 0, diwakilkanCount: 0 });
       await loadMasterStats();
       alert("✓ Seluruh data master anggota telah dihapus bersih.");
+    });
+
+    // ==================== 4. KELOLA DOKUMEN & MATERI RAT ====================
+    async function loadMaterialsAdmin() {
+      const snap = await get(ref(db, "materials"));
+      const tbody = document.getElementById("adminMateriTableBody");
+      if (!snap.exists()) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center muted">Belum ada dokumen RAT yang ditambahkan.</td></tr>`;
+        return;
+      }
+      const list = [];
+      snap.forEach(c => list.push({ id: c.key, ...c.val() }));
+      tbody.innerHTML = list.map(m => `
+        <tr>
+          <td><span class="badge badge-primary">${m.kategori || "Dokumen Lainnya"}</span></td>
+          <td><strong>${m.judul}</strong><br/><span class="small muted">${m.deskripsi || ""}</span></td>
+          <td><a href="${m.url}" target="_blank" rel="noopener">Lihat Link</a></td>
+          <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteMateriAdmin('${m.id}')">Hapus</button></td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("btnAddMateri").addEventListener("click", async () => {
+      const kategori = document.getElementById("matKategori").value;
+      const judul = document.getElementById("matJudul").value.trim();
+      const url = document.getElementById("matUrl").value.trim();
+      const deskripsi = document.getElementById("matDesc").value.trim();
+      if (!judul || !url) return alert("Judul dan Tautan File wajib diisi.");
+
+      await push(ref(db, "materials"), { kategori, judul, url, deskripsi, createdAt: Date.now() });
+      document.getElementById("matJudul").value = "";
+      document.getElementById("matUrl").value = "";
+      document.getElementById("matDesc").value = "";
+      await loadMaterialsAdmin();
+      alert(`✓ Dokumen "${judul}" berhasil ditambahkan ke kategori ${kategori}!`);
+    });
+
+    window.deleteMateriAdmin = async (id) => {
+      if (!confirm("Hapus dokumen ini?")) return;
+      await remove(ref(db, `materials/${id}`));
+      loadMaterialsAdmin();
+    };
+
+    // ==================== 5. PENGUNDIAN DOORPRIZE RAT ====================
+    let prizesList = [];
+    let winnersList = [];
+    let activeCandidate = null;
+    let isDrawing = false;
+
+    async function loadDoorprizeAdmin() {
+      const snap = await get(ref(db, "doorprize"));
+      const data = snap.exists() ? snap.val() : {};
+
+      prizesList = data.prizes ? Object.entries(data.prizes).map(([id, val]) => ({ id, ...val })) : [];
+      winnersList = data.winners ? Object.values(data.winners) : [];
+
+      const sel = document.getElementById("selectDrawPrize");
+      if (!prizesList.length) {
+        sel.innerHTML = `<option value="">-- Belum ada daftar hadiah --</option>`;
+      } else {
+        sel.innerHTML = prizesList.map(p => {
+          const sisa = Math.max(0, (Number(p.qty) || 0) - (Number(p.won) || 0));
+          return `<option value="${p.id}" ${sisa <= 0 ? "disabled" : ""}>[${p.batch}] ${p.hadiah} (Sisa: ${sisa}/${p.qty})</option>`;
+        }).join("");
+      }
+
+      const tbody = document.getElementById("adminWinnersBody");
+      if (!winnersList.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center muted">Belum ada pemenang doorprize.</td></tr>`;
+      } else {
+        tbody.innerHTML = winnersList.map((w, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${w.nik}</strong></td>
+            <td>${w.nama}</td>
+            <td>${w.divisi || "-"}</td>
+            <td>${w.hadiah} (${w.batch})</td>
+            <td><span class="badge ${w.claimed ? "badge-success" : "badge-warning"}">${w.claimed ? "Sah / Klaim" : "Menunggu Klaim"}</span></td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    document.getElementById("btnDownloadTemplatePrize").addEventListener("click", () => {
+      const ws = XLSX.utils.json_to_sheet([
+        { BATCH: "BATCH 1", HADIAH: "Kompor Gas 2 Tungku", QTY: 3, GAMBAR: "" },
+        { BATCH: "GRAND PRIZE", HADIAH: "Sepeda Listrik", QTY: 1, GAMBAR: "" }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "HadiahDoorprize");
+      XLSX.writeFile(wb, "Template_Hadiah_Doorprize_KOPKARSAI.xlsx");
+    });
+
+    document.getElementById("btnUploadPrizes").addEventListener("click", async () => {
+      const file = document.getElementById("filePrizeExcel").files[0];
+      if (!file) return alert("Pilih file Excel hadiah terlebih dahulu.");
+      const wb = XLSX.read(await file.arrayBuffer());
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      const prizesObj = {};
+      rows.forEach((r, idx) => {
+        const batch = String(r.BATCH || r.batch || "BATCH 1").trim();
+        const hadiah = String(r.HADIAH || r.hadiah || "").trim();
+        const qty = Number(r.QTY || r.qty || 1);
+        const gambar = String(r.GAMBAR || r.gambar || "").trim();
+        if (hadiah) prizesObj[`p_${idx + 1}`] = { batch, hadiah, qty, won: 0, gambar };
+      });
+      await set(ref(db, "doorprize/prizes"), prizesObj);
+      document.getElementById("filePrizeExcel").value = "";
+      await loadDoorprizeAdmin();
+      alert("✓ Daftar hadiah doorprize berhasil diunggah!");
+    });
+
+    document.getElementById("btnStartDraw").addEventListener("click", async () => {
+      if (isDrawing) return;
+      const prizeId = document.getElementById("selectDrawPrize").value;
+      const prize = prizesList.find(p => p.id === prizeId);
+      if (!prize) return alert("Pilih hadiah yang tersedia terlebih dahulu.");
+
+      // Ambil kandidat peserta yang hadir & belum pernah menang
+      const memSnap = await get(ref(db, "members"));
+      if (!memSnap.exists()) return alert("Data master anggota kosong.");
+
+      const wonNiks = new Set(winnersList.map(w => w.nik));
+      const pool = Object.values(memSnap.val()).filter(m =>
+        (m.status === "hadir" || m.hadir === true) && !wonNiks.has(m.nik)
+      );
+
+      if (!pool.length) return alert("Tidak ada peserta hadir yang memenuhi syarat undian (atau semua sudah menang).");
+
+      isDrawing = true;
+      document.getElementById("admClaimButtons").classList.add("hidden");
+      document.getElementById("admDrawBatchBadge").textContent = `${prize.batch} — MENGUNDI...`;
+      document.getElementById("admDrawPrizeName").textContent = prize.hadiah;
+
+      // Broadcast status rolling ke layar peserta (doorprize.html)
+      await set(ref(db, "doorprize/liveState"), {
+        status: "rolling",
+        batch: prize.batch,
+        hadiah: prize.hadiah,
+        gambar: prize.gambar || "",
+        nik: "------",
+        nama: "MENGACAK PEMENANG...",
+        divisi: ""
+      });
+
+      const rollInterval = setInterval(() => {
+        const rand = pool[Math.floor(Math.random() * pool.length)];
+        document.getElementById("admRollNik").textContent = rand.nik;
+        document.getElementById("admRollNama").textContent = rand.nama;
+        document.getElementById("admRollDivisi").textContent = rand.divisi || "-";
+      }, 80);
+
+      // Jeda 3 detik sesuai standar pengundian
+      setTimeout(async () => {
+        clearInterval(rollInterval);
+        const winner = pool[Math.floor(Math.random() * pool.length)];
+        activeCandidate = { ...winner, prizeId: prize.id, batch: prize.batch, hadiah: prize.hadiah, gambar: prize.gambar || "" };
+
+        document.getElementById("admDrawBatchBadge").textContent = `PEMENANG ${prize.batch}`;
+        document.getElementById("admRollNik").textContent = winner.nik;
+        document.getElementById("admRollNama").textContent = winner.nama;
+        document.getElementById("admRollDivisi").textContent = winner.divisi || "-";
+        document.getElementById("admClaimButtons").classList.remove("hidden");
+
+        // Broadcast pemenang ke layar peserta (doorprize.html)
+        await set(ref(db, "doorprize/liveState"), {
+          status: "winner",
+          batch: prize.batch,
+          hadiah: prize.hadiah,
+          gambar: prize.gambar || "",
+          nik: winner.nik,
+          nama: winner.nama,
+          divisi: winner.divisi || "-"
+        });
+
+        isDrawing = false;
+      }, 3000);
+    });
+
+    document.getElementById("btnClaimWin").addEventListener("click", async () => {
+      if (!activeCandidate) return;
+      await push(ref(db, "doorprize/winners"), {
+        nik: activeCandidate.nik,
+        nama: activeCandidate.nama,
+        divisi: activeCandidate.divisi || "-",
+        batch: activeCandidate.batch,
+        hadiah: activeCandidate.hadiah,
+        gambar: activeCandidate.gambar,
+        claimed: true,
+        waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+      });
+      await runTransaction(ref(db, `doorprize/prizes/${activeCandidate.prizeId}/won`), (c) => (c || 0) + 1);
+      document.getElementById("admClaimButtons").classList.add("hidden");
+      activeCandidate = null;
+      await loadDoorprizeAdmin();
+      alert("✓ Pemenang sah dicatat!");
+    });
+
+    document.getElementById("btnForfeitWin").addEventListener("click", async () => {
+      if (!activeCandidate) return;
+      if (!confirm(`Gugurkan ${activeCandidate.nama} (${activeCandidate.nik}) karena tidak hadir?`)) return;
+      document.getElementById("admClaimButtons").classList.add("hidden");
+      activeCandidate = null;
+      await set(ref(db, "doorprize/liveState"), {
+        status: "idle",
+        batch: "DIUNDI ULANG",
+        hadiah: "Pemenang Sebelumnya Gugur",
+        nik: "------",
+        nama: "MENUNGGU UNDIAN ULANG",
+        divisi: "-"
+      });
+    });
+
+    document.getElementById("btnExportWinners").addEventListener("click", () => {
+      const rows = winnersList.map((w, i) => ({
+        NO: i + 1,
+        NIK: w.nik,
+        NAMA: w.nama,
+        DIVISI: w.divisi,
+        BATCH: w.batch,
+        HADIAH: w.hadiah,
+        WAKTU: w.waktu || "-"
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Pemenang_Doorprize");
+      XLSX.writeFile(wb, "Pemenang_Doorprize_RAT_KOPKARSAI.xlsx");
+    });
+
+    document.getElementById("btnResetDoorprize").addEventListener("click", async () => {
+      const pass = prompt("Masukkan ulang Password Admin untuk mereset seluruh data doorprize:");
+      if (!pass) return;
+      try {
+        const cred = EmailAuthProvider.credential(auth.currentUser.email, pass);
+        await reauthenticateWithCredential(auth.currentUser, cred);
+        await remove(ref(db, "doorprize"));
+        await loadDoorprizeAdmin();
+        alert("✓ Seluruh data hadiah dan pemenang doorprize telah direset.");
+      } catch {
+        alert("Password salah. Reset doorprize dibatalkan.");
+      }
     });
   </script>
 </body>
