@@ -710,11 +710,12 @@
 
     .info-table td { padding: 4px 6px; font-size: 0.9rem; }
     .table-responsive { overflow-x: auto; }
-    .max-h-300 { max-height: 340px; overflow-y: auto; }
+    .max-h-300 { max-height: 360px; overflow-y: auto; }
 
     .data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    .data-table th { background: var(--green-light); color: var(--green-dark); text-align: left; padding: 10px 12px; position: sticky; top: 0; }
+    .data-table th { background: var(--green-light); color: var(--green-dark); text-align: left; padding: 10px 12px; position: sticky; top: 0; z-index: 2; }
     .data-table td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
+    .row-claimed { background-color: #dcfce7 !important; }
 
     /* Stats & Progress */
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 16px 0; }
@@ -751,7 +752,7 @@
     .qa-item { border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; margin-top: 12px; background: #f8fafc; }
     .qa-answer { background: var(--green-light); border-left: 4px solid var(--green-main); padding: 10px 14px; border-radius: 10px; margin-top: 10px; font-size: 0.88rem; }
 
-    /* Doorprize Stage */
+    /* Doorprize Stage & Batch Grid */
     .draw-stage {
       background: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
       color: #ffffff;
@@ -764,12 +765,42 @@
     }
 
     .draw-badge { background: var(--gold-bright); color: #022c22; padding: 5px 14px; border-radius: 999px; font-weight: 800; font-size: 0.8rem; }
-    .draw-roll-box { background: #ffffff; color: var(--text-dark); border-radius: 16px; padding: 20px; max-width: 520px; margin: 16px auto 0; }
+    .draw-roll-box { background: #ffffff; color: var(--text-dark); border-radius: 16px; padding: 20px; max-width: 720px; margin: 16px auto 0; }
     .roll-nik { font-size: 1.9rem; font-weight: 800; color: var(--green-main); letter-spacing: 2px; }
     .roll-nama { font-size: 1.3rem; font-weight: 800; margin-top: 4px; }
     .roll-divisi { font-size: 0.9rem; color: var(--text-muted); }
     .prize-img { max-height: 130px; margin: 12px auto 0; border-radius: 12px; display: block; }
     .winner-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; }
+
+    .batch-winners-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      text-align: left;
+    }
+
+    .batch-winner-card {
+      background: #ecfdf5;
+      border: 1.5px solid #10b981;
+      border-radius: 12px;
+      padding: 10px 12px;
+      position: relative;
+    }
+
+    .batch-winner-card.claimed-card {
+      background: #dcfce7;
+      border-color: #16a34a;
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.25);
+    }
+
+    .scan-verify-box {
+      background: linear-gradient(135deg, #ecfdf5 0%, #fef3c7 100%);
+      border: 2px solid #047857;
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 18px;
+    }
 
     /* Gallery Admin */
     .gallery-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
@@ -1224,9 +1255,12 @@
           <img id="livePrizeImg" class="prize-img hidden" alt="Gambar Hadiah" />
 
           <div class="draw-roll-box">
-            <div id="liveRollNik" class="roll-nik">------</div>
-            <div id="liveRollNama" class="roll-nama">SIAP MENGUNDI</div>
-            <div id="liveRollDivisi" class="roll-divisi">Pantau layar ini saat admin memulai pengundian</div>
+            <div id="liveSingleStage">
+              <div id="liveRollNik" class="roll-nik">------</div>
+              <div id="liveRollNama" class="roll-nama">SIAP MENGUNDI</div>
+              <div id="liveRollDivisi" class="roll-divisi">Pantau layar ini saat admin memulai pengundian</div>
+            </div>
+            <div id="liveBatchWinnersList" class="batch-winners-grid hidden"></div>
           </div>
         </div>
 
@@ -1245,10 +1279,11 @@
                   <th>DIVISI</th>
                   <th>HADIAH</th>
                   <th>GAMBAR HADIAH</th>
+                  <th>STATUS KLAIM</th>
                 </tr>
               </thead>
               <tbody id="publicWinnersBody">
-                <tr><td colspan="6" class="text-center muted">Memuat daftar pemenang...</td></tr>
+                <tr><td colspan="7" class="text-center muted">Memuat daftar pemenang...</td></tr>
               </tbody>
             </table>
           </div>
@@ -1488,7 +1523,7 @@
           </div>
         </div>
 
-        <h3 class="section-title">5. Pengaturan & Start Pengundian Doorprize RAT</h3>
+        <h3 class="section-title">5. Pengaturan, Undian 1 Batch Sekaligus & Scan Verifikasi Hadiah</h3>
         <div class="card">
           <div class="admin-grid">
             <div class="sub-box">
@@ -1502,34 +1537,54 @@
             </div>
 
             <div class="sub-box">
-              <h4>🎲 Kontrol Panggung & Start Undian</h4>
+              <h4>🎲 Kontrol Panggung — Undi 1 Batch Sekaligus</h4>
               <div class="form-group mt-1">
-                <label for="selectDrawPrize">Pilih Hadiah yang Akan Diundi</label>
-                <select id="selectDrawPrize" class="form-control"></select>
+                <label for="selectDrawBatch">Pilih Batch Hadiah yang Akan Diundi</label>
+                <select id="selectDrawBatch" class="form-control"></select>
               </div>
+              <p class="small muted" id="batchInfoSummary">Pilih batch untuk melihat rincian hadiah & jumlah pemenang.</p>
               <div class="btn-group">
-                <button type="button" id="btnStartDraw" class="btn btn-accent btn-lg">🎰 START UNDIAN (3 DETIK)</button>
+                <button type="button" id="btnStartDraw" class="btn btn-accent btn-lg w-100">🎰 START UNDI 1 BATCH SEKALIGUS (3 DETIK)</button>
               </div>
             </div>
           </div>
 
+          <!-- Panggung Undian Live -->
           <div class="draw-stage mt-2">
             <span class="draw-badge" id="admDrawBatchBadge">SIAP MENGUNDI</span>
-            <h3 id="admDrawPrizeName" class="mt-1">Pilih Hadiah & Tekan START UNDIAN</h3>
+            <h3 id="admDrawPrizeName" class="mt-1">Pilih Batch & Tekan START UNDI 1 BATCH</h3>
             <div class="draw-roll-box">
-              <div id="admRollNik" class="roll-nik">------</div>
-              <div id="admRollNama" class="roll-nama">MENUNGGU UNDIAN</div>
-              <div id="admRollDivisi" class="roll-divisi">-</div>
-            </div>
-            <div id="admClaimButtons" class="btn-group hidden" style="justify-content:center; margin-top:14px;">
-              <button type="button" id="btnClaimWin" class="btn btn-accent">✅ Sah / Hadir Klaim Hadiah</button>
-              <button type="button" id="btnForfeitWin" class="btn btn-danger">❌ Gugurkan (Tidak Hadir)</button>
+              <div id="admSingleStage">
+                <div id="admRollNik" class="roll-nik">------</div>
+                <div id="admRollNama" class="roll-nama">MENUNGGU UNDIAN</div>
+                <div id="admRollDivisi" class="roll-divisi">-</div>
+              </div>
+              <div id="admBatchWinnersGrid" class="batch-winners-grid hidden"></div>
             </div>
           </div>
 
+          <!-- Scan Verifikasi Pengambilan Hadiah Langsung -->
+          <div class="scan-verify-box">
+            <div class="flex-between">
+              <div>
+                <h4 style="color:var(--green-dark);">📷 Scan Verifikasi Pengambilan Hadiah (Langsung Setelah Undian)</h4>
+                <p class="small muted">Arahkan scanner barcode/RFID ID Card pemenang ke kolom di bawah ini (atau ketik NIK + Enter) untuk memverifikasi pengambilan hadiah secara langsung.</p>
+              </div>
+              <span class="badge badge-success" id="claimedProgressBadge">0 / 0 Diambil</span>
+            </div>
+
+            <div class="input-row mt-1">
+              <input type="text" id="inputScanClaimNik" class="form-control" style="font-size:1.05rem; font-weight:700; border:2px solid var(--green-main);" placeholder="Scan ID Card / Masukkan NIK Pemenang lalu tekan Enter..." autocomplete="off" />
+              <button type="button" id="btnVerifyClaimScan" class="btn btn-success">✅ Verifikasi Ambil</button>
+            </div>
+            <div id="scanClaimAlert" class="mt-1"></div>
+          </div>
+
+          <!-- Tabel Rekap Pemenang & Pencarian -->
           <div class="flex-between mt-2">
             <h4>Daftar Pemenang Doorprize</h4>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="searchAdminWinners" class="form-control" style="max-width:210px;" placeholder="Cari NIK / Nama / Batch..." />
               <button type="button" id="btnExportWinners" class="btn btn-sm btn-success">📥 Export Pemenang (.xlsx)</button>
               <button type="button" id="btnResetDoorprize" class="btn btn-sm btn-danger">⚠️ Reset Data Doorprize</button>
             </div>
@@ -1542,12 +1597,13 @@
                   <th>NIK</th>
                   <th>NAMA</th>
                   <th>DIVISI</th>
-                  <th>HADIAH</th>
-                  <th>STATUS</th>
+                  <th>BATCH & HADIAH</th>
+                  <th>STATUS PENGAMBILAN</th>
+                  <th>AKSI</th>
                 </tr>
               </thead>
               <tbody id="adminWinnersBody">
-                <tr><td colspan="6" class="text-center muted">Belum ada pemenang doorprize.</td></tr>
+                <tr><td colspan="7" class="text-center muted">Belum ada pemenang doorprize.</td></tr>
               </tbody>
             </table>
           </div>
@@ -1603,9 +1659,16 @@
       return val && typeof val === "object" ? Object.keys(val).length : 0;
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     // ==================== REAL-TIME LISTENERS UNTUK MATERI & TANYA JAWAB ====================
     function initRealtimeContentSync() {
-      // 1. Listener Real-Time Materi RAT
       onValue(ref(db, "materials"), (snap) => {
         const list = [];
         if (snap.exists()) {
@@ -1617,17 +1680,12 @@
           });
         }
         allMaterials = list;
-
-        // Update angka di Home secara real-time
         document.getElementById("kpiMateriCount").textContent = `${allMaterials.length} Dokumen`;
         document.getElementById("donutMateriVal").textContent = `${allMaterials.length} File`;
-
-        // Render ulang tampilan Materi RAT & Tabel Admin
         renderMaterials();
         renderMaterialsAdminTable();
       });
 
-      // 2. Listener Real-Time Tanya Jawab / Aspirasi
       onValue(ref(db, "qa"), (snap) => {
         const list = [];
         if (snap.exists()) {
@@ -1639,11 +1697,7 @@
           });
         }
         allQaItems = list.reverse();
-
-        // Update angka di Home secara real-time
         document.getElementById("kpiQaCount").textContent = `${allQaItems.length} Aspirasi`;
-
-        // Render ulang daftar Tanya Jawab
         renderQaList();
       });
     }
@@ -2227,14 +2281,6 @@
       }).join(" ");
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
     document.getElementById("formQa").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("btnSubmitQa");
@@ -2325,14 +2371,35 @@
       await remove(ref(db, `qa/${id}`));
     };
 
-    // ==================== 5. DOORPRIZE PANTAU PESERTA ====================
+    // ==================== 5. DOORPRIZE PANTAU PESERTA (REAL-TIME) ====================
     let localRollTimer = null;
 
     function initDoorprizeView() {
-      loadPublicWinners();
       if (doorprizeListenerAttached) return;
       doorprizeListenerAttached = true;
 
+      // Listener real-time pemenang doorprize agar status klaim langsung berubah hijau di layar peserta
+      onValue(ref(db, "doorprize/winners"), (snap) => {
+        const tbody = document.getElementById("publicWinnersBody");
+        if (!snap.exists()) {
+          tbody.innerHTML = `<tr><td colspan="7" class="text-center muted">Belum ada pemenang doorprize.</td></tr>`;
+          return;
+        }
+        const list = Object.values(snap.val());
+        tbody.innerHTML = list.map((w, idx) => `
+          <tr class="${w.claimed ? "row-claimed" : ""}">
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(w.nik)}</strong></td>
+            <td>${escapeHtml(w.nama)}</td>
+            <td>${escapeHtml(w.divisi || "-")}</td>
+            <td><strong>${escapeHtml(w.hadiah)}</strong><br/><span class="small muted">${escapeHtml(w.batch || "")}</span></td>
+            <td>${w.gambar ? `<img src="${escapeHtml(w.gambar)}" class="winner-thumb" alt="Hadiah" />` : "-"}</td>
+            <td>${w.claimed ? '<span class="badge badge-success">✅ Sudah Diambil</span>' : '<span class="badge badge-warning">⏳ Menunggu Ambil</span>'}</td>
+          </tr>
+        `).join("");
+      });
+
+      // Listener real-time panggung pengundian 1 batch
       onValue(ref(db, "doorprize/liveState"), (snap) => {
         if (!snap.exists()) return;
         const st = snap.val();
@@ -2353,17 +2420,36 @@
           localRollTimer = null;
         }
 
+        const singleStage = document.getElementById("liveSingleStage");
+        const batchGrid = document.getElementById("liveBatchWinnersList");
+
         if (st.status === "rolling") {
+          singleStage.classList.remove("hidden");
+          batchGrid.classList.add("hidden");
           localRollTimer = setInterval(() => {
             document.getElementById("liveRollNik").textContent = Math.floor(100000 + Math.random() * 900000);
-            document.getElementById("liveRollNama").textContent = "MENGACAK PESERTA...";
+            document.getElementById("liveRollNama").textContent = `MENGACAK ${st.totalBatchQty || ""} PEMENANG...`;
             document.getElementById("liveRollDivisi").textContent = "Harap tunggu 3 detik...";
           }, 90);
+        } else if (st.status === "batch_winners" && Array.isArray(st.winners) && st.winners.length > 0) {
+          singleStage.classList.add("hidden");
+          batchGrid.classList.remove("hidden");
+          batchGrid.innerHTML = st.winners.map((w, i) => `
+            <div class="batch-winner-card">
+              <div class="flex-between">
+                <span class="badge badge-primary">#${i + 1} &bull; ${escapeHtml(w.nik)}</span>
+                <span class="small fw-bold" style="color:#92400e;">${escapeHtml(w.hadiah)}</span>
+              </div>
+              <div class="fw-bold mt-1" style="font-size:1rem;">${escapeHtml(w.nama)}</div>
+              <div class="small muted">${escapeHtml(w.divisi || "-")}</div>
+            </div>
+          `).join("");
         } else {
+          singleStage.classList.remove("hidden");
+          batchGrid.classList.add("hidden");
           document.getElementById("liveRollNik").textContent = st.nik || "------";
           document.getElementById("liveRollNama").textContent = st.nama || "MENUNGGU UNDIAN";
           document.getElementById("liveRollDivisi").textContent = st.divisi || "-";
-          loadPublicWinners();
         }
       });
     }
@@ -2372,18 +2458,19 @@
       const snap = await get(ref(db, "doorprize/winners"));
       const tbody = document.getElementById("publicWinnersBody");
       if (!snap.exists()) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center muted">Belum ada pemenang doorprize.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center muted">Belum ada pemenang doorprize.</td></tr>`;
         return;
       }
       const list = Object.values(snap.val());
       tbody.innerHTML = list.map((w, idx) => `
-        <tr>
+        <tr class="${w.claimed ? "row-claimed" : ""}">
           <td>${idx + 1}</td>
-          <td><strong>${w.nik}</strong></td>
-          <td>${w.nama}</td>
-          <td>${w.divisi || "-"}</td>
-          <td><strong>${w.hadiah}</strong><br/><span class="small muted">${w.batch || ""}</span></td>
-          <td>${w.gambar ? `<img src="${w.gambar}" class="winner-thumb" alt="Hadiah" />` : "-"}</td>
+          <td><strong>${escapeHtml(w.nik)}</strong></td>
+          <td>${escapeHtml(w.nama)}</td>
+          <td>${escapeHtml(w.divisi || "-")}</td>
+          <td><strong>${escapeHtml(w.hadiah)}</strong><br/><span class="small muted">${escapeHtml(w.batch || "")}</span></td>
+          <td>${w.gambar ? `<img src="${escapeHtml(w.gambar)}" class="winner-thumb" alt="Hadiah" />` : "-"}</td>
+          <td>${w.claimed ? '<span class="badge badge-success">✅ Sudah Diambil</span>' : '<span class="badge badge-warning">⏳ Menunggu Ambil</span>'}</td>
         </tr>
       `).join("");
     };
@@ -2818,10 +2905,9 @@
       await remove(ref(db, `materials/${id}`));
     };
 
-    // Doorprize Admin
+    // ==================== DOORPRIZE ADMIN: 1 BATCH SEKALIGUS & SCAN VERIFIKASI ====================
     let prizesList = [];
     let winnersList = [];
-    let activeCandidate = null;
     let isDrawing = false;
 
     async function loadDoorprizeAdmin() {
@@ -2829,38 +2915,202 @@
       const data = snap.exists() ? snap.val() : {};
 
       prizesList = data.prizes ? Object.entries(data.prizes).map(([id, val]) => ({ id, ...val })) : [];
-      winnersList = data.winners ? Object.values(data.winners) : [];
+      winnersList = data.winners ? Object.entries(data.winners).map(([id, val]) => ({ id, ...val })) : [];
 
-      const sel = document.getElementById("selectDrawPrize");
-      if (!prizesList.length) {
+      // Kelompokkan hadiah berdasarkan BATCH
+      const batchesMap = {};
+      prizesList.forEach(p => {
+        const bName = (p.batch || "BATCH 1").trim();
+        if (!batchesMap[bName]) {
+          batchesMap[bName] = { batch: bName, items: [], totalQty: 0, totalSisa: 0 };
+        }
+        const qty = Number(p.qty) || 0;
+        const won = Number(p.won) || 0;
+        const sisa = Math.max(0, qty - won);
+        batchesMap[bName].items.push({ ...p, sisa });
+        batchesMap[bName].totalQty += qty;
+        batchesMap[bName].totalSisa += sisa;
+      });
+
+      const sel = document.getElementById("selectDrawBatch");
+      const batchNames = Object.keys(batchesMap);
+      if (!batchNames.length) {
         sel.innerHTML = `<option value="">-- Belum ada daftar hadiah --</option>`;
+        document.getElementById("batchInfoSummary").textContent = "Upload file Excel hadiah untuk memulai.";
       } else {
-        sel.innerHTML = prizesList.map(p => {
-          const sisa = Math.max(0, (Number(p.qty) || 0) - (Number(p.won) || 0));
-          return `<option value="${p.id}" ${sisa <= 0 ? "disabled" : ""}>[${p.batch}] ${p.hadiah} (Sisa: ${sisa}/${p.qty})</option>`;
+        const prevVal = sel.value;
+        sel.innerHTML = batchNames.map(bName => {
+          const info = batchesMap[bName];
+          return `<option value="${escapeHtml(bName)}" ${info.totalSisa <= 0 ? "disabled" : ""}>${escapeHtml(bName)} (Sisa: ${info.totalSisa} / ${info.totalQty} hadiah)</option>`;
         }).join("");
+        if (prevVal && batchesMap[prevVal] && batchesMap[prevVal].totalSisa > 0) {
+          sel.value = prevVal;
+        }
+        updateBatchInfoSummary(batchesMap);
       }
 
-      const tbody = document.getElementById("adminWinnersBody");
-      if (!winnersList.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center muted">Belum ada pemenang doorprize.</td></tr>`;
-      } else {
-        tbody.innerHTML = winnersList.map((w, i) => `
-          <tr>
-            <td>${i + 1}</td>
-            <td><strong>${w.nik}</strong></td>
-            <td>${w.nama}</td>
-            <td>${w.divisi || "-"}</td>
-            <td>${w.hadiah} (${w.batch})</td>
-            <td><span class="badge ${w.claimed ? "badge-success" : "badge-warning"}">${w.claimed ? "Sah / Klaim" : "Menunggu"}</span></td>
-          </tr>
-        `).join("");
-      }
+      sel.onchange = () => updateBatchInfoSummary(batchesMap);
+
+      // Update progres klaim hadiah
+      const claimedCount = winnersList.filter(w => w.claimed).length;
+      document.getElementById("claimedProgressBadge").textContent = `${claimedCount} / ${winnersList.length} Sudah Diambil`;
+
+      renderAdminWinnersTable();
     }
+
+    function updateBatchInfoSummary(batchesMap) {
+      const selectedBatch = document.getElementById("selectDrawBatch").value;
+      const summaryEl = document.getElementById("batchInfoSummary");
+      if (!selectedBatch || !batchesMap[selectedBatch]) {
+        summaryEl.textContent = "Semua batch sudah selesai diundi atau belum ada hadiah.";
+        return;
+      }
+      const info = batchesMap[selectedBatch];
+      const rincian = info.items
+        .filter(i => i.sisa > 0)
+        .map(i => `${i.hadiah} (${i.sisa}x)`)
+        .join(", ");
+      summaryEl.innerHTML = `Akan langsung mengundi <strong>${info.totalSisa} pemenang sekaligus</strong>: ${rincian || "Habis"}`;
+    }
+
+    function renderAdminWinnersTable() {
+      const tbody = document.getElementById("adminWinnersBody");
+      const q = (document.getElementById("searchAdminWinners")?.value || "").trim().toLowerCase();
+
+      const filtered = winnersList.filter(w =>
+        !q ||
+        String(w.nik || "").toLowerCase().includes(q) ||
+        String(w.nama || "").toLowerCase().includes(q) ||
+        String(w.batch || "").toLowerCase().includes(q) ||
+        String(w.hadiah || "").toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center muted">Belum ada pemenang doorprize.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((w, i) => `
+        <tr class="${w.claimed ? "row-claimed" : ""}">
+          <td>${i + 1}</td>
+          <td><strong>${escapeHtml(w.nik)}</strong></td>
+          <td>${escapeHtml(w.nama)}</td>
+          <td>${escapeHtml(w.divisi || "-")}</td>
+          <td><span class="badge badge-primary">${escapeHtml(w.batch || "")}</span> <strong>${escapeHtml(w.hadiah)}</strong></td>
+          <td>
+            ${w.claimed
+              ? `<span class="badge badge-success">✅ Sudah Diambil (${escapeHtml(w.claimedTime || w.waktu || "-")})</span>`
+              : `<span class="badge badge-warning">⏳ Belum Diambil</span>`
+            }
+          </td>
+          <td>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${!w.claimed
+                ? `<button type="button" class="btn btn-sm btn-success" onclick="markWinnerClaimed('${w.id}')">✅ Verifikasi</button>`
+                : `<button type="button" class="btn btn-sm btn-outline" onclick="unclaimWinner('${w.id}')">Batal</button>`
+              }
+              <button type="button" class="btn btn-sm btn-danger" onclick="forfeitWinnerById('${w.id}')" title="Gugurkan pemenang ini & kembalikan stok hadiah">Gugurkan</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("searchAdminWinners").addEventListener("input", renderAdminWinnersTable);
+
+    // Fungsi Verifikasi Scan Pengambilan Hadiah
+    async function processScanClaim() {
+      const inputEl = document.getElementById("inputScanClaimNik");
+      const alertEl = document.getElementById("scanClaimAlert");
+      const rawNik = inputEl.value.trim().toUpperCase();
+      if (!rawNik) return;
+
+      inputEl.value = "";
+      inputEl.focus();
+
+      // Cari pemenang berdasarkan NIK
+      const winner = winnersList.find(w => String(w.nik).trim().toUpperCase() === rawNik);
+
+      if (!winner) {
+        alertEl.innerHTML = `
+          <div style="background:#fee2e2; border:1.5px solid #ef4444; color:#991b1b; padding:10px 14px; border-radius:10px; font-weight:700;">
+            ❌ NIK <u>${escapeHtml(rawNik)}</u> TIDAK TERDAFTAR sebagai pemenang doorprize!
+          </div>`;
+        return;
+      }
+
+      if (winner.claimed) {
+        alertEl.innerHTML = `
+          <div style="background:#fef3c7; border:1.5px solid #f59e0b; color:#92400e; padding:10px 14px; border-radius:10px; font-weight:700;">
+            ⚠️ PERHATIAN (DOBEL KLAIM): Hadiah milik <u>${escapeHtml(winner.nama)} (${escapeHtml(winner.nik)})</u> berupa <strong>${escapeHtml(winner.hadiah)}</strong> SUDAH PERNAH DIAMBIL pada pukul ${escapeHtml(winner.claimedTime || "-")}.
+          </div>`;
+        return;
+      }
+
+      const waktuAmbil = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      await update(ref(db, `doorprize/winners/${winner.id}`), {
+        claimed: true,
+        claimedTime: waktuAmbil
+      });
+
+      alertEl.innerHTML = `
+        <div style="background:#dcfce7; border:2px solid #16a34a; color:#14532d; padding:12px 14px; border-radius:10px; font-weight:700;">
+          ✅ SAH & TERVERIFIKASI! Pemenang: <u>${escapeHtml(winner.nama)}</u> (${escapeHtml(winner.nik)} - ${escapeHtml(winner.divisi || "-")}) &bull; Hadiah: <strong>${escapeHtml(winner.hadiah)}</strong> (${escapeHtml(winner.batch)}) &bull; Pukul ${waktuAmbil}
+        </div>`;
+
+      await loadDoorprizeAdmin();
+    }
+
+    document.getElementById("btnVerifyClaimScan").addEventListener("click", processScanClaim);
+    document.getElementById("inputScanClaimNik").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        processScanClaim();
+      }
+    });
+
+    window.markWinnerClaimed = async (winnerId) => {
+      const winner = winnersList.find(w => w.id === winnerId);
+      if (!winner) return;
+      const waktuAmbil = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      await update(ref(db, `doorprize/winners/${winnerId}`), {
+        claimed: true,
+        claimedTime: waktuAmbil
+      });
+      document.getElementById("scanClaimAlert").innerHTML = `
+        <div style="background:#dcfce7; border:2px solid #16a34a; color:#14532d; padding:10px 14px; border-radius:10px; font-weight:700;">
+          ✅ Verifikasi manual berhasil untuk <u>${escapeHtml(winner.nama)} (${escapeHtml(winner.nik)})</u> — ${escapeHtml(winner.hadiah)}.
+        </div>`;
+      await loadDoorprizeAdmin();
+    };
+
+    window.unclaimWinner = async (winnerId) => {
+      if (!confirm("Batalkan status pengambilan hadiah pemenang ini?")) return;
+      await update(ref(db, `doorprize/winners/${winnerId}`), {
+        claimed: false,
+        claimedTime: ""
+      });
+      await loadDoorprizeAdmin();
+    };
+
+    window.forfeitWinnerById = async (winnerId) => {
+      const winner = winnersList.find(w => w.id === winnerId);
+      if (!winner) return;
+      if (!confirm(`Gugurkan pemenang ${winner.nama} (${winner.nik}) untuk hadiah "${winner.hadiah}"? Stok hadiah akan dikembalikan agar bisa diundi ulang.`)) return;
+
+      await remove(ref(db, `doorprize/winners/${winnerId}`));
+      if (winner.prizeId) {
+        await runTransaction(ref(db, `doorprize/prizes/${winner.prizeId}/won`), (c) => Math.max(0, (c || 1) - 1));
+      }
+      await loadDoorprizeAdmin();
+      loadDashboardData();
+      alert(`✓ Pemenang ${winner.nama} telah digugurkan dan stok hadiah "${winner.hadiah}" dikembalikan.`);
+    };
 
     document.getElementById("btnDownloadTemplatePrize").addEventListener("click", () => {
       const ws = XLSX.utils.json_to_sheet([
         { BATCH: "BATCH 1", HADIAH: "Kompor Gas 2 Tungku", QTY: 3, GAMBAR: "" },
+        { BATCH: "BATCH 1", HADIAH: "Rice Cooker Digital", QTY: 2, GAMBAR: "" },
         { BATCH: "GRAND PRIZE", HADIAH: "Sepeda Listrik", QTY: 1, GAMBAR: "" }
       ]);
       const wb = XLSX.utils.book_new();
@@ -2875,10 +3125,12 @@
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
       const prizesObj = {};
       rows.forEach((r, idx) => {
-        const batch = String(r.BATCH || r.batch || "BATCH 1").trim();
-        const hadiah = String(r.HADIAH || r.hadiah || "").trim();
-        const qty = Number(r.QTY || r.qty || 1);
-        const gambar = String(r.GAMBAR || r.gambar || "").trim();
+        const cleanRow = {};
+        Object.keys(r).forEach(k => cleanRow[k.trim().toUpperCase()] = r[k]);
+        const batch = String(cleanRow.BATCH || "BATCH 1").trim();
+        const hadiah = String(cleanRow.HADIAH || "").trim();
+        const qty = Number(cleanRow.QTY || 1);
+        const gambar = String(cleanRow.GAMBAR || "").trim();
         if (hadiah) prizesObj[`p_${idx + 1}`] = { batch, hadiah, qty, won: 0, gambar };
       });
       await set(ref(db, "doorprize/prizes"), prizesObj);
@@ -2887,11 +3139,28 @@
       alert("✓ Daftar hadiah doorprize berhasil diunggah!");
     });
 
+    // START UNDI 1 BATCH SEKALIGUS
     document.getElementById("btnStartDraw").addEventListener("click", async () => {
       if (isDrawing) return;
-      const prizeId = document.getElementById("selectDrawPrize").value;
-      const prize = prizesList.find(p => p.id === prizeId);
-      if (!prize) return alert("Pilih hadiah yang tersedia terlebih dahulu.");
+      const selectedBatch = document.getElementById("selectDrawBatch").value;
+      if (!selectedBatch) return alert("Pilih batch hadiah yang tersedia terlebih dahulu.");
+
+      // Kumpulkan seluruh slot hadiah yang tersisa di dalam 1 batch tersebut
+      const batchPrizes = prizesList.filter(p => (p.batch || "BATCH 1").trim() === selectedBatch);
+      const prizeSlots = [];
+      batchPrizes.forEach(p => {
+        const sisa = Math.max(0, (Number(p.qty) || 0) - (Number(p.won) || 0));
+        for (let i = 0; i < sisa; i++) {
+          prizeSlots.push({
+            prizeId: p.id,
+            batch: selectedBatch,
+            hadiah: p.hadiah,
+            gambar: p.gambar || ""
+          });
+        }
+      });
+
+      if (!prizeSlots.length) return alert(`Seluruh hadiah pada ${selectedBatch} sudah habis diundi.`);
 
       const memSnap = await get(ref(db, "members"));
       if (!memSnap.exists()) return alert("Data master anggota kosong.");
@@ -2901,20 +3170,30 @@
         (m.status === "hadir" || m.hadir === true) && !wonNiks.has(m.nik)
       );
 
-      if (!pool.length) return alert("Tidak ada peserta hadir yang memenuhi syarat undian.");
+      if (pool.length < prizeSlots.length) {
+        return alert(`Jumlah peserta hadir yang belum menang (${pool.length} orang) lebih sedikit daripada total hadiah di ${selectedBatch} (${prizeSlots.length} hadiah).`);
+      }
 
       isDrawing = true;
-      document.getElementById("admClaimButtons").classList.add("hidden");
-      document.getElementById("admDrawBatchBadge").textContent = `${prize.batch} — MENGUNDI...`;
-      document.getElementById("admDrawPrizeName").textContent = prize.hadiah;
+      const btnDraw = document.getElementById("btnStartDraw");
+      btnDraw.disabled = true;
+
+      const admSingle = document.getElementById("admSingleStage");
+      const admGrid = document.getElementById("admBatchWinnersGrid");
+      admSingle.classList.remove("hidden");
+      admGrid.classList.add("hidden");
+
+      document.getElementById("admDrawBatchBadge").textContent = `${selectedBatch} — MENGUNDI ${prizeSlots.length} PEMENANG...`;
+      document.getElementById("admDrawPrizeName").textContent = `Mengacak ${prizeSlots.length} Pemenang Sekaligus`;
 
       await set(ref(db, "doorprize/liveState"), {
         status: "rolling",
-        batch: prize.batch,
-        hadiah: prize.hadiah,
-        gambar: prize.gambar || "",
+        batch: selectedBatch,
+        hadiah: `Undian ${selectedBatch} (${prizeSlots.length} Pemenang)`,
+        gambar: prizeSlots[0].gambar || "",
+        totalBatchQty: prizeSlots.length,
         nik: "------",
-        nama: "MENGACAK PEMENANG...",
+        nama: `MENGACAK ${prizeSlots.length} PEMENANG...`,
         divisi: ""
       });
 
@@ -2927,62 +3206,79 @@
 
       setTimeout(async () => {
         clearInterval(rollInterval);
-        const winner = pool[Math.floor(Math.random() * pool.length)];
-        activeCandidate = { ...winner, prizeId: prize.id, batch: prize.batch, hadiah: prize.hadiah, gambar: prize.gambar || "" };
 
-        document.getElementById("admDrawBatchBadge").textContent = `PEMENANG ${prize.batch}`;
-        document.getElementById("admRollNik").textContent = winner.nik;
-        document.getElementById("admRollNama").textContent = winner.nama;
-        document.getElementById("admRollDivisi").textContent = winner.divisi || "-";
-        document.getElementById("admClaimButtons").classList.remove("hidden");
+        // Acak pool menggunakan Fisher-Yates shuffle agar 100% unik tanpa duplikat NIK
+        const shuffledPool = [...pool];
+        for (let i = shuffledPool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffledPool[i], shuffledPool[j]] = [shuffledPool[j], shuffledPool[i]];
+        }
+
+        const chosenMembers = shuffledPool.slice(0, prizeSlots.length);
+        const waktuMenang = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+        const batchWinnersResult = [];
+        const prizeIncrementMap = {};
+
+        for (let i = 0; i < prizeSlots.length; i++) {
+          const member = chosenMembers[i];
+          const slot = prizeSlots[i];
+          const winnerRecord = {
+            nik: member.nik,
+            nama: member.nama,
+            divisi: member.divisi || "-",
+            batch: slot.batch,
+            hadiah: slot.hadiah,
+            gambar: slot.gambar,
+            prizeId: slot.prizeId,
+            claimed: false,
+            claimedTime: "",
+            waktu: waktuMenang
+          };
+          batchWinnersResult.push(winnerRecord);
+          prizeIncrementMap[slot.prizeId] = (prizeIncrementMap[slot.prizeId] || 0) + 1;
+          await push(ref(db, "doorprize/winners"), winnerRecord);
+        }
+
+        // Update jumlah hadiah terpakai per item hadiah
+        for (const [pId, inc] of Object.entries(prizeIncrementMap)) {
+          await runTransaction(ref(db, `doorprize/prizes/${pId}/won`), (c) => (c || 0) + inc);
+        }
+
+        // Tampilkan seluruh pemenang 1 batch di layar admin & layar peserta
+        admSingle.classList.add("hidden");
+        admGrid.classList.remove("hidden");
+        document.getElementById("admDrawBatchBadge").textContent = `SELAMAT PEMENANG ${selectedBatch}!`;
+        document.getElementById("admDrawPrizeName").textContent = `${batchWinnersResult.length} Pemenang ${selectedBatch} — Silakan Scan ID Card untuk Ambil Hadiah`;
+
+        admGrid.innerHTML = batchWinnersResult.map((w, idx) => `
+          <div class="batch-winner-card">
+            <div class="flex-between">
+              <span class="badge badge-primary">#${idx + 1} &bull; ${escapeHtml(w.nik)}</span>
+              <span class="small fw-bold" style="color:#92400e;">${escapeHtml(w.hadiah)}</span>
+            </div>
+            <div class="fw-bold mt-1" style="font-size:1rem;">${escapeHtml(w.nama)}</div>
+            <div class="small muted">${escapeHtml(w.divisi)}</div>
+          </div>
+        `).join("");
 
         await set(ref(db, "doorprize/liveState"), {
-          status: "winner",
-          batch: prize.batch,
-          hadiah: prize.hadiah,
-          gambar: prize.gambar || "",
-          nik: winner.nik,
-          nama: winner.nama,
-          divisi: winner.divisi || "-"
+          status: "batch_winners",
+          batch: selectedBatch,
+          hadiah: `Pemenang ${selectedBatch} (${batchWinnersResult.length} Orang)`,
+          gambar: prizeSlots[0].gambar || "",
+          winners: batchWinnersResult
         });
 
+        await loadDoorprizeAdmin();
+        loadDashboardData();
+
         isDrawing = false;
+        btnDraw.disabled = false;
+
+        // Langsung arahkan kursor ke input Scan Verifikasi Pengambilan Hadiah
+        const scanInput = document.getElementById("inputScanClaimNik");
+        scanInput.focus();
       }, 3000);
-    });
-
-    document.getElementById("btnClaimWin").addEventListener("click", async () => {
-      if (!activeCandidate) return;
-      await push(ref(db, "doorprize/winners"), {
-        nik: activeCandidate.nik,
-        nama: activeCandidate.nama,
-        divisi: activeCandidate.divisi || "-",
-        batch: activeCandidate.batch,
-        hadiah: activeCandidate.hadiah,
-        gambar: activeCandidate.gambar,
-        claimed: true,
-        waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
-      });
-      await runTransaction(ref(db, `doorprize/prizes/${activeCandidate.prizeId}/won`), (c) => (c || 0) + 1);
-      document.getElementById("admClaimButtons").classList.add("hidden");
-      activeCandidate = null;
-      await loadDoorprizeAdmin();
-      loadDashboardData();
-      alert("✓ Pemenang sah dicatat!");
-    });
-
-    document.getElementById("btnForfeitWin").addEventListener("click", async () => {
-      if (!activeCandidate) return;
-      if (!confirm(`Gugurkan ${activeCandidate.nama} (${activeCandidate.nik}) karena tidak hadir?`)) return;
-      document.getElementById("admClaimButtons").classList.add("hidden");
-      activeCandidate = null;
-      await set(ref(db, "doorprize/liveState"), {
-        status: "idle",
-        batch: "DIUNDI ULANG",
-        hadiah: "Pemenang Sebelumnya Gugur",
-        nik: "------",
-        nama: "MENUNGGU UNDIAN ULANG",
-        divisi: "-"
-      });
     });
 
     document.getElementById("btnExportWinners").addEventListener("click", () => {
@@ -2993,7 +3289,9 @@
         DIVISI: w.divisi,
         BATCH: w.batch,
         HADIAH: w.hadiah,
-        WAKTU: w.waktu || "-"
+        STATUS_AMBIL: w.claimed ? "SUDAH DIAMBIL" : "BELUM DIAMBIL",
+        WAKTU_UNDI: w.waktu || "-",
+        WAKTU_AMBIL: w.claimedTime || "-"
       }));
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
@@ -3008,6 +3306,14 @@
         const cred = EmailAuthProvider.credential(auth.currentUser.email, pass);
         await reauthenticateWithCredential(auth.currentUser, cred);
         await remove(ref(db, "doorprize"));
+        document.getElementById("admSingleStage").classList.remove("hidden");
+        document.getElementById("admBatchWinnersGrid").classList.add("hidden");
+        document.getElementById("admDrawBatchBadge").textContent = "SIAP MENGUNDI";
+        document.getElementById("admDrawPrizeName").textContent = "Pilih Batch & Tekan START UNDI 1 BATCH";
+        document.getElementById("admRollNik").textContent = "------";
+        document.getElementById("admRollNama").textContent = "MENUNGGU UNDIAN";
+        document.getElementById("admRollDivisi").textContent = "-";
+        document.getElementById("scanClaimAlert").innerHTML = "";
         await loadDoorprizeAdmin();
         loadDashboardData();
         alert("✓ Seluruh data hadiah dan pemenang doorprize telah direset.");
