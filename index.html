@@ -689,6 +689,7 @@
     .badge-success { background: #dcfce7; color: #15803d; }
     .badge-warning { background: #fef3c7; color: #92400e; }
     .badge-gold { background: #fde68a; color: #78350f; }
+    .badge-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #f87171; }
 
     .alert {
       background: #fef3c7;
@@ -698,6 +699,17 @@
       border-radius: 12px;
       margin-top: 12px;
       font-size: 0.9rem;
+    }
+
+    .alert-danger-note {
+      background: #fef2f2;
+      border: 2px solid #ef4444;
+      color: #991b1b;
+      padding: 12px 15px;
+      border-radius: 12px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
     }
 
     .verify-box {
@@ -710,12 +722,13 @@
 
     .info-table td { padding: 4px 6px; font-size: 0.9rem; }
     .table-responsive { overflow-x: auto; }
-    .max-h-300 { max-height: 360px; overflow-y: auto; }
+    .max-h-300 { max-height: 380px; overflow-y: auto; }
 
     .data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     .data-table th { background: var(--green-light); color: var(--green-dark); text-align: left; padding: 10px 12px; position: sticky; top: 0; z-index: 2; }
-    .data-table td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
+    .data-table td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
     .row-claimed { background-color: #dcfce7 !important; }
+    .row-overlimit { background-color: #fef2f2 !important; }
 
     /* Stats & Progress */
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 16px 0; }
@@ -734,6 +747,15 @@
       align-items: center;
       justify-content: center;
       transition: width 0.4s ease;
+    }
+
+    /* Check-in Meja Panitia */
+    .checkin-desk-box {
+      background: linear-gradient(135deg, #ecfdf5 0%, #fefce8 100%);
+      border: 2px solid var(--green-main);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 20px;
     }
 
     /* Materi & Q&A */
@@ -786,12 +808,6 @@
       border-radius: 12px;
       padding: 10px 12px;
       position: relative;
-    }
-
-    .batch-winner-card.claimed-card {
-      background: #dcfce7;
-      border-color: #16a34a;
-      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.25);
     }
 
     .scan-verify-box {
@@ -866,6 +882,7 @@
   <div id="adminBanner" class="admin-banner hidden">
     <span>🔐 <strong>MODE ADMIN AKTIF</strong> (<span id="adminEmailLabel"></span>)</span>
     <div style="display:flex; gap:8px;">
+      <button type="button" class="btn btn-sm btn-success" onclick="switchView('presensi')">📊 Presensi Kehadiran Hari-H</button>
       <button type="button" class="btn btn-sm btn-accent" onclick="switchView('admin')">⚙️ Management Admin</button>
       <button type="button" id="btnLogoutGlobal" class="btn btn-sm btn-danger">Logout</button>
     </div>
@@ -893,7 +910,7 @@
           </button>
           <button type="button" class="nav-item" data-view="registrasi" onclick="switchView('registrasi')">
             <span class="nav-icon" id="sideRegIcon">📝</span>
-            <span id="sideRegLabel">Registrasi</span>
+            <span id="sideRegLabel">Pendaftaran RAT</span>
           </button>
           <button type="button" class="nav-item" data-view="materi" onclick="switchView('materi')">
             <span class="nav-icon">📚</span>
@@ -914,7 +931,7 @@
       <div class="sidebar-bottom">
         <button type="button" class="nav-item admin-only hidden" data-view="presensi" onclick="switchView('presensi')">
           <span class="nav-icon">📊</span>
-          <span>Presensi Kuorum</span>
+          <span>Presensi & Kuorum</span>
         </button>
         <button type="button" class="nav-item admin-only hidden" data-view="admin" onclick="switchView('admin')">
           <span class="nav-icon">⚙️</span>
@@ -927,7 +944,7 @@
       </div>
     </aside>
 
-    <!-- ==================== PANEL KANAN (BERUBAH SESUAI MENU YANG DIPILIH) ==================== -->
+    <!-- ==================== PANEL KANAN ==================== -->
     <main class="dashboard-main">
 
       <!-- TOP BAR -->
@@ -952,9 +969,9 @@
             <span>Login Admin &#9662;</span>
           </button>
 
-          <button type="button" class="user-pill admin-only hidden" onclick="switchView('admin')">
+          <button type="button" class="user-pill admin-only hidden" onclick="switchView('presensi')">
             <span class="user-avatar-circle">✓</span>
-            <span>Admin Panel &#9662;</span>
+            <span>Meja Presensi &#9662;</span>
           </button>
         </div>
       </div>
@@ -965,7 +982,6 @@
       <section id="view-home" class="panel-section">
 
         <div class="bento-top-row">
-          <!-- Kartu Besar Kiri: Galeri Foto Slideshow RAT -->
           <div class="bento-card">
             <div class="bento-header">
               <div>
@@ -983,7 +999,7 @@
               <div id="slidesTrack" style="width:100%; height:100%;">
                 <div class="slide-item active" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
                   <h3 style="color:var(--green-dark); font-size:1.25rem;">Selamat Datang di Portal RAT KOPKARSAI</h3>
-                  <p class="muted small mt-1" style="max-width:480px;">Pilih menu di sebelah kiri untuk melakukan registrasi kehadiran, membaca Tata Tertib & LPJ RAT, menyampaikan aspirasi, atau memantau undian doorprize.</p>
+                  <p class="muted small mt-1" style="max-width:480px;">Pilih menu di sebelah kiri untuk melakukan pendaftaran RAT, membaca Tata Tertib & LPJ RAT, menyampaikan aspirasi, atau memantau undian doorprize.</p>
                 </div>
               </div>
               <button type="button" class="slide-arrow prev hidden" id="btnPrevSlide">&#10094;</button>
@@ -992,7 +1008,6 @@
             </div>
           </div>
 
-          <!-- 2 Kartu KPI Kanan Atas -->
           <div class="bento-right-stack">
             <div class="bento-card clickable" onclick="switchView('materi')">
               <div class="kpi-card-inner">
@@ -1018,7 +1033,6 @@
           </div>
         </div>
 
-        <!-- Baris Bawah: Status Ring + Susunan Acara + Kartu Jadwal Registrasi -->
         <div class="bento-bottom-row">
           <div class="bento-card">
             <div class="bento-header">
@@ -1066,28 +1080,31 @@
               <div class="cal-day-num">RAT</div>
             </div>
             <p class="fw-bold" style="font-size:0.95rem; color:var(--text-dark);" id="regCardStatusLabel">
-              Registrasi Kehadiran Dibuka
+              Pendaftaran RAT Dibuka
             </p>
-            <p class="small muted" id="regCardSubLabel">Hadir Langsung / Perwakilan Kuasa</p>
+            <p class="small muted" id="regCardSubLabel">Daftar Hadir / Perwakilan Kuasa</p>
             <button type="button" id="btnCardRegAction" onclick="switchView('registrasi')" class="btn btn-accent w-100 mt-1" style="border-radius:14px; padding:12px;">
-              📝 Isi Registrasi Sekarang
+              📝 Isi Pendaftaran RAT
             </button>
           </div>
         </div>
       </section>
 
       <!-- ====================================================================== -->
-      <!-- VIEW 2: REGISTRASI PESERTA (HADIR SENDIRI / DIWAKILKAN MAX 10 ORANG)    -->
+      <!-- VIEW 2: TAHAP 1 - REGISTRASI PENDAFTARAN RAT (MANDIRI PESERTA)         -->
       <!-- ====================================================================== -->
       <section id="view-registrasi" class="panel-section hidden">
         <div class="card">
           <div class="flex-between">
-            <h3>Registrasi Kehadiran Peserta RAT</h3>
-            <span id="regStatusBadge" class="badge badge-success">Sesi Registrasi Dibuka</span>
+            <div>
+              <h3>Tahap 1: Registrasi Pendaftaran RAT</h3>
+              <p class="small muted">Pendaftaran keikutsertaan RAT (wajib diisi sebelum melakukan Presensi Kehadiran Hari-H di meja panitia).</p>
+            </div>
+            <span id="regStatusBadge" class="badge badge-success">Sesi Pendaftaran Dibuka</span>
           </div>
 
           <div id="regClosedAlert" class="alert hidden">
-            🔒 <strong>Registrasi Kehadiran Ditutup:</strong> Sesi pengisian registrasi saat ini sedang dikunci/ditutup oleh Panitia RAT.
+            🔒 <strong>Pendaftaran RAT Ditutup:</strong> Sesi pendaftaran awal saat ini sedang dikunci/ditutup oleh Panitia RAT.
           </div>
 
           <div id="regFormContainer" class="mt-1">
@@ -1103,15 +1120,17 @@
           <div id="verifyBox" class="verify-box hidden">
             <div class="flex-between">
               <h4>Data Anggota Ditemukan</h4>
-              <span id="verStatusBadge" class="badge badge-primary">Belum Registrasi</span>
+              <span id="verStatusBadge" class="badge badge-primary">Belum Terdaftar RAT</span>
             </div>
 
             <table class="info-table mt-1">
-              <tr><td width="130">NIK</td><td>: <strong id="verNik">-</strong></td></tr>
+              <tr><td width="145">NIK</td><td>: <strong id="verNik">-</strong></td></tr>
               <tr><td>Nama Lengkap</td><td>: <strong id="verNama">-</strong></td></tr>
               <tr><td>Divisi / Bagian</td><td>: <strong id="verDivisi">-</strong></td></tr>
               <tr id="verDetailRow" class="hidden"><td>Keterangan</td><td>: <span id="verDetailText">-</span></td></tr>
             </table>
+
+            <div id="verOverLimitAlert" class="alert-danger-note hidden"></div>
 
             <div id="kodeGroup" class="form-group hidden mt-1">
               <label for="inputKode">Kode Verifikasi / PIN Anggota</label>
@@ -1119,10 +1138,10 @@
             </div>
 
             <div id="actionButtonsGroup" class="mt-2">
-              <p class="small muted mb-1">Silakan pilih status kehadiran Anda pada RAT KOPKARSAI:</p>
+              <p class="small muted mb-1">Silakan pilih rencana kehadiran Anda pada RAT KOPKARSAI:</p>
               <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
                 <button type="button" id="btnPilihHadir" class="btn btn-success btn-lg">
-                  ✅ HADIR (Sebagai Diri Sendiri)
+                  ✅ DAFTAR HADIR (Hadir Sendiri)
                 </button>
                 <button type="button" id="btnPilihTidakHadir" class="btn btn-outline btn-lg" style="border: 2px solid #d97706; color: #92400e;">
                   🤝 TIDAK HADIR (Diwakilkan)
@@ -1130,10 +1149,10 @@
               </div>
             </div>
 
-            <!-- Form Pilih Wakil (Maksimal 10 Orang per Wakil) -->
+            <!-- Form Pilih Wakil (Boleh menunjuk siapa saja; jika wakil juga tidak hadir akan mengalir berantai; >10 ditandai merah) -->
             <div id="proxySelectionBox" class="hidden mt-2" style="background:#fffbeb; border:2px solid #f59e0b; border-radius:12px; padding:16px;">
               <h4 style="color:#92400e;">Pilih Anggota yang Mewakili Anda</h4>
-              <p class="small muted mt-1">Ketik NIK atau Nama anggota aktif yang akan mewakili Anda (maksimal 1 orang mewakili 10 anggota).</p>
+              <p class="small muted mt-1">Ketik NIK atau Nama anggota aktif yang akan mewakili Anda. Jika penerima kuasa juga berhalangan hadir dan mewakilkan ke orang lain, suara Anda otomatis diteruskan secara berantai (batas normal maksimal 10 orang per wakil).</p>
 
               <div class="form-group mt-1">
                 <label>Cari NIK / Nama Penerima Kuasa (Wakil)</label>
@@ -1150,10 +1169,12 @@
                   <div>
                     <span class="badge badge-success">Wakil Terpilih</span>
                     <p class="mt-1"><strong id="selWakilNama">-</strong> (NIK: <span id="selWakilNik">-</span>)</p>
-                    <p class="small muted">Divisi: <span id="selWakilDivisi">-</span> &bull; Kuota Mewakili: <strong id="selWakilKuota">0/10</strong></p>
+                    <p class="small muted">Divisi: <span id="selWakilDivisi">-</span> &bull; Akumulasi Kuasa Saat Ini: <strong id="selWakilKuota">0/10</strong></p>
+                    <p id="selWakilChainNote" class="small mt-1"></p>
                   </div>
                   <button type="button" id="btnBatalWakil" class="btn btn-sm btn-outline">Ganti</button>
                 </div>
+                <div id="selWakilOverLimitWarn" class="alert-danger-note hidden"></div>
                 <button type="button" id="btnConfirmTidakHadir" class="btn btn-primary btn-lg mt-2">
                   Konfirmasi Tidak Hadir & Simpan Perwakilan
                 </button>
@@ -1164,7 +1185,7 @@
           </div>
         </div>
 
-        <!-- Ringkasan Hasil Registrasi -->
+        <!-- Ringkasan Hasil Pendaftaran -->
         <div id="mySummaryCard" class="card hidden" style="border-left: 5px solid var(--gold-main);">
           <div class="flex-between">
             <div>
@@ -1174,15 +1195,16 @@
             </div>
             <button type="button" class="btn btn-primary btn-sm" onclick="switchView('home')">Kembali ke Home &rarr;</button>
           </div>
+          <div id="myOverLimitNote" class="alert-danger-note hidden"></div>
           <div id="myProxyListBox" class="hidden mt-2" style="background:#ecfdf5; padding:12px; border-radius:10px; border:1px solid #a7f3d0;">
-            <strong class="small text-success">Daftar Anggota yang Anda Wakili (<span id="myProxyCount">0</span>/10 Orang):</strong>
+            <strong class="small text-success">Total Akumulasi Anggota yang Anda Wakili (<span id="myProxyCount">0</span> Orang):</strong>
             <ul id="myProxyUl" class="small mt-1" style="padding-left:18px;"></ul>
           </div>
         </div>
       </section>
 
       <!-- ====================================================================== -->
-      <!-- VIEW 3: MATERI & TATA TERTIB RAT (KATEGORI TERPISAH - REAL TIME)       -->
+      <!-- VIEW 3: MATERI & TATA TERTIB RAT                                       -->
       <!-- ====================================================================== -->
       <section id="view-materi" class="panel-section hidden">
         <div class="card">
@@ -1207,12 +1229,12 @@
       </section>
 
       <!-- ====================================================================== -->
-      <!-- VIEW 4: TANYA & JAWAB ASPIRASI (REAL TIME - SENSOR * DI GUEST)         -->
+      <!-- VIEW 4: TANYA & JAWAB ASPIRASI                                         -->
       <!-- ====================================================================== -->
       <section id="view-qa" class="panel-section hidden">
         <div class="card">
           <h3>Kirim Pertanyaan / Aspirasi RAT</h3>
-          <p class="small muted mt-1">Isi Nama, NIK, dan Pertanyaan Anda (tanpa perlu registrasi terlebih dahulu). Nama dan NIK akan disensor (<code>***</code>) pada tampilan peserta umum dan terlihat lengkap oleh Admin.</p>
+          <p class="small muted mt-1">Isi Nama, NIK, dan Pertanyaan Anda. Nama dan NIK akan disensor (<code>***</code>) pada tampilan peserta umum dan terlihat lengkap oleh Admin.</p>
 
           <form id="formQa" class="mt-1">
             <div class="admin-grid">
@@ -1291,35 +1313,58 @@
       </section>
 
       <!-- ====================================================================== -->
-      <!-- VIEW 6: PRESENSI & KUORUM (KHUSUS MODE ADMIN)                          -->
+      <!-- VIEW 6: TAHAP 2 - PRESENSI KEHADIRAN HARI-H & KUORUM (KHUSUS ADMIN)    -->
       <!-- ====================================================================== -->
       <section id="view-presensi" class="panel-section hidden">
+
+        <!-- MEJA SCAN / INPUT PRESENSI KEHADIRAN HARI-H OLEH PANITIA -->
         <div class="card">
           <div class="flex-between">
-            <h3>Status Pencapaian Kuorum RAT (Mode Admin)</h3>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="loadPresensiData()">🔄 Refresh Data</button>
-              <button type="button" id="btnExportPresensi" class="btn btn-accent btn-sm">📥 Export Excel (.xlsx)</button>
+            <div>
+              <h3>Tahap 2: Meja Presensi Kehadiran Hari-H (Operator Panitia)</h3>
+              <p class="small muted">Scan ID Card/RFID atau ketik NIK peserta saat hadir di lokasi acara. <strong>Syarat wajib:</strong> Peserta sudah mendaftar di Tahap 1 (Pendaftaran RAT).</p>
             </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="loadPresensiData()">🔄 Refresh Data</button>
           </div>
-          <p class="small muted mt-1">Kuorum dihitung dari gabungan <strong>Hadir Sendiri</strong> ditambah <strong>Anggota yang Diwakilkan</strong>.</p>
+
+          <div class="checkin-desk-box mt-1">
+            <label for="inputCheckInNik" style="font-weight:800; color:var(--green-dark); display:block; margin-bottom:6px;">
+              📷 Scan ID Card / Masukkan NIK Peserta Hadir (Tekan Enter):
+            </label>
+            <div class="input-row">
+              <input type="text" id="inputCheckInNik" class="form-control" style="font-size:1.1rem; font-weight:700; border:2px solid var(--green-main);" placeholder="Arahkan scanner RFID atau ketik NIK..." autocomplete="off" />
+              <button type="button" id="btnProcessCheckIn" class="btn btn-success btn-lg">✅ Catat Presensi Hadir</button>
+            </div>
+            <div id="checkInFeedbackBox" class="mt-2"></div>
+          </div>
+        </div>
+
+        <!-- STATISTIK PENDAFTARAN, KEHADIRAN FISIK & KUORUM SAH -->
+        <div class="card">
+          <div class="flex-between">
+            <h3>Rekapitulasi Pendaftaran, Kehadiran Fisik & Kuorum RAT</h3>
+            <button type="button" id="btnExportPresensi" class="btn btn-accent btn-sm">📥 Export Excel (.xlsx)</button>
+          </div>
 
           <div class="stats-grid">
             <div class="stat-box">
-              <span class="stat-label">Total Anggota Aktif</span>
+              <span class="stat-label">Total Master Anggota</span>
               <strong id="statTotal" class="stat-value">0</strong>
             </div>
             <div class="stat-box">
-              <span class="stat-label">Hadir Sendiri</span>
-              <strong id="statHadirSendiri" class="stat-value text-success">0</strong>
+              <span class="stat-label">1. Terdaftar Pra-RAT</span>
+              <strong id="statTerdaftarReg" class="stat-value" style="color:#0369a1;">0</strong>
+              <span class="small muted" id="statSubRegDetail">0 Hadir • 0 Kuasa</span>
             </div>
-            <div class="stat-box">
-              <span class="stat-label">Diwakilkan (Kuasa)</span>
-              <strong id="statDiwakilkan" class="stat-value" style="color:#b45309;">0</strong>
+            <div class="stat-box" style="background:#f0fdf4; border-color:#86efac;">
+              <span class="stat-label">2. Hadir Fisik Hari-H (Doorprize)</span>
+              <strong id="statHadirFisik" class="stat-value text-success">0</strong>
+              <span class="small muted">Lolos Check-In Meja Panitia</span>
             </div>
-            <div class="stat-box" style="background:var(--green-light); border-color:#6ee7b7;">
-              <span class="stat-label">Total Suara Kuorum</span>
+            <div class="stat-box" style="background:var(--green-light); border-color:#34d399;">
+              <span class="stat-label">3. Total Suara Kuorum Sah</span>
               <strong id="statKuorumTotal" class="stat-value" style="color:var(--green-dark);">0 (0%)</strong>
+              <span class="small muted" id="statKuorumDetail">Fisik + Kuasa Aktif</span>
             </div>
           </div>
 
@@ -1329,43 +1374,48 @@
           <p id="kuorumStatusText" class="text-center mt-1 fw-bold">Memuat status kuorum...</p>
         </div>
 
+        <!-- SUMMARY PEMEGANG KUASA AKHIR (TERMASUK KUASA BERANTAI & NOTE MERAH >10) -->
         <div class="card">
           <div class="flex-between">
             <div>
-              <h3>Summary Penerima Kuasa (Orang yang Mewakili)</h3>
-              <p class="small muted">Rekap anggota yang mewakili anggota lain (batas maksimal 10 orang per wakil).</p>
+              <h3>Summary Pemegang Kuasa Akhir (Termasuk Kuasa Berantai)</h3>
+              <p class="small muted">Melacak aliran kuasa berantai hingga ke pemegang akhir. Jika akumulasi > 10 orang, sistem menandai <strong class="text-danger">NOTE MERAH (OVER LIMIT)</strong>.</p>
             </div>
-            <span id="totalWakilBadge" class="badge badge-gold">0 Penerima Kuasa</span>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span id="overLimitCountBadge" class="badge badge-danger hidden">0 Over Limit (&gt;10)</span>
+              <span id="totalWakilBadge" class="badge badge-gold">0 Pemegang Kuasa</span>
+            </div>
           </div>
 
           <div class="table-responsive max-h-300 mt-1">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>NIK Wakil</th>
-                  <th>Nama Penerima Kuasa</th>
-                  <th>Divisi</th>
-                  <th>Status Wakil</th>
-                  <th>Jumlah Diwakili</th>
-                  <th>Daftar Anggota yang Diwakili</th>
+                  <th>NIK Pemegang Kuasa</th>
+                  <th>Nama & Divisi</th>
+                  <th>Status Daftar & Presensi</th>
+                  <th>Total Diwakili</th>
+                  <th>Rincian Anggota & Rantai Kuasa</th>
                 </tr>
               </thead>
               <tbody id="proxySummaryBody">
-                <tr><td colspan="6" class="text-center muted">Memuat data perwakilan...</td></tr>
+                <tr><td colspan="5" class="text-center muted">Memuat data perwakilan...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
+        <!-- TABEL LENGKAP ANGGOTA -->
         <div class="card">
           <div class="flex-between">
-            <h3>Daftar Lengkap Kehadiran & Perwakilan</h3>
+            <h3>Daftar Lengkap Status Pendaftaran & Presensi Anggota</h3>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <select id="filterStatus" class="form-control" style="max-width:190px;">
+              <select id="filterStatus" class="form-control" style="max-width:210px;">
                 <option value="all">Semua Status</option>
-                <option value="hadir">Hadir Sendiri</option>
-                <option value="mewakilkan">Diwakilkan</option>
-                <option value="belum">Belum Registrasi</option>
+                <option value="checked_in">Sudah Presensi Hari-H</option>
+                <option value="daftar_hadir_belum_checkin">Terdaftar Hadir (Belum Presensi)</option>
+                <option value="mewakilkan">Tidak Hadir (Diwakilkan)</option>
+                <option value="belum_daftar">Belum Daftar RAT</option>
               </select>
               <input type="text" id="searchPresensi" class="form-control" style="max-width:210px;" placeholder="Cari NIK / Nama..." />
             </div>
@@ -1378,12 +1428,13 @@
                   <th>NIK</th>
                   <th>Nama Anggota</th>
                   <th>Divisi</th>
-                  <th>Status Kehadiran</th>
-                  <th>Keterangan / Wakil</th>
+                  <th>Tahap 1 (Pendaftaran)</th>
+                  <th>Tahap 2 (Presensi Hari-H)</th>
+                  <th>Keterangan / Kuasa</th>
                 </tr>
               </thead>
               <tbody id="presensiTableBody">
-                <tr><td colspan="5" class="text-center muted">Memuat data...</td></tr>
+                <tr><td colspan="6" class="text-center muted">Memuat data...</td></tr>
               </tbody>
             </table>
           </div>
@@ -1391,7 +1442,7 @@
       </section>
 
       <!-- ====================================================================== -->
-      <!-- VIEW 7: MANAGEMENT ADMIN (PUSAT KENDALI LENGKAP)                       -->
+      <!-- VIEW 7: MANAGEMENT ADMIN                                               -->
       <!-- ====================================================================== -->
       <section id="view-admin" class="panel-section hidden">
 
@@ -1411,7 +1462,7 @@
           <div id="adminGalleryList" class="gallery-admin-grid mt-2"></div>
         </div>
 
-        <h3 class="section-title">2. Kelola Informasi Halaman Utama & Buka/Tutup Registrasi (Gembok)</h3>
+        <h3 class="section-title">2. Kelola Informasi Halaman Utama & Buka/Tutup Pendaftaran RAT</h3>
         <div class="card">
           <div class="form-group">
             <label for="admJudulAcara">Judul Utama Acara</label>
@@ -1431,14 +1482,14 @@
               <input type="number" id="admTargetKuorum" class="form-control" value="50" min="1" max="100" />
             </div>
             <div class="form-group">
-              <label for="admRegOpen">Status Sesi Registrasi Peserta</label>
+              <label for="admRegOpen">Status Sesi Pendaftaran RAT (Tahap 1)</label>
               <select id="admRegOpen" class="form-control">
-                <option value="true">🔓 Dibuka (Peserta bisa mengisi registrasi)</option>
-                <option value="false">🔒 Ditutup (Menu Registrasi digembok)</option>
+                <option value="true">🔓 Dibuka (Peserta bisa mengisi pendaftaran RAT)</option>
+                <option value="false">🔒 Ditutup (Menu Pendaftaran RAT digembok)</option>
               </select>
             </div>
           </div>
-          <button type="button" id="btnSaveHomeConfig" class="btn btn-primary">💾 Simpan Informasi & Status Registrasi</button>
+          <button type="button" id="btnSaveHomeConfig" class="btn btn-primary">💾 Simpan Informasi & Status Pendaftaran</button>
         </div>
 
         <h3 class="section-title">3. Kelola Data Master Anggota (Upload & Hapus)</h3>
@@ -1549,7 +1600,6 @@
             </div>
           </div>
 
-          <!-- Panggung Undian Live -->
           <div class="draw-stage mt-2">
             <span class="draw-badge" id="admDrawBatchBadge">SIAP MENGUNDI</span>
             <h3 id="admDrawPrizeName" class="mt-1">Pilih Batch & Tekan START UNDI 1 BATCH</h3>
@@ -1563,7 +1613,6 @@
             </div>
           </div>
 
-          <!-- Scan Verifikasi Pengambilan Hadiah Langsung -->
           <div class="scan-verify-box">
             <div class="flex-between">
               <div>
@@ -1580,7 +1629,6 @@
             <div id="scanClaimAlert" class="mt-1"></div>
           </div>
 
-          <!-- Tabel Rekap Pemenang & Pencarian -->
           <div class="flex-between mt-2">
             <h4>Daftar Pemenang Doorprize</h4>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -1620,7 +1668,7 @@
         <h3>Login Admin KOPKARSAI</h3>
         <button type="button" id="btnCloseLoginModal" class="btn-close">&times;</button>
       </div>
-      <p class="small muted mt-1">Masuk menggunakan akun panitia untuk membuka Presensi Kuorum dan Management Admin.</p>
+      <p class="small muted mt-1">Masuk menggunakan akun panitia untuk membuka Meja Presensi Hari-H dan Management Admin.</p>
       <form id="formAdminLogin" class="mt-1">
         <div class="form-group">
           <label>Email Admin</label>
@@ -1645,11 +1693,12 @@
     let regOpen = true;
     let verifiedMember = null;
     let selectedWakil = null;
-    let cachedMembers = null;
+    let cachedMembersMap = null;
     let allMaterials = [];
     let allQaItems = [];
     let selectedCategory = "ALL";
     let allPresensiMembers = [];
+    let computedProxyAnalysis = null;
     let targetKuorum = 50;
     let doorprizeListenerAttached = false;
 
@@ -1665,6 +1714,103 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    // ==================== HELPER ANALISIS KUASA BERANTAI (CHAINED PROXY) ====================
+    // Mengembalikan:
+    // - finalHolderOf[nik]: { holderNik, holderMember, path: [nikAsal, ..., holderNik], broken: boolean }
+    // - proxiesHeldBy[holderNik]: Array of { delegator, path }
+    function analyzeProxyChains(membersMap) {
+      const finalHolderOf = {};
+      const proxiesHeldBy = {};
+
+      if (!membersMap) return { finalHolderOf, proxiesHeldBy };
+
+      Object.values(membersMap).forEach(m => {
+        if (m.status === "mewakilkan" && m.diwakiliOleh && m.diwakiliOleh.nik) {
+          const visited = new Set([m.nik]);
+          const path = [m.nik];
+          let currNik = m.diwakiliOleh.nik;
+          let broken = false;
+
+          while (currNik) {
+            if (visited.has(currNik)) {
+              broken = true;
+              break;
+            }
+            visited.add(currNik);
+            path.push(currNik);
+
+            const targetMember = membersMap[currNik];
+            if (!targetMember) {
+              broken = true;
+              break;
+            }
+
+            if (targetMember.status === "mewakilkan" && targetMember.diwakiliOleh && targetMember.diwakiliOleh.nik) {
+              currNik = targetMember.diwakiliOleh.nik;
+            } else {
+              // Berhenti di pemegang kuasa akhir (baik sudah daftar hadir maupun belum daftar)
+              finalHolderOf[m.nik] = {
+                holderNik: currNik,
+                holderMember: targetMember,
+                path,
+                broken: false
+              };
+              if (!proxiesHeldBy[currNik]) proxiesHeldBy[currNik] = [];
+              proxiesHeldBy[currNik].push({ delegator: m, path });
+              break;
+            }
+          }
+
+          if (broken) {
+            finalHolderOf[m.nik] = {
+              holderNik: currNik,
+              holderMember: membersMap[currNik] || null,
+              path,
+              broken: true
+            };
+          }
+        }
+      });
+
+      return { finalHolderOf, proxiesHeldBy };
+    }
+
+    // Cek apakah jika A mewakilkan ke B akan menyebabkan loop melingkar (B -> ... -> A)
+    function wouldCreateCycle(membersMap, fromNik, toNik) {
+      if (fromNik === toNik) return true;
+      const visited = new Set([fromNik]);
+      let curr = toNik;
+      while (curr) {
+        if (visited.has(curr)) return true;
+        visited.add(curr);
+        const m = membersMap[curr];
+        if (m && m.status === "mewakilkan" && m.diwakiliOleh && m.diwakiliOleh.nik) {
+          curr = m.diwakiliOleh.nik;
+        } else {
+          break;
+        }
+      }
+      return false;
+    }
+
+    function resolveEndHolderForTarget(membersMap, targetNik) {
+      const visited = new Set();
+      const chainNames = [];
+      let curr = targetNik;
+      while (curr && !visited.has(curr)) {
+        visited.add(curr);
+        const m = membersMap[curr];
+        if (!m) break;
+        chainNames.push(`${m.nama} (${m.nik})`);
+        if (m.status === "mewakilkan" && m.diwakiliOleh && m.diwakiliOleh.nik) {
+          curr = m.diwakiliOleh.nik;
+        } else {
+          return { endNik: curr, endMember: m, chainNames };
+        }
+      }
+      return { endNik: targetNik, endMember: membersMap[targetNik] || null, chainNames };
     }
 
     // ==================== REAL-TIME LISTENERS UNTUK MATERI & TANYA JAWAB ====================
@@ -1712,6 +1858,8 @@
         switchView("home");
       } else if (currentView === "admin" && isAdminUser) {
         loadAllAdminData();
+      } else if (currentView === "presensi" && isAdminUser) {
+        loadPresensiData();
       }
     });
 
@@ -1734,7 +1882,10 @@
       else if (viewName === "materi") renderMaterials();
       else if (viewName === "qa") renderQaList();
       else if (viewName === "doorprize") initDoorprizeView();
-      else if (viewName === "presensi") loadPresensiData();
+      else if (viewName === "presensi") {
+        loadPresensiData();
+        setTimeout(() => document.getElementById("inputCheckInNik")?.focus(), 150);
+      }
       else if (viewName === "admin") loadAllAdminData();
     };
 
@@ -1764,7 +1915,7 @@
     document.getElementById("quickSearchInput").addEventListener("keypress", (e) => {
       if (e.key === "Enter") {
         const q = e.target.value.trim().toLowerCase();
-        if (q.includes("reg") || q.includes("hadir")) switchView("registrasi");
+        if (q.includes("reg") || q.includes("daftar")) switchView("registrasi");
         else if (q.includes("tanya") || q.includes("qa")) switchView("qa");
         else if (q.includes("door") || q.includes("undi")) switchView("doorprize");
         else switchView("materi");
@@ -1806,7 +1957,7 @@
       const galSnap = galRes.status === "fulfilled" ? galRes.value : null;
       const winSnap = winRes.status === "fulfilled" ? winRes.value : null;
 
-      let rundownText = "08.00 - Registrasi Peserta\n09.00 - Pembukaan & Laporan Kuorum\n09.30 - Penyampaian LPJ Pengurus & Pengawas\n11.00 - Tanya Jawab & Pengesahan\n12.00 - Pengundian Doorprize RAT";
+      let rundownText = "08.00 - Presensi Kehadiran Peserta\n09.00 - Pembukaan & Laporan Kuorum\n09.30 - Penyampaian LPJ Pengurus & Pengawas\n11.00 - Tanya Jawab & Pengesahan\n12.00 - Pengundian Doorprize RAT";
 
       if (cfgSnap && cfgSnap.exists()) {
         const cfg = cfgSnap.val();
@@ -1861,21 +2012,21 @@
 
       if (regOpen) {
         sideIcon.textContent = "📝";
-        sideLabel.textContent = "Registrasi";
-        cardStatus.textContent = "Registrasi Kehadiran Dibuka";
-        cardSub.textContent = "Hadir Langsung / Perwakilan Kuasa";
-        cardBtn.textContent = "📝 Isi Registrasi Sekarang";
+        sideLabel.textContent = "Pendaftaran RAT";
+        cardStatus.textContent = "Pendaftaran RAT Dibuka";
+        cardSub.textContent = "Daftar Hadir / Perwakilan Kuasa";
+        cardBtn.textContent = "📝 Isi Pendaftaran RAT";
         cardBtn.className = "btn btn-accent w-100 mt-1";
-        regBadge.textContent = "Sesi Registrasi Dibuka";
+        regBadge.textContent = "Sesi Pendaftaran Dibuka";
         regBadge.className = "badge badge-success";
       } else {
         sideIcon.textContent = "🔒";
-        sideLabel.textContent = "Registrasi (Tutup)";
-        cardStatus.textContent = "🔒 Registrasi Ditutup";
-        cardSub.textContent = "Sesi registrasi dikunci oleh panitia";
-        cardBtn.textContent = "🔒 Sesi Registrasi Ditutup";
+        sideLabel.textContent = "Pendaftaran (Tutup)";
+        cardStatus.textContent = "🔒 Pendaftaran RAT Ditutup";
+        cardSub.textContent = "Sesi pendaftaran dikunci oleh panitia";
+        cardBtn.textContent = "🔒 Sesi Pendaftaran Ditutup";
         cardBtn.className = "btn btn-secondary w-100 mt-1";
-        regBadge.textContent = "🔒 Sesi Registrasi Ditutup";
+        regBadge.textContent = "🔒 Sesi Pendaftaran Ditutup";
         regBadge.className = "badge badge-warning";
       }
 
@@ -1883,7 +2034,7 @@
       document.getElementById("regFormContainer").classList.toggle("hidden", !regOpen);
     }
 
-    // ==================== 2. REGISTRASI PESERTA ====================
+    // ==================== 2. TAHAP 1: PENDAFTARAN RAT (MANDIRI PESERTA) ====================
     async function loadRegConfig() {
       const snap = await get(ref(db, "config"));
       regOpen = !(snap.exists() && snap.val().regOpen === false);
@@ -1902,19 +2053,23 @@
     });
 
     async function cekNikAction() {
-      if (!regOpen) return alert("Sesi registrasi sedang ditutup oleh panitia.");
+      if (!regOpen) return alert("Sesi pendaftaran RAT sedang ditutup oleh panitia.");
       const nik = document.getElementById("inputNik").value.trim().toUpperCase();
       if (!nik) return alert("Silakan masukkan NIK Anda.");
 
-      const snap = await get(ref(db, `members/${nik}`));
+      const memSnap = await get(ref(db, "members"));
+      cachedMembersMap = memSnap.exists() ? memSnap.val() : {};
+      const chainAnalysis = analyzeProxyChains(cachedMembersMap);
+
       document.getElementById("verifyBox").classList.remove("hidden");
       document.getElementById("regMessage").textContent = "";
       document.getElementById("proxySelectionBox").classList.add("hidden");
       document.getElementById("selectedWakilBox").classList.add("hidden");
       document.getElementById("hasilCariWakil").innerHTML = "";
+      document.getElementById("verOverLimitAlert").classList.add("hidden");
       selectedWakil = null;
 
-      if (!snap.exists()) {
+      if (!cachedMembersMap[nik]) {
         verifiedMember = null;
         document.getElementById("verNik").textContent = nik;
         document.getElementById("verNama").textContent = "TIDAK DITEMUKAN";
@@ -1928,9 +2083,9 @@
         return;
       }
 
-      verifiedMember = snap.val();
-      const status = verifiedMember.status || (verifiedMember.hadir ? "hadir" : "");
-      const mewakiliList = verifiedMember.mewakiliList ? Object.values(verifiedMember.mewakiliList) : [];
+      verifiedMember = cachedMembersMap[nik];
+      const status = verifiedMember.status || "";
+      const heldProxies = chainAnalysis.proxiesHeldBy[nik] || [];
 
       document.getElementById("verNik").textContent = verifiedMember.nik;
       document.getElementById("verNama").textContent = verifiedMember.nama;
@@ -1939,16 +2094,22 @@
       const statusBadge = document.getElementById("verStatusBadge");
       const detailRow = document.getElementById("verDetailRow");
       const detailText = document.getElementById("verDetailText");
+      const overAlert = document.getElementById("verOverLimitAlert");
+
+      if (heldProxies.length > 10) {
+        overAlert.classList.remove("hidden");
+        overAlert.innerHTML = `⚠️ <strong>CATATAN MERAH (OVER LIMIT KUASA):</strong> Akumulasi anggota yang Anda wakili saat ini berjumlah <strong>${heldProxies.length} orang</strong> (melebihi batas maksimal 10 orang). Harap lapor ke panitia RAT.`;
+      }
 
       if (status === "hadir") {
-        statusBadge.textContent = "✓ Sudah Tercatat HADIR";
+        statusBadge.textContent = "✓ Sudah Daftar HADIR RAT";
         statusBadge.className = "badge badge-success";
         detailRow.classList.remove("hidden");
-        detailText.innerHTML = `Hadir sebagai diri sendiri` + (mewakiliList.length ? ` &bull; <strong>Mewakili ${mewakiliList.length} orang</strong>` : "");
+        detailText.innerHTML = `Terdaftar hadir sendiri` + (heldProxies.length ? ` &bull; <strong>Mewakili ${heldProxies.length} orang</strong>` : "") + ` (Silakan lakukan Presensi di meja panitia saat hari-H)`;
         document.getElementById("kodeGroup").classList.add("hidden");
         document.getElementById("actionButtonsGroup").classList.add("hidden");
-        renderMySummary(verifiedMember);
-        showRegMessage("Data kehadiran Anda sudah tercatat sebelumnya.");
+        renderMySummary(verifiedMember, heldProxies);
+        showRegMessage("Pendaftaran RAT Anda sudah tercatat sebelumnya.");
         return;
       }
 
@@ -1957,19 +2118,24 @@
         statusBadge.className = "badge badge-gold";
         detailRow.classList.remove("hidden");
         const w = verifiedMember.diwakiliOleh || {};
-        detailText.innerHTML = `Tidak hadir &bull; Diwakili oleh <strong>${w.nama || "-"} (${w.nik || "-"})</strong>`;
+        const chainInfo = chainAnalysis.finalHolderOf[nik];
+        let chainExtra = "";
+        if (chainInfo && chainInfo.holderNik !== w.nik && chainInfo.holderMember) {
+          chainExtra = ` &rarr; diteruskan ke <strong>${chainInfo.holderMember.nama} (${chainInfo.holderNik})</strong>`;
+        }
+        detailText.innerHTML = `Tidak hadir &bull; Diwakili oleh <strong>${w.nama || "-"} (${w.nik || "-"})</strong>${chainExtra}`;
         document.getElementById("kodeGroup").classList.add("hidden");
         document.getElementById("actionButtonsGroup").classList.add("hidden");
-        renderMySummary(verifiedMember);
+        renderMySummary(verifiedMember, heldProxies);
         showRegMessage("Status perwakilan Anda sudah tercatat sebelumnya.");
         return;
       }
 
-      statusBadge.textContent = "Belum Registrasi";
+      statusBadge.textContent = "Belum Mendaftar RAT";
       statusBadge.className = "badge badge-primary";
-      if (mewakiliList.length > 0) {
+      if (heldProxies.length > 0) {
         detailRow.classList.remove("hidden");
-        detailText.innerHTML = `Sudah ditunjuk mewakili <strong>${mewakiliList.length}/10 anggota</strong>`;
+        detailText.innerHTML = `Sudah ditunjuk mewakili <strong>${heldProxies.length} anggota</strong> (Jika Anda juga berhalangan hadir dan memilih Diwakilkan, seluruh kuasa tersebut otomatis diteruskan ke wakil Anda)`;
       } else {
         detailRow.classList.add("hidden");
       }
@@ -1991,6 +2157,7 @@
       return true;
     }
 
+    // Pilihan 1: Daftar Hadir Sendiri (Tahap 1 — belum check-in hari-H)
     document.getElementById("btnPilihHadir").addEventListener("click", async () => {
       if (!verifiedMember || !validatePin()) return;
       const btn = document.getElementById("btnPilihHadir");
@@ -1999,49 +2166,41 @@
       try {
         const latestSnap = await get(ref(db, `members/${verifiedMember.nik}`));
         const latest = latestSnap.val();
-        if (latest.status === "hadir" || latest.status === "mewakilkan" || latest.hadir === true) {
-          showRegMessage("Status Anda sudah tercatat sebelumnya.", true);
+        if (latest.status === "hadir" || latest.status === "mewakilkan") {
+          showRegMessage("Pendaftaran Anda sudah tercatat sebelumnya.", true);
           return;
         }
 
-        const waktu = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+        const waktuDaftar = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
         await update(ref(db, `members/${verifiedMember.nik}`), {
-          hadir: true,
           status: "hadir",
-          waktuHadir: waktu
+          waktuDaftar,
+          hadir: false, // Hadir fisik (Tahap 2) tetap false sampai di-scan Panitia di meja presensi
+          checkedIn: false
         });
 
-        await runTransaction(ref(db, "stats"), (st) => {
-          const cur = st || { totalCount: 0, hadirCount: 0, hadirSendiriCount: 0, diwakilkanCount: 0 };
-          cur.hadirSendiriCount = (cur.hadirSendiriCount || cur.hadirCount || 0) + 1;
-          cur.diwakilkanCount = cur.diwakilkanCount || 0;
-          cur.hadirCount = cur.hadirSendiriCount + cur.diwakilkanCount;
-          return cur;
-        });
+        const memSnap = await get(ref(db, "members"));
+        cachedMembersMap = memSnap.exists() ? memSnap.val() : {};
+        const chainAnalysis = analyzeProxyChains(cachedMembersMap);
+        const heldProxies = chainAnalysis.proxiesHeldBy[verifiedMember.nik] || [];
 
-        cachedMembers = null;
         verifiedMember.status = "hadir";
-        verifiedMember.hadir = true;
-        verifiedMember.waktuHadir = waktu;
+        verifiedMember.waktuDaftar = waktuDaftar;
 
         document.getElementById("actionButtonsGroup").classList.add("hidden");
         document.getElementById("proxySelectionBox").classList.add("hidden");
-        document.getElementById("verStatusBadge").textContent = "✓ Sudah Tercatat HADIR";
+        document.getElementById("verStatusBadge").textContent = "✓ Sudah Daftar HADIR RAT";
         document.getElementById("verStatusBadge").className = "badge badge-success";
-        showRegMessage("✓ Registrasi HADIR berhasil! 1 kehadiran sebagai diri sendiri telah dicatat.");
-        renderMySummary(verifiedMember);
+        showRegMessage("✓ Pendaftaran RAT berhasil! Saat hari-H, silakan lapor ke meja panitia untuk Presensi Kehadiran.");
+        renderMySummary(verifiedMember, heldProxies);
       } finally {
         btn.disabled = false;
       }
     });
 
+    // Pilihan 2: Tidak Hadir (Diwakilkan) — Boleh menunjuk siapa saja; jika wakil juga tidak hadir akan mengalir berantai
     document.getElementById("btnPilihTidakHadir").addEventListener("click", () => {
       if (!verifiedMember || !validatePin()) return;
-      const existingProxies = verifiedMember.mewakiliList ? Object.keys(verifiedMember.mewakiliList).length : 0;
-      if (existingProxies > 0) {
-        alert(`Anda sudah ditunjuk sebagai wakil untuk ${existingProxies} orang lainnya, sehingga tidak dapat memilih status Tidak Hadir.`);
-        return;
-      }
       document.getElementById("proxySelectionBox").classList.remove("hidden");
       document.getElementById("inputCariWakil").focus();
     });
@@ -2060,12 +2219,11 @@
       }
 
       resBox.innerHTML = `<p class="small muted">Mencari data anggota...</p>`;
-      if (!cachedMembers) {
-        const snap = await get(ref(db, "members"));
-        cachedMembers = snap.exists() ? Object.values(snap.val()) : [];
-      }
+      const memSnap = await get(ref(db, "members"));
+      cachedMembersMap = memSnap.exists() ? memSnap.val() : {};
+      const chainAnalysis = analyzeProxyChains(cachedMembersMap);
 
-      const matches = cachedMembers.filter(m =>
+      const matches = Object.values(cachedMembersMap).filter(m =>
         m.nik !== verifiedMember.nik &&
         (m.nik.toLowerCase().includes(q) || m.nama.toLowerCase().includes(q))
       ).slice(0, 10);
@@ -2075,26 +2233,36 @@
         return;
       }
 
-      resBox.innerHTML = matches.map(m => {
-        const mStatus = m.status || (m.hadir ? "hadir" : "");
-        const countProxy = m.mewakiliList ? Object.keys(m.mewakiliList).length : 0;
-        const isMewakilkan = mStatus === "mewakilkan";
-        const isFull = countProxy >= 10;
-        const disabled = isMewakilkan || isFull;
+      // Hitung berapa suara yang akan ikut berpindah dari verifiedMember (1 dirinya sendiri + kuasa yang sudah ia pegang)
+      const incomingCount = 1 + (chainAnalysis.proxiesHeldBy[verifiedMember.nik]?.length || 0);
 
-        let statusInfo = `Mewakili: <strong>${countProxy}/10 orang</strong>`;
-        if (isMewakilkan) statusInfo = `<span class="text-danger">Tidak bisa dipilih (Status: Tidak Hadir/Mewakilkan)</span>`;
-        else if (isFull) statusInfo = `<span class="text-danger">Kuota Penuh (10/10)</span>`;
+      resBox.innerHTML = matches.map(m => {
+        const isCycle = wouldCreateCycle(cachedMembersMap, verifiedMember.nik, m.nik);
+        const endInfo = resolveEndHolderForTarget(cachedMembersMap, m.nik);
+        const endHeldCount = endInfo.endNik ? (chainAnalysis.proxiesHeldBy[endInfo.endNik]?.length || 0) : 0;
+        const projectedTotal = endHeldCount + incomingCount;
+        const isOverLimit = projectedTotal > 10;
+
+        let statusInfo = `Pemegang Kuasa Akhir: <strong>${endInfo.endMember?.nama || m.nama}</strong> &bull; Akumulasi: <strong>${endHeldCount}/10 orang</strong>`;
+        if (m.status === "mewakilkan" && endInfo.endNik !== m.nik) {
+          statusInfo += ` <span class="badge badge-gold">Kuasa Berantai</span>`;
+        }
+        if (isOverLimit && !isCycle) {
+          statusInfo += ` <span class="badge badge-danger">⚠️ Akan jadi ${projectedTotal} orang (&gt;10)</span>`;
+        }
+        if (isCycle) {
+          statusInfo = `<span class="text-danger fw-bold">❌ Tidak valid (Rantai kuasa melingkar kembali ke Anda)</span>`;
+        }
 
         return `
-          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="background:#fff; border:1px solid ${isOverLimit ? "#f87171" : "#cbd5e1"}; border-radius:8px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <div>
-              <strong>${m.nama}</strong> <span class="small muted">(${m.nik} - ${m.divisi || "-"})</span><br/>
+              <strong>${escapeHtml(m.nama)}</strong> <span class="small muted">(${escapeHtml(m.nik)} - ${escapeHtml(m.divisi || "-")})</span><br/>
               <span class="small">${statusInfo}</span>
             </div>
-            <button type="button" class="btn btn-sm ${disabled ? "btn-secondary" : "btn-primary"}"
-              ${disabled ? "disabled" : `onclick="selectWakil('${m.nik}')"`}>
-              ${disabled ? "Tidak Tersedia" : "Pilih Wakil"}
+            <button type="button" class="btn btn-sm ${isCycle ? "btn-secondary" : (isOverLimit ? "btn-danger" : "btn-primary")}"
+              ${isCycle ? "disabled" : `onclick="selectWakil('${m.nik}')"`}>
+              ${isCycle ? "Tidak Bisa" : "Pilih Wakil"}
             </button>
           </div>
         `;
@@ -2102,13 +2270,20 @@
     }
 
     window.selectWakil = async (nikWakil) => {
-      const snap = await get(ref(db, `members/${nikWakil}`));
-      if (!snap.exists()) return alert("Data wakil tidak ditemukan.");
-      const w = snap.val();
-      const countProxy = w.mewakiliList ? Object.keys(w.mewakiliList).length : 0;
+      const memSnap = await get(ref(db, "members"));
+      cachedMembersMap = memSnap.exists() ? memSnap.val() : {};
+      const w = cachedMembersMap[nikWakil];
+      if (!w) return alert("Data wakil tidak ditemukan.");
 
-      if (w.status === "mewakilkan") return alert("Anggota tersebut berstatus Tidak Hadir (Mewakilkan).");
-      if (countProxy >= 10) return alert(`Kuota perwakilan ${w.nama} sudah penuh (10/10 orang).`);
+      if (wouldCreateCycle(cachedMembersMap, verifiedMember.nik, nikWakil)) {
+        return alert("Tidak dapat memilih anggota ini karena akan membentuk rantai kuasa melingkar.");
+      }
+
+      const chainAnalysis = analyzeProxyChains(cachedMembersMap);
+      const endInfo = resolveEndHolderForTarget(cachedMembersMap, nikWakil);
+      const incomingCount = 1 + (chainAnalysis.proxiesHeldBy[verifiedMember.nik]?.length || 0);
+      const currentEndHeld = endInfo.endNik ? (chainAnalysis.proxiesHeldBy[endInfo.endNik]?.length || 0) : 0;
+      const projectedTotal = currentEndHeld + incomingCount;
 
       selectedWakil = w;
       document.getElementById("hasilCariWakil").innerHTML = "";
@@ -2116,7 +2291,22 @@
       document.getElementById("selWakilNama").textContent = w.nama;
       document.getElementById("selWakilNik").textContent = w.nik;
       document.getElementById("selWakilDivisi").textContent = w.divisi || "-";
-      document.getElementById("selWakilKuota").textContent = `${countProxy}/10 orang`;
+      document.getElementById("selWakilKuota").textContent = `${projectedTotal} orang (setelah digabung)`;
+
+      const chainNoteEl = document.getElementById("selWakilChainNote");
+      if (w.status === "mewakilkan" && endInfo.endNik !== w.nik && endInfo.endMember) {
+        chainNoteEl.innerHTML = `🔗 <strong>Info Kuasa Berantai:</strong> Karena ${w.nama} juga berhalangan dan mewakilkan ke <strong>${endInfo.endMember.nama} (${endInfo.endNik})</strong>, maka kuasa Anda otomatis diteruskan kepada ${endInfo.endMember.nama}.`;
+      } else {
+        chainNoteEl.textContent = "";
+      }
+
+      const overWarnEl = document.getElementById("selWakilOverLimitWarn");
+      if (projectedTotal > 10) {
+        overWarnEl.classList.remove("hidden");
+        overWarnEl.innerHTML = `⚠️ <strong>PERINGATAN OVER LIMIT (&gt;10 ORANG):</strong> Pemegang kuasa akhir (<strong>${endInfo.endMember?.nama || w.nama}</strong>) akan mewakili <strong>${projectedTotal} orang</strong> (melebihi batas normal 10 orang). Data tetap dapat disimpan dan akan diberi <strong>Note Merah</strong> untuk verifikasi panitia.`;
+      } else {
+        overWarnEl.classList.add("hidden");
+      }
     };
 
     document.getElementById("btnBatalWakil").addEventListener("click", () => {
@@ -2130,45 +2320,41 @@
       btn.disabled = true;
 
       try {
-        const [selfSnap, wakilSnap] = await Promise.all([
-          get(ref(db, `members/${verifiedMember.nik}`)),
-          get(ref(db, `members/${selectedWakil.nik}`))
-        ]);
+        const memSnap = await get(ref(db, "members"));
+        cachedMembersMap = memSnap.exists() ? memSnap.val() : {};
+        const selfData = cachedMembersMap[verifiedMember.nik];
+        const wakilData = cachedMembersMap[selectedWakil.nik];
 
-        const selfData = selfSnap.val();
-        const wakilData = wakilSnap.val();
-
-        if (selfData.status === "hadir" || selfData.status === "mewakilkan" || selfData.hadir === true) {
-          showRegMessage("Status kehadiran Anda sudah tercatat sebelumnya.", true);
+        if (selfData.status === "hadir" || selfData.status === "mewakilkan") {
+          showRegMessage("Pendaftaran Anda sudah tercatat sebelumnya.", true);
           return;
         }
 
-        const currentProxies = wakilData.mewakiliList ? Object.keys(wakilData.mewakiliList) : [];
-        if (wakilData.status === "mewakilkan") return alert("Wakil yang dipilih berstatus Tidak Hadir.");
-        if (currentProxies.length >= 10) return alert(`Kuota ${wakilData.nama} sudah penuh (10/10).`);
+        if (wouldCreateCycle(cachedMembersMap, verifiedMember.nik, wakilData.nik)) {
+          alert("Rantai kuasa melingkar terdeteksi. Silakan pilih wakil lain.");
+          return;
+        }
 
-        const waktu = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+        const waktuDaftar = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
 
         await update(ref(db, `members/${verifiedMember.nik}`), {
-          hadir: false,
           status: "mewakilkan",
-          waktuHadir: waktu,
+          waktuDaftar,
+          hadir: false,
+          checkedIn: false,
           diwakiliOleh: { nik: wakilData.nik, nama: wakilData.nama, divisi: wakilData.divisi || "-" }
         });
 
+        // Simpan juga referensi langsung di node wakil untuk kompatibilitas
         await update(ref(db, `members/${wakilData.nik}/mewakiliList`), {
-          [verifiedMember.nik]: { nik: verifiedMember.nik, nama: verifiedMember.nama, divisi: verifiedMember.divisi || "-", waktu }
+          [verifiedMember.nik]: { nik: verifiedMember.nik, nama: verifiedMember.nama, divisi: verifiedMember.divisi || "-", waktu: waktuDaftar }
         });
 
-        await runTransaction(ref(db, "stats"), (st) => {
-          const cur = st || { totalCount: 0, hadirCount: 0, hadirSendiriCount: 0, diwakilkanCount: 0 };
-          cur.hadirSendiriCount = cur.hadirSendiriCount || cur.hadirCount || 0;
-          cur.diwakilkanCount = (cur.diwakilkanCount || 0) + 1;
-          cur.hadirCount = cur.hadirSendiriCount + cur.diwakilkanCount;
-          return cur;
-        });
+        const updatedSnap = await get(ref(db, "members"));
+        cachedMembersMap = updatedSnap.exists() ? updatedSnap.val() : {};
+        const chainAnalysis = analyzeProxyChains(cachedMembersMap);
+        const heldProxies = chainAnalysis.proxiesHeldBy[verifiedMember.nik] || [];
 
-        cachedMembers = null;
         verifiedMember.status = "mewakilkan";
         verifiedMember.diwakiliOleh = { nik: wakilData.nik, nama: wakilData.nama };
 
@@ -2177,38 +2363,45 @@
         document.getElementById("verStatusBadge").textContent = "🤝 Sudah Tercatat DIWAKILKAN";
         document.getElementById("verStatusBadge").className = "badge badge-gold";
         showRegMessage(`✓ Berhasil dicatat! Kehadiran Anda diwakilkan kepada ${wakilData.nama} (${wakilData.nik}).`);
-        renderMySummary(verifiedMember);
+        renderMySummary(verifiedMember, heldProxies);
       } finally {
         btn.disabled = false;
       }
     });
 
-    function renderMySummary(m) {
+    function renderMySummary(m, heldProxies = []) {
       const card = document.getElementById("mySummaryCard");
       card.classList.remove("hidden");
       document.getElementById("mySummaryNama").textContent = `${m.nama} (${m.nik})`;
 
-      const status = m.status || (m.hadir ? "hadir" : "");
+      const status = m.status || "";
       const badge = document.getElementById("mySummaryBadge");
       const info = document.getElementById("mySummaryInfo");
 
       if (status === "hadir") {
-        badge.textContent = "✓ Hadir Sebagai Diri Sendiri (1 Suara)";
+        badge.textContent = "✓ Terdaftar Hadir RAT (Tahap 1)";
         badge.className = "badge badge-success";
-        info.textContent = `Divisi: ${m.divisi || "-"} • Tercatat pukul ${m.waktuHadir || "-"}`;
+        info.textContent = `Divisi: ${m.divisi || "-"} • Terdaftar pukul ${m.waktuDaftar || m.waktuHadir || "-"} • Wajib scan ID Card di meja panitia saat hari-H.`;
       } else if (status === "mewakilkan") {
         badge.textContent = "🤝 Tidak Hadir (Diwakilkan)";
         badge.className = "badge badge-gold";
         info.textContent = `Diwakili oleh: ${m.diwakiliOleh?.nama || "-"} (${m.diwakiliOleh?.nik || "-"})`;
       }
 
-      const proxies = m.mewakiliList ? Object.values(m.mewakiliList) : [];
+      const overNote = document.getElementById("myOverLimitNote");
+      if (heldProxies.length > 10) {
+        overNote.classList.remove("hidden");
+        overNote.innerHTML = `⚠️ <strong>CATATAN MERAH (OVER LIMIT):</strong> Anda memegang kuasa untuk <strong>${heldProxies.length} orang</strong> (batas maksimal normal 10 orang).`;
+      } else {
+        overNote.classList.add("hidden");
+      }
+
       const proxyBox = document.getElementById("myProxyListBox");
-      if (proxies.length > 0) {
+      if (heldProxies.length > 0 && status !== "mewakilkan") {
         proxyBox.classList.remove("hidden");
-        document.getElementById("myProxyCount").textContent = proxies.length;
-        document.getElementById("myProxyUl").innerHTML = proxies.map(p =>
-          `<li><strong>${p.nama}</strong> (${p.nik} - ${p.divisi || "-"})</li>`
+        document.getElementById("myProxyCount").textContent = heldProxies.length;
+        document.getElementById("myProxyUl").innerHTML = heldProxies.map(item =>
+          `<li><strong>${escapeHtml(item.delegator.nama)}</strong> (${escapeHtml(item.delegator.nik)} - ${escapeHtml(item.delegator.divisi || "-")})${item.path.length > 2 ? ` <span class="badge badge-gold">Kuasa Berantai</span>` : ""}</li>`
         ).join("");
       } else {
         proxyBox.classList.add("hidden");
@@ -2378,7 +2571,6 @@
       if (doorprizeListenerAttached) return;
       doorprizeListenerAttached = true;
 
-      // Listener real-time pemenang doorprize agar status klaim langsung berubah hijau di layar peserta
       onValue(ref(db, "doorprize/winners"), (snap) => {
         const tbody = document.getElementById("publicWinnersBody");
         if (!snap.exists()) {
@@ -2399,7 +2591,6 @@
         `).join("");
       });
 
-      // Listener real-time panggung pengundian 1 batch
       onValue(ref(db, "doorprize/liveState"), (snap) => {
         if (!snap.exists()) return;
         const st = snap.val();
@@ -2475,7 +2666,100 @@
       `).join("");
     };
 
-    // ==================== 6. PRESENSI & KUORUM (ADMIN ONLY) ====================
+    // ==================== 6. TAHAP 2: MEJA PRESENSI HARI-H & KUORUM (ADMIN ONLY) ====================
+    async function processCheckInHariH() {
+      const inputEl = document.getElementById("inputCheckInNik");
+      const feedbackEl = document.getElementById("checkInFeedbackBox");
+      const nik = inputEl.value.trim().toUpperCase();
+      if (!nik) return;
+
+      inputEl.value = "";
+      inputEl.focus();
+
+      const memSnap = await get(ref(db, "members"));
+      const membersMap = memSnap.exists() ? memSnap.val() : {};
+      const m = membersMap[nik];
+
+      // 1. Cek Master Anggota
+      if (!m) {
+        feedbackEl.innerHTML = `
+          <div style="background:#fee2e2; border:2px solid #ef4444; color:#991b1b; padding:12px 16px; border-radius:12px; font-weight:700;">
+            ❌ DITOLAK: NIK <u>${escapeHtml(nik)}</u> tidak terdaftar dalam master anggota KOPKARSAI.
+          </div>`;
+        return;
+      }
+
+      // 2. Gatekeeper: Wajib sudah Registrasi Pendaftaran RAT (Tahap 1)
+      if (!m.status) {
+        feedbackEl.innerHTML = `
+          <div style="background:#fee2e2; border:2px solid #ef4444; color:#991b1b; padding:14px 16px; border-radius:12px;">
+            <strong>❌ PRESENSI DITOLAK — BELUM REGISTRASI PENDAFTARAN RAT (TAHAP 1)</strong><br/>
+            <span>Anggota <strong>${escapeHtml(m.nama)} (${escapeHtml(m.nik)} - ${escapeHtml(m.divisi || "-")})</strong> belum melakukan Pendaftaran RAT sehingga tidak bisa melakukan presensi kehadiran hari-H.</span>
+          </div>`;
+        return;
+      }
+
+      // 3. Cek jika statusnya Tidak Hadir (Diwakilkan)
+      if (m.status === "mewakilkan") {
+        const w = m.diwakiliOleh || {};
+        feedbackEl.innerHTML = `
+          <div style="background:#fef3c7; border:2px solid #f59e0b; color:#92400e; padding:14px 16px; border-radius:12px;">
+            <strong>⚠️ PRESENSI DITOLAK — STATUS DIWAKILKAN</strong><br/>
+            <span>Anggota <strong>${escapeHtml(m.nama)} (${escapeHtml(m.nik)})</strong> pada pendaftaran awal memilih Tidak Hadir dan hak suaranya telah diwakilkan kepada <strong>${escapeHtml(w.nama || "-")} (${escapeHtml(w.nik || "-")})</strong>.</span>
+          </div>`;
+        return;
+      }
+
+      const chainAnalysis = analyzeProxyChains(membersMap);
+      const heldProxies = chainAnalysis.proxiesHeldBy[nik] || [];
+      const overLimitHtml = heldProxies.length > 10
+        ? `<div class="alert-danger-note">⚠️ <strong>NOTE MERAH (OVER LIMIT KUASA):</strong> Peserta ini membawa kuasa untuk <strong>${heldProxies.length} orang</strong> (melebihi batas maksimal 10 orang)! Harap segera verifikasi surat kuasanya.</div>`
+        : "";
+
+      // 4. Cek jika sudah pernah presensi hari-H sebelumnya
+      if (m.checkedIn === true || m.hadir === true) {
+        feedbackEl.innerHTML = `
+          <div style="background:#fef3c7; border:2px solid #f59e0b; color:#92400e; padding:14px 16px; border-radius:12px;">
+            <strong>ℹ️ SUDAH PRESENSI SEBELUMNYA:</strong> <strong>${escapeHtml(m.nama)} (${escapeHtml(m.nik)})</strong> sudah tercatat hadir fisik pada pukul <strong>${escapeHtml(m.waktuHadir || "-")}</strong> (Membawa total <strong>${1 + heldProxies.length} suara</strong>).
+            ${overLimitHtml}
+          </div>`;
+        return;
+      }
+
+      // 5. Lolos Validasi -> Catat Presensi Kehadiran Hari-H
+      const waktuHadir = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      await update(ref(db, `members/${nik}`), {
+        checkedIn: true,
+        hadir: true,
+        waktuHadir
+      });
+
+      const proxyListDetail = heldProxies.length > 0
+        ? `<br/><span class="small">Mewakili (${heldProxies.length} orang): ${heldProxies.map(p => `${escapeHtml(p.delegator.nama)} (${escapeHtml(p.delegator.nik)})`).join(", ")}</span>`
+        : "";
+
+      feedbackEl.innerHTML = `
+        <div style="background:#dcfce7; border:2px solid #16a34a; color:#14532d; padding:14px 16px; border-radius:12px;">
+          <div class="flex-between">
+            <strong style="font-size:1.05rem;">✅ PRESENSI KEHADIRAN HARI-H SAH!</strong>
+            <span class="badge badge-success">Pukul ${waktuHadir} &bull; Masuk Pool Doorprize</span>
+          </div>
+          <p class="mt-1"><strong>${escapeHtml(m.nama)}</strong> (NIK: <strong>${escapeHtml(m.nik)}</strong> &bull; Divisi: ${escapeHtml(m.divisi || "-")})</p>
+          <p class="small mt-1">Total Suara Sah yang Dibawa: <strong>${1 + heldProxies.length} Suara</strong> (1 Diri Sendiri + ${heldProxies.length} Kuasa)${proxyListDetail}</p>
+          ${overLimitHtml}
+        </div>`;
+
+      await loadPresensiData();
+    }
+
+    document.getElementById("btnProcessCheckIn").addEventListener("click", processCheckInHariH);
+    document.getElementById("inputCheckInNik").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        processCheckInHariH();
+      }
+    });
+
     window.loadPresensiData = async () => {
       const [cfgSnap, memSnap] = await Promise.all([
         get(ref(db, "config")),
@@ -2486,154 +2770,242 @@
         targetKuorum = Number(cfgSnap.val().targetKuorum) || 50;
       }
 
-      allPresensiMembers = memSnap.exists() ? Object.values(memSnap.val()) : [];
+      const membersMap = memSnap.exists() ? memSnap.val() : {};
+      allPresensiMembers = Object.values(membersMap);
+      computedProxyAnalysis = analyzeProxyChains(membersMap);
 
       const total = allPresensiMembers.length;
-      const hadirSendiri = allPresensiMembers.filter(m => (m.status === "hadir" || (m.hadir === true && m.status !== "mewakilkan"))).length;
-      const diwakilkan = allPresensiMembers.filter(m => m.status === "mewakilkan").length;
-      const totalSuaraKuorum = hadirSendiri + diwakilkan;
-      const persen = total > 0 ? ((totalSuaraKuorum / total) * 100).toFixed(1) : 0;
+      const daftarHadirCount = allPresensiMembers.filter(m => m.status === "hadir").length;
+      const diwakilkanCount = allPresensiMembers.filter(m => m.status === "mewakilkan").length;
+      const totalTerdaftarReg = daftarHadirCount + diwakilkanCount;
+
+      // Kehadiran Fisik Hari-H (yang sudah lolos check-in panitia)
+      const hadirFisikList = allPresensiMembers.filter(m => m.status === "hadir" && (m.checkedIn === true || m.hadir === true));
+      const hadirFisikCount = hadirFisikList.length;
+
+      // Kuasa sah hari-H: anggota berstatus "mewakilkan" yang Pemegang Kuasa Akhirnya sudah hadir fisik di lokasi
+      let kuasaSahHariHCount = 0;
+      allPresensiMembers.forEach(m => {
+        if (m.status === "mewakilkan") {
+          const info = computedProxyAnalysis.finalHolderOf[m.nik];
+          if (info && !info.broken && info.holderMember && info.holderMember.status === "hadir" && (info.holderMember.checkedIn === true || info.holderMember.hadir === true)) {
+            kuasaSahHariHCount++;
+          }
+        }
+      });
+
+      const totalSuaraKuorumSah = hadirFisikCount + kuasaSahHariHCount;
+      const persen = total > 0 ? ((totalSuaraKuorumSah / total) * 100).toFixed(1) : 0;
 
       await set(ref(db, "stats"), {
         totalCount: total,
-        hadirSendiriCount: hadirSendiri,
-        diwakilkanCount: diwakilkan,
-        hadirCount: totalSuaraKuorum
+        terdaftarRegCount: totalTerdaftarReg,
+        hadirFisikCount,
+        kuasaSahCount: kuasaSahHariHCount,
+        hadirCount: totalSuaraKuorumSah
       });
 
       document.getElementById("statTotal").textContent = total;
-      document.getElementById("statHadirSendiri").textContent = hadirSendiri;
-      document.getElementById("statDiwakilkan").textContent = diwakilkan;
-      document.getElementById("statKuorumTotal").textContent = `${totalSuaraKuorum} (${persen}%)`;
+      document.getElementById("statTerdaftarReg").textContent = totalTerdaftarReg;
+      document.getElementById("statSubRegDetail").textContent = `${daftarHadirCount} Daftar Hadir • ${diwakilkanCount} Kuasa`;
+      document.getElementById("statHadirFisik").textContent = hadirFisikCount;
+      document.getElementById("statKuorumTotal").textContent = `${totalSuaraKuorumSah} (${persen}%)`;
+      document.getElementById("statKuorumDetail").textContent = `${hadirFisikCount} Fisik + ${kuasaSahHariHCount} Kuasa Sah`;
 
       const bar = document.getElementById("kuorumBar");
       bar.style.width = `${Math.min(persen, 100)}%`;
-      bar.textContent = `${persen}% (${totalSuaraKuorum}/${total})`;
+      bar.textContent = `${persen}% (${totalSuaraKuorumSah}/${total})`;
 
       const statusText = document.getElementById("kuorumStatusText");
       if (total === 0) {
         statusText.textContent = "Data master anggota belum diunggah di menu Management Admin.";
         statusText.className = "text-center mt-1 muted";
       } else if (Number(persen) >= targetKuorum) {
-        statusText.textContent = `✅ KUORUM TERCAPAI (${persen}% dari target minimal ${targetKuorum}%)`;
+        statusText.textContent = `✅ KUORUM SAH TERCAPAI (${persen}% dari target minimal ${targetKuorum}%)`;
         statusText.className = "text-center mt-1 text-success";
       } else {
-        statusText.textContent = `⏳ Belum Kuorum — Target minimal ${targetKuorum}% (Saat ini ${persen}%)`;
+        statusText.textContent = `⏳ Belum Kuorum — Target minimal ${targetKuorum}% (Suara Kuorum Sah Saat Ini: ${persen}%)`;
         statusText.className = "text-center mt-1 text-danger";
       }
 
-      renderProxySummary();
-      renderPresensiTable();
+      renderProxySummary(membersMap);
+      renderPresensiTable(membersMap);
     };
 
-    function renderProxySummary() {
+    function renderProxySummary(membersMap) {
       const tbody = document.getElementById("proxySummaryBody");
-      const wakilList = allPresensiMembers
-        .filter(m => m.mewakiliList && Object.keys(m.mewakiliList).length > 0)
-        .sort((a, b) => Object.keys(b.mewakiliList).length - Object.keys(a.mewakiliList).length);
+      const { proxiesHeldBy } = computedProxyAnalysis || analyzeProxyChains(membersMap);
 
-      document.getElementById("totalWakilBadge").textContent = `${wakilList.length} Penerima Kuasa`;
+      const holderEntries = Object.entries(proxiesHeldBy)
+        .map(([holderNik, items]) => ({
+          holderNik,
+          holder: membersMap[holderNik] || { nik: holderNik, nama: "Tidak Ditemukan", divisi: "-" },
+          items
+        }))
+        .sort((a, b) => b.items.length - a.items.length);
 
-      if (!wakilList.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center muted">Belum ada anggota yang diwakilkan.</td></tr>`;
+      const overLimitHolders = holderEntries.filter(h => h.items.length > 10);
+      document.getElementById("totalWakilBadge").textContent = `${holderEntries.length} Pemegang Kuasa`;
+
+      const overBadge = document.getElementById("overLimitCountBadge");
+      if (overLimitHolders.length > 0) {
+        overBadge.classList.remove("hidden");
+        overBadge.textContent = `⚠️ ${overLimitHolders.length} Over Limit (>10)`;
+      } else {
+        overBadge.classList.add("hidden");
+      }
+
+      if (!holderEntries.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center muted">Belum ada anggota yang diwakilkan.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = wakilList.map(w => {
-        const list = Object.values(w.mewakiliList);
-        const isHadir = w.status === "hadir" || w.hadir === true;
-        const namaDiwakili = list.map(p => `${p.nama} (${p.nik})`).join(", ");
+      tbody.innerHTML = holderEntries.map(({ holderNik, holder, items }) => {
+        const isCheckedIn = holder.status === "hadir" && (holder.checkedIn === true || holder.hadir === true);
+        const isRegisteredHadir = holder.status === "hadir";
+        const isOver = items.length > 10;
+
+        let statusWakilHtml = `<span class="badge badge-danger">❌ Belum Daftar RAT</span>`;
+        if (isCheckedIn) {
+          statusWakilHtml = `<span class="badge badge-success">✅ Sudah Presensi Hari-H</span>`;
+        } else if (isRegisteredHadir) {
+          statusWakilHtml = `<span class="badge badge-warning">⏳ Terdaftar (Belum Presensi)</span>`;
+        }
+
+        const rincianList = items.map(it => {
+          const isChained = it.path.length > 2;
+          const chainTrail = isChained ? ` <em>[Berantai: ${it.path.join(" → ")}]</em>` : "";
+          return `<li><strong>${escapeHtml(it.delegator.nama)}</strong> (${escapeHtml(it.delegator.nik)})${chainTrail}</li>`;
+        }).join("");
+
         return `
-          <tr>
-            <td><strong>${w.nik}</strong></td>
-            <td>${w.nama}</td>
-            <td>${w.divisi || "-"}</td>
-            <td>${isHadir ? '<span class="badge badge-success">Hadir</span>' : '<span class="badge badge-warning">Belum Cek-in</span>'}</td>
-            <td><span class="badge badge-primary">${list.length} / 10 Orang</span></td>
-            <td class="small">${namaDiwakili}</td>
+          <tr class="${isOver ? "row-overlimit" : ""}">
+            <td><strong>${escapeHtml(holderNik)}</strong></td>
+            <td>
+              <strong>${escapeHtml(holder.nama)}</strong><br/>
+              <span class="small muted">${escapeHtml(holder.divisi || "-")}</span>
+              ${isOver ? `<div class="mt-1"><span class="badge badge-danger">⚠️ NOTE MERAH: OVER LIMIT (${items.length} &gt; 10)</span></div>` : ""}
+            </td>
+            <td>${statusWakilHtml}</td>
+            <td>
+              <span class="badge ${isOver ? "badge-danger" : "badge-primary"}" style="font-size:0.85rem;">
+                ${items.length} / 10 Orang
+              </span>
+            </td>
+            <td class="small">
+              <ul style="padding-left:16px; margin:0;">${rincianList}</ul>
+            </td>
           </tr>
         `;
       }).join("");
     }
 
-    function renderPresensiTable() {
+    function renderPresensiTable(membersMap) {
       const q = document.getElementById("searchPresensi").value.trim().toLowerCase();
       const filter = document.getElementById("filterStatus").value;
       const tbody = document.getElementById("presensiTableBody");
+      const { finalHolderOf, proxiesHeldBy } = computedProxyAnalysis || analyzeProxyChains(membersMap || {});
 
       const filtered = allPresensiMembers.filter(m => {
-        const st = m.status || (m.hadir ? "hadir" : "belum");
-        const matchStatus = filter === "all" || st === filter;
+        const isCheckedIn = m.status === "hadir" && (m.checkedIn === true || m.hadir === true);
+        let categoryKey = "belum_daftar";
+        if (isCheckedIn) categoryKey = "checked_in";
+        else if (m.status === "hadir") categoryKey = "daftar_hadir_belum_checkin";
+        else if (m.status === "mewakilkan") categoryKey = "mewakilkan";
+
+        const matchStatus = filter === "all" || categoryKey === filter;
         const matchText = !q || m.nik.toLowerCase().includes(q) || m.nama.toLowerCase().includes(q) || (m.divisi || "").toLowerCase().includes(q);
         return matchStatus && matchText;
       });
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-center muted">Tidak ada data yang sesuai filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center muted">Tidak ada data yang sesuai filter.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.slice(0, 150).map(m => {
-        const st = m.status || (m.hadir ? "hadir" : "belum");
-        const proxyCount = m.mewakiliList ? Object.keys(m.mewakiliList).length : 0;
+        const isCheckedIn = m.status === "hadir" && (m.checkedIn === true || m.hadir === true);
+        const heldItems = proxiesHeldBy[m.nik] || [];
+        const isOver = heldItems.length > 10;
 
-        let badgeHtml = `<span class="badge badge-warning">Belum Registrasi</span>`;
-        let ketHtml = proxyCount > 0 ? `Ditunjuk mewakili <strong>${proxyCount} orang</strong>` : "-";
+        let tahap1Html = `<span class="badge badge-warning">Belum Daftar</span>`;
+        let tahap2Html = `<span class="small muted">-</span>`;
+        let ketHtml = heldItems.length > 0 ? `Pemegang kuasa untuk <strong>${heldItems.length} orang</strong>` : "-";
 
-        if (st === "hadir") {
-          badgeHtml = `<span class="badge badge-success">Hadir Sendiri</span>`;
-          ketHtml = `Pukul ${m.waktuHadir || "-"}` + (proxyCount > 0 ? ` &bull; <strong>Mewakili ${proxyCount} orang</strong>` : "");
-        } else if (st === "mewakilkan") {
-          badgeHtml = `<span class="badge badge-gold">Diwakilkan</span>`;
-          ketHtml = `Diwakili oleh <strong>${m.diwakiliOleh?.nama || "-"} (${m.diwakiliOleh?.nik || "-"})</strong>`;
+        if (m.status === "hadir") {
+          tahap1Html = `<span class="badge badge-primary">Daftar Hadir (${escapeHtml(m.waktuDaftar || "-")})</span>`;
+          tahap2Html = isCheckedIn
+            ? `<span class="badge badge-success">✅ Hadir Fisik (${escapeHtml(m.waktuHadir || "-")})</span>`
+            : `<span class="badge badge-warning">⏳ Belum Scan Meja</span>`;
+        } else if (m.status === "mewakilkan") {
+          tahap1Html = `<span class="badge badge-gold">Diwakilkan</span>`;
+          tahap2Html = `<span class="small muted">Diwakilkan</span>`;
+          const info = finalHolderOf[m.nik];
+          const directW = m.diwakiliOleh || {};
+          if (info && info.holderNik !== directW.nik && info.holderMember) {
+            ketHtml = `Awal: ${escapeHtml(directW.nama)} (${escapeHtml(directW.nik)}) &rarr; Akhir: <strong>${escapeHtml(info.holderMember.nama)} (${escapeHtml(info.holderNik)})</strong>`;
+          } else {
+            ketHtml = `Diwakili oleh <strong>${escapeHtml(directW.nama || "-")} (${escapeHtml(directW.nik || "-")})</strong>`;
+          }
+        }
+
+        if (isOver) {
+          ketHtml += ` <span class="badge badge-danger">⚠️ OVER LIMIT (${heldItems.length} &gt; 10)</span>`;
         }
 
         return `
-          <tr>
-            <td><strong>${m.nik}</strong></td>
-            <td>${m.nama}</td>
-            <td>${m.divisi || "-"}</td>
-            <td>${badgeHtml}</td>
+          <tr class="${isOver ? "row-overlimit" : (isCheckedIn ? "row-claimed" : "")}">
+            <td><strong>${escapeHtml(m.nik)}</strong></td>
+            <td>${escapeHtml(m.nama)}</td>
+            <td>${escapeHtml(m.divisi || "-")}</td>
+            <td>${tahap1Html}</td>
+            <td>${tahap2Html}</td>
             <td class="small">${ketHtml}</td>
           </tr>
         `;
       }).join("");
     }
 
-    document.getElementById("searchPresensi").addEventListener("input", renderPresensiTable);
-    document.getElementById("filterStatus").addEventListener("change", renderPresensiTable);
+    document.getElementById("searchPresensi").addEventListener("input", () => renderPresensiTable());
+    document.getElementById("filterStatus").addEventListener("change", () => renderPresensiTable());
 
     document.getElementById("btnExportPresensi").addEventListener("click", () => {
       const wb = XLSX.utils.book_new();
+      const membersMap = {};
+      allPresensiMembers.forEach(m => membersMap[m.nik] = m);
+      const { finalHolderOf, proxiesHeldBy } = analyzeProxyChains(membersMap);
+
       const sheet1Data = allPresensiMembers.map(m => {
-        const st = m.status || (m.hadir ? "hadir" : "belum");
-        const proxyCount = m.mewakiliList ? Object.keys(m.mewakiliList).length : 0;
+        const isCheckedIn = m.status === "hadir" && (m.checkedIn === true || m.hadir === true);
+        const heldCount = (proxiesHeldBy[m.nik] || []).length;
+        const info = finalHolderOf[m.nik];
         return {
           NIK: m.nik,
           NAMA: m.nama,
           DIVISI: m.divisi || "-",
-          STATUS: st === "hadir" ? "HADIR SENDIRI" : (st === "mewakilkan" ? "DIWAKILKAN" : "BELUM REGISTRASI"),
-          SUARA_KUORUM: (st === "hadir" || st === "mewakilkan") ? 1 : 0,
-          DIWAKILI_OLEH: st === "mewakilkan" ? `${m.diwakiliOleh?.nama || ""} (${m.diwakiliOleh?.nik || ""})` : "-",
-          JUMLAH_YANG_DIWAKILI: proxyCount,
-          WAKTU: m.waktuHadir || "-"
+          TAHAP_1_PENDAFTARAN: m.status === "hadir" ? "DAFTAR HADIR" : (m.status === "mewakilkan" ? "DIWAKILKAN" : "BELUM DAFTAR"),
+          TAHAP_2_PRESENSI_HARI_H: isCheckedIn ? "HADIR FISIK" : "BELUM / TIDAK HADIR",
+          WAKTU_PRESENSI: m.waktuHadir || "-",
+          PEMEGANG_KUASA_AKHIR: m.status === "mewakilkan" && info?.holderMember ? `${info.holderMember.nama} (${info.holderNik})` : "-",
+          TOTAL_DIWAKILI: heldCount,
+          CATATAN_LIMIT: heldCount > 10 ? `OVER LIMIT (${heldCount} > 10)` : "NORMAL"
         };
       });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet1Data), "Presensi_Kuorum");
 
-      const sheet2Data = allPresensiMembers
-        .filter(m => m.mewakiliList && Object.keys(m.mewakiliList).length > 0)
-        .map(w => {
-          const list = Object.values(w.mewakiliList);
-          return {
-            NIK_WAKIL: w.nik,
-            NAMA_WAKIL: w.nama,
-            DIVISI: w.divisi || "-",
-            JUMLAH_DIWAKILI: list.length,
-            DAFTAR_PEMBERI_KUASA: list.map(p => `${p.nama} (${p.nik})`).join("; ")
-          };
-        });
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2Data), "Summary_Perwakilan");
+      const sheet2Data = Object.entries(proxiesHeldBy).map(([holderNik, items]) => {
+        const holder = membersMap[holderNik] || {};
+        return {
+          NIK_PEMEGANG_KUASA: holderNik,
+          NAMA_PEMEGANG_KUASA: holder.nama || "-",
+          DIVISI: holder.divisi || "-",
+          STATUS_PRESENSI_WAKIL: (holder.status === "hadir" && (holder.checkedIn || holder.hadir)) ? "HADIR FISIK" : "BELUM HADIR",
+          TOTAL_DIWAKILI: items.length,
+          STATUS_KUOTA: items.length > 10 ? "MERAH - OVER LIMIT (>10)" : "NORMAL (<=10)",
+          DAFTAR_PEMBERI_KUASA: items.map(it => `${it.delegator.nama} (${it.delegator.nik})`).join("; ")
+        };
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2Data), "Pemegang_Kuasa_Akhir");
       XLSX.writeFile(wb, "Rekap_Presensi_Kuorum_RAT_KOPKARSAI.xlsx");
     });
 
@@ -2721,7 +3093,7 @@
       const cfg = snap.exists() ? snap.val() : {
         judul: "Selamat Datang, Anggota KOPKARSAI!",
         sambutan: "Portal Resmi Rapat Anggota Tahunan Koperasi Konsumen Usaha Bersama SAI",
-        rundown: "08.00 - Registrasi Peserta\n09.00 - Pembukaan & Laporan Kuorum\n09.30 - Penyampaian LPJ Pengurus & Pengawas\n11.00 - Tanya Jawab & Pengesahan\n12.00 - Pengundian Doorprize RAT",
+        rundown: "08.00 - Presensi Kehadiran Peserta\n09.00 - Pembukaan & Laporan Kuorum\n09.30 - Penyampaian LPJ Pengurus & Pengawas\n11.00 - Tanya Jawab & Pengesahan\n12.00 - Pengundian Doorprize RAT",
         targetKuorum: 50,
         regOpen: true
       };
@@ -2743,7 +3115,7 @@
       });
       regOpen = newRegOpen;
       updateRegLockIndicators();
-      alert("✓ Informasi halaman & status registrasi berhasil disimpan!");
+      alert("✓ Informasi halaman & status pendaftaran berhasil disimpan!");
     });
 
     window.loadMasterStats = async () => {
@@ -2751,7 +3123,7 @@
       if (snap.exists()) {
         const st = snap.val();
         document.getElementById("masterStatsInfo").innerHTML =
-          `Total Terdaftar: <span class="text-success">${st.totalCount || 0} Anggota</span> &bull; Suara Kuorum: <span>${st.hadirCount || 0}</span>`;
+          `Total Terdaftar Master: <span class="text-success">${st.totalCount || 0} Anggota</span> &bull; Hadir Fisik Hari-H: <span>${st.hadirFisikCount || 0}</span> &bull; Suara Kuorum Sah: <span>${st.hadirCount || 0}</span>`;
       } else {
         document.getElementById("masterStatsInfo").textContent = "0 Anggota (Database master masih kosong)";
       }
@@ -2806,7 +3178,7 @@
           const kode = String(cleanRow.KODE || cleanRow.PIN || "").trim();
 
           if (nik && nama) {
-            membersObj[nik] = { nik, nama, divisi, kode, hadir: false, status: "" };
+            membersObj[nik] = { nik, nama, divisi, kode, hadir: false, checkedIn: false, status: "" };
             count++;
           }
         });
@@ -2819,9 +3191,9 @@
 
         btn.textContent = `⏳ Menyimpan ${count} anggota...`;
         await set(ref(db, "members"), membersObj);
-        await set(ref(db, "stats"), { totalCount: count, hadirCount: 0, hadirSendiriCount: 0, diwakilkanCount: 0 });
+        await set(ref(db, "stats"), { totalCount: count, terdaftarRegCount: 0, hadirFisikCount: 0, kuasaSahCount: 0, hadirCount: 0 });
 
-        cachedMembers = null;
+        cachedMembersMap = null;
         document.getElementById("fileMasterExcel").value = "";
         await loadMasterStats();
         alert(`✓ Berhasil mengunggah ${count} data master anggota!`);
@@ -2845,7 +3217,7 @@
 
       await remove(ref(db, `members/${nik}`));
       await runTransaction(ref(db, "stats/totalCount"), (c) => Math.max(0, (c || 1) - 1));
-      cachedMembers = null;
+      cachedMembersMap = null;
       inputEl.value = "";
       await loadMasterStats();
       alert(`✓ Data anggota ${m.nama} (${nik}) berhasil dihapus.`);
@@ -2855,8 +3227,8 @@
       const konfirmasi = prompt("PERINGATAN: Seluruh data master anggota akan dihapus permanen.\nKetik HAPUS untuk melanjutkan:");
       if (konfirmasi !== "HAPUS") return alert("Penghapusan dibatalkan.");
       await remove(ref(db, "members"));
-      await set(ref(db, "stats"), { totalCount: 0, hadirCount: 0, hadirSendiriCount: 0, diwakilkanCount: 0 });
-      cachedMembers = null;
+      await set(ref(db, "stats"), { totalCount: 0, terdaftarRegCount: 0, hadirFisikCount: 0, kuasaSahCount: 0, hadirCount: 0 });
+      cachedMembersMap = null;
       await loadMasterStats();
       alert("✓ Seluruh data master anggota telah dihapus bersih.");
     });
@@ -2917,7 +3289,6 @@
       prizesList = data.prizes ? Object.entries(data.prizes).map(([id, val]) => ({ id, ...val })) : [];
       winnersList = data.winners ? Object.entries(data.winners).map(([id, val]) => ({ id, ...val })) : [];
 
-      // Kelompokkan hadiah berdasarkan BATCH
       const batchesMap = {};
       prizesList.forEach(p => {
         const bName = (p.batch || "BATCH 1").trim();
@@ -2951,7 +3322,6 @@
 
       sel.onchange = () => updateBatchInfoSummary(batchesMap);
 
-      // Update progres klaim hadiah
       const claimedCount = winnersList.filter(w => w.claimed).length;
       document.getElementById("claimedProgressBadge").textContent = `${claimedCount} / ${winnersList.length} Sudah Diambil`;
 
@@ -3018,7 +3388,6 @@
 
     document.getElementById("searchAdminWinners").addEventListener("input", renderAdminWinnersTable);
 
-    // Fungsi Verifikasi Scan Pengambilan Hadiah
     async function processScanClaim() {
       const inputEl = document.getElementById("inputScanClaimNik");
       const alertEl = document.getElementById("scanClaimAlert");
@@ -3028,7 +3397,6 @@
       inputEl.value = "";
       inputEl.focus();
 
-      // Cari pemenang berdasarkan NIK
       const winner = winnersList.find(w => String(w.nik).trim().toUpperCase() === rawNik);
 
       if (!winner) {
@@ -3139,13 +3507,12 @@
       alert("✓ Daftar hadiah doorprize berhasil diunggah!");
     });
 
-    // START UNDI 1 BATCH SEKALIGUS
+    // START UNDI 1 BATCH SEKALIGUS — Pool hanya dari peserta yang sudah lolos Presensi Kehadiran Hari-H
     document.getElementById("btnStartDraw").addEventListener("click", async () => {
       if (isDrawing) return;
       const selectedBatch = document.getElementById("selectDrawBatch").value;
       if (!selectedBatch) return alert("Pilih batch hadiah yang tersedia terlebih dahulu.");
 
-      // Kumpulkan seluruh slot hadiah yang tersisa di dalam 1 batch tersebut
       const batchPrizes = prizesList.filter(p => (p.batch || "BATCH 1").trim() === selectedBatch);
       const prizeSlots = [];
       batchPrizes.forEach(p => {
@@ -3166,12 +3533,13 @@
       if (!memSnap.exists()) return alert("Data master anggota kosong.");
 
       const wonNiks = new Set(winnersList.map(w => w.nik));
+      // Hanya anggota yang sudah Daftar Hadir RAT (Tahap 1) DAN lolos Presensi Hari-H oleh Panitia (Tahap 2)
       const pool = Object.values(memSnap.val()).filter(m =>
-        (m.status === "hadir" || m.hadir === true) && !wonNiks.has(m.nik)
+        m.status === "hadir" && (m.checkedIn === true || m.hadir === true) && !wonNiks.has(m.nik)
       );
 
       if (pool.length < prizeSlots.length) {
-        return alert(`Jumlah peserta hadir yang belum menang (${pool.length} orang) lebih sedikit daripada total hadiah di ${selectedBatch} (${prizeSlots.length} hadiah).`);
+        return alert(`Jumlah peserta yang sudah Presensi Hari-H & belum menang (${pool.length} orang) lebih sedikit daripada total hadiah di ${selectedBatch} (${prizeSlots.length} hadiah).`);
       }
 
       isDrawing = true;
@@ -3207,7 +3575,6 @@
       setTimeout(async () => {
         clearInterval(rollInterval);
 
-        // Acak pool menggunakan Fisher-Yates shuffle agar 100% unik tanpa duplikat NIK
         const shuffledPool = [...pool];
         for (let i = shuffledPool.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
@@ -3239,12 +3606,10 @@
           await push(ref(db, "doorprize/winners"), winnerRecord);
         }
 
-        // Update jumlah hadiah terpakai per item hadiah
         for (const [pId, inc] of Object.entries(prizeIncrementMap)) {
           await runTransaction(ref(db, `doorprize/prizes/${pId}/won`), (c) => (c || 0) + inc);
         }
 
-        // Tampilkan seluruh pemenang 1 batch di layar admin & layar peserta
         admSingle.classList.add("hidden");
         admGrid.classList.remove("hidden");
         document.getElementById("admDrawBatchBadge").textContent = `SELAMAT PEMENANG ${selectedBatch}!`;
@@ -3275,7 +3640,6 @@
         isDrawing = false;
         btnDraw.disabled = false;
 
-        // Langsung arahkan kursor ke input Scan Verifikasi Pengambilan Hadiah
         const scanInput = document.getElementById("inputScanClaimNik");
         scanInput.focus();
       }, 3000);
@@ -3322,7 +3686,6 @@
       }
     });
 
-    // Jalankan sinkronisasi real-time & muat dashboard
     initRealtimeContentSync();
     loadDashboardData();
   </script>
