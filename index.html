@@ -1346,6 +1346,22 @@
             </div>
             <div id="checkInFeedbackBox" class="mt-2"></div>
           </div>
+
+          <!-- BACKUP UPLOAD MANUAL PRESENSI HARI-H (.XLSX) -->
+          <div class="sub-box mt-2" style="background:#fffbeb; border:1.5px solid #f59e0b;">
+            <div class="flex-between">
+              <div>
+                <h4 style="color:#92400e;">📤 Upload Manual Presensi Hari-H (.xlsx) — Backup Gangguan Jaringan</h4>
+                <p class="small muted mt-1">Format kolom mengikuti Data Master: <code>NIK</code>, <code>NAMA</code>, <code>DIVISI</code> (Opsional: <code>WAKTU</code>). Anggota yang diunggah otomatis ditandai <strong>Daftar Hadir & Hadir Fisik Hari-H</strong> sehingga langsung masuk hitungan Kuorum dan Pool Undian Doorprize.</p>
+              </div>
+              <button type="button" id="btnDownloadTemplatePresensi" class="btn btn-sm btn-outline">📥 Unduh Template Presensi</button>
+            </div>
+            <div class="input-row mt-1">
+              <input type="file" id="fileUploadManualPresensi" accept=".xlsx,.xls" class="form-control" />
+              <button type="button" id="btnUploadManualPresensi" class="btn btn-accent">Upload & Terapkan Presensi</button>
+            </div>
+            <div id="uploadPresensiFeedback" class="mt-1"></div>
+          </div>
         </div>
 
         <!-- STATISTIK PENDAFTARAN, KEHADIRAN FISIK & KUORUM SAH -->
@@ -2858,6 +2874,128 @@
       await loadPresensiData();
     }
 
+    document.getElementById("btnDownloadTemplatePresensi").addEventListener("click", () => {
+      const ws = XLSX.utils.json_to_sheet([
+        { NIK: "100201", NAMA: "BUDI SANTOSO", DIVISI: "PRODUKSI", WAKTU: "08:15:00" },
+        { NIK: "100202", NAMA: "SITI AMINAH", DIVISI: "ENGINEERING", WAKTU: "08:17:30" }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "BackupPresensi");
+      XLSX.writeFile(wb, "Template_Backup_Presensi_KOPKARSAI.xlsx");
+    });
+
+    document.getElementById("btnUploadManualPresensi").addEventListener("click", async () => {
+      const btn = document.getElementById("btnUploadManualPresensi");
+      const fileInput = document.getElementById("fileUploadManualPresensi");
+      const feedbackEl = document.getElementById("uploadPresensiFeedback");
+      const file = fileInput.files[0];
+
+      if (!file) return alert("Pilih file Excel (.xlsx) backup presensi terlebih dahulu.");
+      if (typeof XLSX === "undefined") {
+        return alert("Library Excel (SheetJS) gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.");
+      }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Memproses Excel...";
+      feedbackEl.innerHTML = "";
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const wb = XLSX.read(buffer);
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+
+        if (!rows.length) {
+          alert("File Excel kosong atau tidak memiliki baris data.");
+          return;
+        }
+
+        const memSnap = await get(ref(db, "members"));
+        const membersMap = memSnap.exists() ? memSnap.val() : {};
+
+        if (!Object.keys(membersMap).length) {
+          alert("Database Master Anggota masih kosong. Harap upload Master Anggota terlebih dahulu di menu Management Admin.");
+          return;
+        }
+
+        const updates = {};
+        const defaultTime = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        let suksesBaru = 0;
+        let sudahHadirSebelumnya = 0;
+        let diubahDariWakil = 0;
+        const notFoundNiks = [];
+
+        rows.forEach(r => {
+          const cleanRow = {};
+          Object.keys(r).forEach(k => {
+            cleanRow[k.trim().toUpperCase()] = r[k];
+          });
+
+          const rawNik = String(cleanRow.NIK || cleanRow["NO INDUK"] || cleanRow["NO. INDUK"] || "").trim().toUpperCase();
+          const nik = rawNik.replace(/[.#$\/\[\]]/g, "");
+          if (!nik) return;
+
+          const member = membersMap[nik];
+          if (!member) {
+            notFoundNiks.push(nik);
+            return;
+          }
+
+          if (member.status === "hadir" && (member.checkedIn === true || member.hadir === true)) {
+            sudahHadirSebelumnya++;
+            return;
+          }
+
+          if (member.status === "mewakilkan") {
+            diubahDariWakil++;
+          }
+
+          const customWaktu = String(cleanRow.WAKTU || cleanRow["JAM HADIR"] || cleanRow.JAM || "").trim() || defaultTime;
+          updates[`members/${nik}/status`] = "hadir";
+          updates[`members/${nik}/checkedIn`] = true;
+          updates[`members/${nik}/hadir`] = true;
+          updates[`members/${nik}/waktuHadir`] = customWaktu;
+          if (!member.waktuDaftar) {
+            updates[`members/${nik}/waktuDaftar`] = customWaktu;
+          }
+          if (member.diwakiliOleh) {
+            updates[`members/${nik}/diwakiliOleh`] = null;
+          }
+          suksesBaru++;
+        });
+
+        if (Object.keys(updates).length > 0) {
+          btn.textContent = `⏳ Menyimpan ${suksesBaru} presensi...`;
+          await update(ref(db), updates);
+        }
+
+        fileInput.value = "";
+        await loadPresensiData();
+        loadDashboardData();
+
+        const notFoundHtml = notFoundNiks.length > 0
+          ? `<div class="mt-1 text-danger">⚠️ <strong>${notFoundNiks.length} NIK tidak ditemukan di Master Anggota</strong> (diabaikan): ${notFoundNiks.slice(0, 15).map(n => escapeHtml(n)).join(", ")}${notFoundNiks.length > 15 ? "..." : ""}</div>`
+          : "";
+
+        feedbackEl.innerHTML = `
+          <div style="background:#dcfce7; border:1.5px solid #16a34a; color:#14532d; padding:12px 14px; border-radius:10px; font-size:0.88rem;">
+            <strong>✅ Upload Backup Presensi Selesai!</strong>
+            <ul style="padding-left:18px; margin-top:4px;">
+              <li><strong>${suksesBaru} peserta</strong> berhasil dicatat Presensi Hadir Hari-H (masuk Kuorum & Pool Doorprize).</li>
+              <li><strong>${sudahHadirSebelumnya} peserta</strong> sudah tercatat hadir sebelumnya (dilewati).</li>
+              ${diubahDariWakil > 0 ? `<li><strong>${diubahDariWakil} peserta</strong> yang sebelumnya tercatat Diwakilkan diperbarui menjadi Hadir Fisik.</li>` : ""}
+            </ul>
+            ${notFoundHtml}
+          </div>`;
+      } catch (err) {
+        console.error("Upload Manual Presensi Error:", err);
+        alert("❌ Gagal memproses file backup presensi: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Upload & Terapkan Presensi";
+      }
+    });
+
     document.getElementById("btnProcessCheckIn").addEventListener("click", processCheckInHariH);
     document.getElementById("inputCheckInNik").addEventListener("keypress", (e) => {
       if (e.key === "Enter") {
@@ -3814,8 +3952,16 @@
         m.status === "hadir" && (m.checkedIn === true || m.hadir === true) && !wonNiks.has(m.nik)
       );
 
+      if (pool.length === 0) {
+        return alert("Tidak ada peserta yang sudah Presensi Hari-H & belum menang untuk diundi.");
+      }
+
       if (pool.length < prizeSlots.length) {
-        return alert(`Jumlah peserta yang sudah Presensi Hari-H & belum menang (${pool.length} orang) lebih sedikit daripada total hadiah di ${selectedBatch} (${prizeSlots.length} hadiah).`);
+        const lanjutParsial = confirm(
+          `Jumlah peserta yang sudah Presensi Hari-H & belum menang (${pool.length} orang) lebih sedikit daripada sisa hadiah di ${selectedBatch} (${prizeSlots.length} hadiah).\n\nLanjutkan pengundian untuk ${pool.length} pemenang saja sesuai jumlah kehadiran? (Sisa ${prizeSlots.length - pool.length} stok hadiah tetap tersimpan)`
+        );
+        if (!lanjutParsial) return;
+        prizeSlots.length = pool.length;
       }
 
       isDrawing = true;
