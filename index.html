@@ -882,7 +882,8 @@
   <div id="adminBanner" class="admin-banner hidden">
     <span>🔐 <strong>MODE ADMIN AKTIF</strong> (<span id="adminEmailLabel"></span>)</span>
     <div style="display:flex; gap:8px;">
-      <button type="button" class="btn btn-sm btn-success" onclick="switchView('presensi')">📊 Presensi Kehadiran Hari-H</button>
+      <button type="button" class="btn btn-sm btn-success" onclick="switchView('presensi')">📊 Presensi Hari-H</button>
+      <button type="button" class="btn btn-sm btn-primary" onclick="switchView('bingkisan')">🛍️ Ambil Bingkisan</button>
       <button type="button" class="btn btn-sm btn-accent" onclick="switchView('admin')">⚙️ Management Admin</button>
       <button type="button" id="btnLogoutGlobal" class="btn btn-sm btn-danger">Logout</button>
     </div>
@@ -932,6 +933,10 @@
         <button type="button" class="nav-item admin-only hidden" data-view="presensi" onclick="switchView('presensi')">
           <span class="nav-icon">📊</span>
           <span>Presensi & Kuorum</span>
+        </button>
+        <button type="button" class="nav-item admin-only hidden" data-view="bingkisan" onclick="switchView('bingkisan')">
+          <span class="nav-icon">🛍️</span>
+          <span>Ambil Bingkisan</span>
         </button>
         <button type="button" class="nav-item admin-only hidden" data-view="admin" onclick="switchView('admin')">
           <span class="nav-icon">⚙️</span>
@@ -1050,7 +1055,11 @@
                   stroke-dasharray="135 188" stroke-linecap="round" transform="rotate(-90 60 60)" />
               </svg>
 
-              <div class="donut-legend">
+              <div class="donut-legend" style="gap:12px;">
+                <div>
+                  <div class="legend-dot-row"><span class="dot-green"></span><span>Konfirmasi Pra-RAT</span></div>
+                  <div class="legend-val" id="donutRegVal">0 Orang</div>
+                </div>
                 <div>
                   <div class="legend-dot-row"><span class="dot-green"></span><span>Dokumen RAT</span></div>
                   <div class="legend-val" id="donutMateriVal">0 File</div>
@@ -1435,6 +1444,86 @@
               </thead>
               <tbody id="presensiTableBody">
                 <tr><td colspan="6" class="text-center muted">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================== -->
+      <!-- VIEW 8: AMBIL BINGKISAN PESERTA HADIR RAT (KHUSUS ADMIN)               -->
+      <!-- ====================================================================== -->
+      <section id="view-bingkisan" class="panel-section hidden">
+        <div class="card">
+          <div class="flex-between">
+            <div>
+              <h3>🛍️ Pengambilan Bingkisan Peserta Hadir RAT (Admin)</h3>
+              <p class="small muted">Scan ID Card / RFID atau ketik NIK peserta yang <strong>sudah hadir di lokasi RAT</strong> untuk mencatat pengambilan bingkisan dan mencegah pengambilan ganda.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="loadBingkisanData()">🔄 Refresh Data</button>
+              <button type="button" id="btnExportBingkisan" class="btn btn-accent btn-sm">📥 Export Bingkisan (.xlsx)</button>
+            </div>
+          </div>
+
+          <div class="checkin-desk-box mt-1" style="border-color: var(--gold-main); background: linear-gradient(135deg, #fffbeb 0%, #ecfdf5 100%);">
+            <label for="inputScanBingkisanNik" style="font-weight:800; color:var(--green-dark); display:block; margin-bottom:6px;">
+              📷 Scan ID Card / Masukkan NIK Peserta Ambil Bingkisan (Tekan Enter):
+            </label>
+            <div class="input-row">
+              <input type="text" id="inputScanBingkisanNik" class="form-control" style="font-size:1.1rem; font-weight:700; border:2px solid var(--gold-main);" placeholder="Arahkan scanner RFID atau ketik NIK peserta..." autocomplete="off" />
+              <button type="button" id="btnProcessBingkisan" class="btn btn-accent btn-lg">🛍️ Verifikasi Ambil Bingkisan</button>
+            </div>
+            <div id="bingkisanFeedbackBox" class="mt-2"></div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Total Peserta Hadir Fisik</span>
+              <strong id="statBingkisanEligible" class="stat-value">0</strong>
+              <span class="small muted">Berhak Menerima Bingkisan</span>
+            </div>
+            <div class="stat-box" style="background:#f0fdf4; border-color:#86efac;">
+              <span class="stat-label">Sudah Ambil Bingkisan</span>
+              <strong id="statBingkisanTaken" class="stat-value text-success">0</strong>
+              <span class="small muted">Tercatat Sudah Diambil</span>
+            </div>
+            <div class="stat-box" style="background:#fffbeb; border-color:#fde68a;">
+              <span class="stat-label">Belum Ambil Bingkisan</span>
+              <strong id="statBingkisanRemaining" class="stat-value" style="color:#b45309;">0</strong>
+              <span class="small muted">Peserta Hadir Belum Ambil</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between">
+            <h3>Daftar Status Pengambilan Bingkisan Peserta Hadir</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="filterBingkisanStatus" class="form-control" style="max-width:210px;">
+                <option value="all">Semua Peserta Hadir</option>
+                <option value="belum">Belum Ambil Bingkisan</option>
+                <option value="sudah">Sudah Ambil Bingkisan</option>
+              </select>
+              <input type="text" id="searchBingkisan" class="form-control" style="max-width:210px;" placeholder="Cari NIK / Nama..." />
+            </div>
+          </div>
+
+          <div class="table-responsive max-h-300 mt-1">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>NO</th>
+                  <th>NIK</th>
+                  <th>NAMA ANGGOTA</th>
+                  <th>DIVISI</th>
+                  <th>WAKTU PRESENSI</th>
+                  <th>STATUS BINGKISAN</th>
+                  <th>AKSI</th>
+                </tr>
+              </thead>
+              <tbody id="bingkisanTableBody">
+                <tr><td colspan="7" class="text-center muted">Memuat data bingkisan...</td></tr>
               </tbody>
             </table>
           </div>
@@ -1854,17 +1943,19 @@
       renderQaList();
       const activeNav = document.querySelector(".nav-item.active");
       const currentView = activeNav ? activeNav.dataset.view : "home";
-      if (!isAdminUser && (currentView === "presensi" || currentView === "admin")) {
+      if (!isAdminUser && (currentView === "presensi" || currentView === "bingkisan" || currentView === "admin")) {
         switchView("home");
       } else if (currentView === "admin" && isAdminUser) {
         loadAllAdminData();
       } else if (currentView === "presensi" && isAdminUser) {
         loadPresensiData();
+      } else if (currentView === "bingkisan" && isAdminUser) {
+        loadBingkisanData();
       }
     });
 
     window.switchView = (viewName) => {
-      if ((viewName === "presensi" || viewName === "admin") && !isAdminUser) {
+      if ((viewName === "presensi" || viewName === "bingkisan" || viewName === "admin") && !isAdminUser) {
         alert("Menu ini hanya tersedia dalam Mode Admin.");
         return;
       }
@@ -1885,6 +1976,10 @@
       else if (viewName === "presensi") {
         loadPresensiData();
         setTimeout(() => document.getElementById("inputCheckInNik")?.focus(), 150);
+      }
+      else if (viewName === "bingkisan") {
+        loadBingkisanData();
+        setTimeout(() => document.getElementById("inputScanBingkisanNik")?.focus(), 150);
       }
       else if (viewName === "admin") loadAllAdminData();
     };
@@ -1947,15 +2042,17 @@
     window.goToSlide = (idx) => { showSlide(idx); startAutoSlide(); };
 
     async function loadDashboardData() {
-      const [cfgRes, galRes, winRes] = await Promise.allSettled([
+      const [cfgRes, galRes, winRes, memRes] = await Promise.allSettled([
         get(ref(db, "config")),
         get(ref(db, "gallery")),
-        get(ref(db, "doorprize/winners"))
+        get(ref(db, "doorprize/winners")),
+        get(ref(db, "members"))
       ]);
 
       const cfgSnap = cfgRes.status === "fulfilled" ? cfgRes.value : null;
       const galSnap = galRes.status === "fulfilled" ? galRes.value : null;
       const winSnap = winRes.status === "fulfilled" ? winRes.value : null;
+      const memSnap = memRes.status === "fulfilled" ? memRes.value : null;
 
       let rundownText = "08.00 - Presensi Kehadiran Peserta\n09.00 - Pembukaan & Laporan Kuorum\n09.30 - Penyampaian LPJ Pengurus & Pengawas\n11.00 - Tanya Jawab & Pengesahan\n12.00 - Pengundian Doorprize RAT";
 
@@ -2000,6 +2097,15 @@
 
       const winCount = countChildren(winSnap);
       document.getElementById("donutWinnerVal").textContent = `${winCount} Orang`;
+
+      let totalPraReg = 0;
+      if (memSnap && memSnap.exists()) {
+        Object.values(memSnap.val()).forEach(m => {
+          if (m.status === "hadir" || m.status === "mewakilkan") totalPraReg++;
+        });
+      }
+      const donutRegEl = document.getElementById("donutRegVal");
+      if (donutRegEl) donutRegEl.textContent = `${totalPraReg} Orang`;
     }
 
     function updateRegLockIndicators() {
@@ -3007,6 +3113,176 @@
       });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2Data), "Pemegang_Kuasa_Akhir");
       XLSX.writeFile(wb, "Rekap_Presensi_Kuorum_RAT_KOPKARSAI.xlsx");
+    });
+
+    // ==================== 8. AMBIL BINGKISAN PESERTA HADIR (ADMIN ONLY) ====================
+    let bingkisanEligibleMembers = [];
+
+    async function processScanBingkisan() {
+      const inputEl = document.getElementById("inputScanBingkisanNik");
+      const feedbackEl = document.getElementById("bingkisanFeedbackBox");
+      const nik = inputEl.value.trim().toUpperCase();
+      if (!nik) return;
+
+      inputEl.value = "";
+      inputEl.focus();
+
+      const memSnap = await get(ref(db, `members/${nik}`));
+      if (!memSnap.exists()) {
+        feedbackEl.innerHTML = `
+          <div style="background:#fee2e2; border:2px solid #ef4444; color:#991b1b; padding:12px 16px; border-radius:12px; font-weight:700;">
+            ❌ DITOLAK: NIK <u>${escapeHtml(nik)}</u> tidak terdaftar dalam master anggota KOPKARSAI.
+          </div>`;
+        return;
+      }
+
+      const m = memSnap.val();
+      const isPresentHariH = m.status === "hadir" && (m.checkedIn === true || m.hadir === true);
+
+      if (!isPresentHariH) {
+        let alasan = "belum melakukan Registrasi RAT maupun Presensi Kehadiran Hari-H di meja panitia.";
+        if (m.status === "mewakilkan") {
+          alasan = `statusnya Diwakilkan kepada ${escapeHtml(m.diwakiliOleh?.nama || "-")} (${escapeHtml(m.diwakiliOleh?.nik || "-")}).`;
+        } else if (m.status === "hadir") {
+          alasan = "baru daftar Pra-RAT, belum scan Presensi Kehadiran Hari-H di meja panitia.";
+        }
+        feedbackEl.innerHTML = `
+          <div style="background:#fee2e2; border:2px solid #ef4444; color:#991b1b; padding:14px 16px; border-radius:12px;">
+            <strong>❌ TIDAK BERHAK AMBIL BINGKISAN — BELUM PRESENSI HADIR HARI-H</strong><br/>
+            <span>Anggota <strong>${escapeHtml(m.nama)} (${escapeHtml(m.nik)} - ${escapeHtml(m.divisi || "-")})</strong> ${alasan}</span>
+          </div>`;
+        return;
+      }
+
+      if (m.bingkisanTaken === true) {
+        feedbackEl.innerHTML = `
+          <div style="background:#fef3c7; border:2px solid #f59e0b; color:#92400e; padding:14px 16px; border-radius:12px; font-weight:700;">
+            ⚠️ PERHATIAN (SUDAH DIAMBIL): Bingkisan untuk <u>${escapeHtml(m.nama)} (${escapeHtml(m.nik)})</u> SUDAH PERNAH DIAMBIL pada pukul <strong>${escapeHtml(m.waktuBingkisan || "-")}</strong>!
+          </div>`;
+        return;
+      }
+
+      const waktuBingkisan = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      await update(ref(db, `members/${nik}`), {
+        bingkisanTaken: true,
+        waktuBingkisan
+      });
+
+      feedbackEl.innerHTML = `
+        <div style="background:#dcfce7; border:2px solid #16a34a; color:#14532d; padding:14px 16px; border-radius:12px;">
+          <div class="flex-between">
+            <strong style="font-size:1.05rem;">✅ PENGAMBILAN BINGKISAN SAH & TERCATAT!</strong>
+            <span class="badge badge-success">Pukul ${waktuBingkisan}</span>
+          </div>
+          <p class="mt-1">Penerima: <strong>${escapeHtml(m.nama)}</strong> (NIK: <strong>${escapeHtml(m.nik)}</strong> &bull; Divisi: ${escapeHtml(m.divisi || "-")})</p>
+        </div>`;
+
+      await loadBingkisanData();
+    }
+
+    document.getElementById("btnProcessBingkisan").addEventListener("click", processScanBingkisan);
+    document.getElementById("inputScanBingkisanNik").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        processScanBingkisan();
+      }
+    });
+
+    window.loadBingkisanData = async () => {
+      const memSnap = await get(ref(db, "members"));
+      const membersMap = memSnap.exists() ? memSnap.val() : {};
+      bingkisanEligibleMembers = Object.values(membersMap).filter(
+        m => m.status === "hadir" && (m.checkedIn === true || m.hadir === true)
+      );
+
+      const takenCount = bingkisanEligibleMembers.filter(m => m.bingkisanTaken === true).length;
+      const remainingCount = Math.max(0, bingkisanEligibleMembers.length - takenCount);
+
+      document.getElementById("statBingkisanEligible").textContent = bingkisanEligibleMembers.length;
+      document.getElementById("statBingkisanTaken").textContent = takenCount;
+      document.getElementById("statBingkisanRemaining").textContent = remainingCount;
+
+      renderBingkisanTable();
+    };
+
+    function renderBingkisanTable() {
+      const tbody = document.getElementById("bingkisanTableBody");
+      const filter = document.getElementById("filterBingkisanStatus").value;
+      const q = document.getElementById("searchBingkisan").value.trim().toLowerCase();
+
+      const filtered = bingkisanEligibleMembers.filter(m => {
+        const isTaken = m.bingkisanTaken === true;
+        const matchStatus = filter === "all" || (filter === "sudah" ? isTaken : !isTaken);
+        const matchText = !q || m.nik.toLowerCase().includes(q) || m.nama.toLowerCase().includes(q) || (m.divisi || "").toLowerCase().includes(q);
+        return matchStatus && matchText;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center muted">Tidak ada data peserta hadir yang sesuai filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((m, idx) => {
+        const isTaken = m.bingkisanTaken === true;
+        return `
+          <tr class="${isTaken ? "row-claimed" : ""}">
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(m.nik)}</strong></td>
+            <td>${escapeHtml(m.nama)}</td>
+            <td>${escapeHtml(m.divisi || "-")}</td>
+            <td>${escapeHtml(m.waktuHadir || "-")}</td>
+            <td>
+              ${isTaken
+                ? `<span class="badge badge-success">✅ Sudah Diambil (${escapeHtml(m.waktuBingkisan || "-")})</span>`
+                : `<span class="badge badge-warning">⏳ Belum Diambil</span>`
+              }
+            </td>
+            <td>
+              ${!isTaken
+                ? `<button type="button" class="btn btn-sm btn-success" onclick="markBingkisanTakenManual('${escapeHtml(m.nik)}')">🛍️ Tandai Ambil</button>`
+                : `<button type="button" class="btn btn-sm btn-outline" onclick="unmarkBingkisanTaken('${escapeHtml(m.nik)}')">Batal</button>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    window.markBingkisanTakenManual = async (nik) => {
+      const waktuBingkisan = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      await update(ref(db, `members/${nik}`), {
+        bingkisanTaken: true,
+        waktuBingkisan
+      });
+      await loadBingkisanData();
+    };
+
+    window.unmarkBingkisanTaken = async (nik) => {
+      if (!confirm(`Batalkan status pengambilan bingkisan untuk NIK ${nik}?`)) return;
+      await update(ref(db, `members/${nik}`), {
+        bingkisanTaken: false,
+        waktuBingkisan: ""
+      });
+      await loadBingkisanData();
+    };
+
+    document.getElementById("filterBingkisanStatus").addEventListener("change", renderBingkisanTable);
+    document.getElementById("searchBingkisan").addEventListener("input", renderBingkisanTable);
+
+    document.getElementById("btnExportBingkisan").addEventListener("click", () => {
+      const rows = bingkisanEligibleMembers.map((m, idx) => ({
+        NO: idx + 1,
+        NIK: m.nik,
+        NAMA: m.nama,
+        DIVISI: m.divisi || "-",
+        WAKTU_PRESENSI_HADIR: m.waktuHadir || "-",
+        STATUS_BINGKISAN: m.bingkisanTaken === true ? "SUDAH DIAMBIL" : "BELUM DIAMBIL",
+        WAKTU_AMBIL_BINGKISAN: m.waktuBingkisan || "-"
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Rekap_Bingkisan_RAT");
+      XLSX.writeFile(wb, "Rekap_Pengambilan_Bingkisan_RAT_KOPKARSAI.xlsx");
     });
 
     // ==================== 7. MANAGEMENT ADMIN ====================
