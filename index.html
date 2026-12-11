@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal RAT - Koperasi Konsumen Usaha Bersama SAI (KOPKARSAI)</title>
+  <title>Portal RAT - Koperasi Konsumen Usaha Bersama SAI</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
@@ -896,10 +896,10 @@
       <div>
         <div class="sidebar-brand">
           <div class="sidebar-logo-wrap">
-            <img src="logo.png" alt="Logo KOPKARSAI" onerror="this.style.display='none'" />
+            <img src="logo.png" alt="Logo Koperasi Konsumen Usaha Bersama SAI" onerror="this.style.display='none'" />
           </div>
           <div>
-            <h2>KOPKARSAI</h2>
+            <h2 style="font-size:0.84rem; line-height:1.25;">Koperasi Konsumen Usaha Bersama SAI</h2>
             <span>Portal RAT 2026</span>
           </div>
         </div>
@@ -955,7 +955,7 @@
       <!-- TOP BAR -->
       <div class="topbar">
         <div>
-          <h1 class="welcome-title" id="displayJudulAcara">Selamat Datang, Anggota KOPKARSAI!</h1>
+          <h1 class="welcome-title" id="displayJudulAcara">Selamat Datang, Anggota Koperasi Konsumen Usaha Bersama SAI!</h1>
           <p class="welcome-sub" id="displaySambutan">Portal Resmi Rapat Anggota Tahunan Koperasi Konsumen Usaha Bersama SAI</p>
         </div>
 
@@ -991,7 +991,7 @@
             <div class="bento-header">
               <div>
                 <div class="bento-big-num">Galeri & Dokumentasi RAT</div>
-                <div class="bento-label-accent">Koperasi Konsumen Usaha Bersama SAI (KOPKARSAI)</div>
+                <div class="bento-label-accent">Koperasi Konsumen Usaha Bersama SAI</div>
               </div>
               <div style="display:flex; align-items:center; gap:10px;">
                 <span class="small muted"><span style="color:var(--green-main);">&#9679;</span> Hijau</span>
@@ -1003,7 +1003,7 @@
             <div class="bento-slideshow" id="slideshowContainer">
               <div id="slidesTrack" style="width:100%; height:100%;">
                 <div class="slide-item active" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
-                  <h3 style="color:var(--green-dark); font-size:1.25rem;">Selamat Datang di Portal RAT KOPKARSAI</h3>
+                  <h3 style="color:var(--green-dark); font-size:1.25rem;">Selamat Datang di Portal RAT Koperasi Konsumen Usaha Bersama SAI</h3>
                   <p class="muted small mt-1" style="max-width:480px;">Pilih menu di sebelah kiri untuk melakukan pendaftaran RAT, membaca Tata Tertib & LPJ RAT, menyampaikan aspirasi, atau memantau undian doorprize.</p>
                 </div>
               </div>
@@ -1083,7 +1083,7 @@
           </div>
 
           <div class="schedule-cta-card">
-            <h3 style="font-size:1.05rem; font-weight:800; color:var(--text-dark);">Agenda RAT KOPKARSAI</h3>
+            <h3 style="font-size:1.05rem; font-weight:800; color:var(--text-dark);">Agenda RAT Koperasi Konsumen Usaha Bersama SAI</h3>
             <div class="calendar-3d-badge">
               <div class="cal-top-bar"></div>
               <div class="cal-day-num">RAT</div>
@@ -1147,7 +1147,7 @@
             </div>
 
             <div id="actionButtonsGroup" class="mt-2">
-              <p class="small muted mb-1">Silakan pilih rencana kehadiran Anda pada RAT KOPKARSAI:</p>
+              <p class="small muted mb-1">Silakan pilih rencana kehadiran Anda pada RAT Koperasi Konsumen Usaha Bersama SAI:</p>
               <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
                 <button type="button" id="btnPilihHadir" class="btn btn-success btn-lg">
                   ✅ DAFTAR HADIR (Hadir Sendiri)
@@ -1218,7 +1218,7 @@
       <section id="view-materi" class="panel-section hidden">
         <div class="card">
           <div class="flex-between">
-            <h3>Materi & Tata Tertib RAT KOPKARSAI</h3>
+            <h3>Materi & Tata Tertib RAT Koperasi Konsumen Usaha Bersama SAI</h3>
             <span class="badge badge-success">● Sinkronisasi Real-Time</span>
           </div>
 
@@ -1282,7 +1282,7 @@
       <section id="view-doorprize" class="panel-section hidden">
         <div class="draw-stage">
           <span class="draw-badge" id="liveBatchBadge">MENUNGGU PENGUNDIAN</span>
-          <h2 id="livePrizeName" class="mt-1">Doorprize RAT KOPKARSAI</h2>
+          <h2 id="livePrizeName" class="mt-1">Doorprize RAT Koperasi Konsumen Usaha Bersama SAI</h2>
           <img id="livePrizeImg" class="prize-img hidden" alt="Gambar Hadiah" />
 
           <div class="draw-roll-box">
@@ -1368,7 +1368,10 @@
         <div class="card">
           <div class="flex-between">
             <h3>Rekapitulasi Pendaftaran, Kehadiran Fisik & Kuorum RAT</h3>
-            <button type="button" id="btnExportPresensi" class="btn btn-accent btn-sm">📥 Export Excel (.xlsx)</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnExportPresensi" class="btn btn-accent btn-sm">📥 Export Excel (.xlsx)</button>
+              <button type="button" id="btnResetAllPresensi" class="btn btn-danger btn-sm">⚠️ Hapus Semua Presensi</button>
+            </div>
           </div>
 
           <div class="stats-grid">
@@ -1560,7 +1563,7 @@
             </div>
             <div class="form-group">
               <label for="admGalleryCaption">Keterangan / Caption Foto (Opsional)</label>
-              <input type="text" id="admGalleryCaption" class="form-control" placeholder="Contoh: Suasana Sidang RAT KOPKARSAI" />
+              <input type="text" id="admGalleryCaption" class="form-control" placeholder="Contoh: Suasana Sidang RAT Koperasi Konsumen Usaha Bersama SAI" />
             </div>
           </div>
           <button type="button" id="btnUploadGalleryPhoto" class="btn btn-primary">+ Unggah Foto ke Galeri</button>
@@ -1625,7 +1628,8 @@
                 <input type="text" id="delSingleNik" class="form-control" placeholder="Ketik NIK untuk hapus 1 anggota..." />
                 <button type="button" id="btnDeleteSingleMember" class="btn btn-danger btn-sm">Hapus NIK</button>
               </div>
-              <div class="mt-2">
+              <div class="mt-2" style="display:flex; flex-direction:column; gap:8px;">
+                <button type="button" id="btnResetAllPresensiAdmin" class="btn btn-warning w-100" style="background:#f59e0b; color:#1e1b4b; font-weight:700;">🔄 Reset / Hapus Semua Data Presensi (Pertahankan Master)</button>
                 <button type="button" id="btnDeleteAllMembers" class="btn btn-danger w-100">⚠️ Hapus SEMUA Data Master Anggota</button>
               </div>
             </div>
@@ -1770,7 +1774,7 @@
   <div id="loginModal" class="modal hidden">
     <div class="modal-content">
       <div class="flex-between">
-        <h3>Login Admin KOPKARSAI</h3>
+        <h3>Login Admin Koperasi Konsumen Usaha Bersama SAI</h3>
         <button type="button" id="btnCloseLoginModal" class="btn-close">&times;</button>
       </div>
       <p class="small muted mt-1">Masuk menggunakan akun panitia untuk membuka Meja Presensi Hari-H dan Management Admin.</p>
@@ -2201,7 +2205,7 @@
         document.getElementById("verDetailRow").classList.add("hidden");
         document.getElementById("kodeGroup").classList.add("hidden");
         document.getElementById("actionButtonsGroup").classList.add("hidden");
-        showRegMessage("NIK tidak ditemukan dalam database anggota aktif KOPKARSAI.", true);
+        showRegMessage("NIK tidak ditemukan dalam database anggota aktif Koperasi Konsumen Usaha Bersama SAI.", true);
         return;
       }
 
@@ -2563,7 +2567,7 @@
                     <div>
                       <span class="badge ${isTatib ? "badge-gold" : "badge-primary"}">${escapeHtml(item.kategori || "Dokumen Lainnya")}</span>
                       <h4 class="mt-1">${escapeHtml(item.judul || "Dokumen RAT")}</h4>
-                      <p class="small muted mt-1">${escapeHtml(item.deskripsi || "Dokumen resmi RAT KOPKARSAI.")}</p>
+                      <p class="small muted mt-1">${escapeHtml(item.deskripsi || "Dokumen resmi RAT Koperasi Konsumen Usaha Bersama SAI.")}</p>
                     </div>
                     <a href="${escapeHtml(item.url || "#")}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">📄 Buka / Unduh Dokumen</a>
                   </div>
@@ -2806,7 +2810,7 @@
       if (!m) {
         feedbackEl.innerHTML = `
           <div style="background:#fee2e2; border:2px solid #ef4444; color:#991b1b; padding:12px 16px; border-radius:12px; font-weight:700;">
-            ❌ DITOLAK: NIK <u>${escapeHtml(nik)}</u> tidak terdaftar dalam master anggota KOPKARSAI.
+            ❌ DITOLAK: NIK <u>${escapeHtml(nik)}</u> tidak terdaftar dalam master anggota Koperasi Konsumen Usaha Bersama SAI.
           </div>`;
         return;
       }
@@ -2881,7 +2885,7 @@
       ]);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "BackupPresensi");
-      XLSX.writeFile(wb, "Template_Backup_Presensi_KOPKARSAI.xlsx");
+      XLSX.writeFile(wb, "Template_Backup_Presensi_Koperasi_Konsumen_Usaha_Bersama_SAI.xlsx");
     });
 
     document.getElementById("btnUploadManualPresensi").addEventListener("click", async () => {
@@ -3213,6 +3217,76 @@
     document.getElementById("searchPresensi").addEventListener("input", () => renderPresensiTable());
     document.getElementById("filterStatus").addEventListener("change", () => renderPresensiTable());
 
+    async function resetAllPresensiWithPassword() {
+      if (!isAdminUser || !auth.currentUser) {
+        return alert("Akses ditolak. Anda harus login sebagai Admin.");
+      }
+
+      const pass = prompt(
+        "PERINGATAN: Seluruh data Pendaftaran RAT (Tahap 1), Presensi Kehadiran Hari-H (Tahap 2), Perwakilan Kuasa, dan Status Bingkisan akan dihapus/direset ke awal (Data Master Anggota tetap aman).\n\nMasukkan Password Admin untuk verifikasi:"
+      );
+      if (!pass) return;
+
+      try {
+        const cred = EmailAuthProvider.credential(auth.currentUser.email, pass);
+        await reauthenticateWithCredential(auth.currentUser, cred);
+      } catch {
+        alert("❌ Password Admin salah. Penghapusan data presensi dibatalkan.");
+        return;
+      }
+
+      try {
+        const memSnap = await get(ref(db, "members"));
+        if (!memSnap.exists()) {
+          alert("Database master anggota masih kosong.");
+          return;
+        }
+
+        const membersMap = memSnap.val();
+        const updates = {};
+        let totalCount = 0;
+
+        Object.keys(membersMap).forEach((nik) => {
+          totalCount++;
+          updates[`members/${nik}/status`] = "";
+          updates[`members/${nik}/hadir`] = false;
+          updates[`members/${nik}/checkedIn`] = false;
+          updates[`members/${nik}/waktuDaftar`] = null;
+          updates[`members/${nik}/waktuHadir`] = null;
+          updates[`members/${nik}/diwakiliOleh`] = null;
+          updates[`members/${nik}/mewakiliList`] = null;
+          updates[`members/${nik}/bingkisanTaken`] = false;
+          updates[`members/${nik}/waktuBingkisan`] = null;
+        });
+
+        updates["stats"] = {
+          totalCount,
+          terdaftarRegCount: 0,
+          hadirFisikCount: 0,
+          kuasaSahCount: 0,
+          hadirCount: 0
+        };
+
+        await update(ref(db), updates);
+        cachedMembersMap = null;
+        document.getElementById("checkInFeedbackBox").innerHTML = "";
+        document.getElementById("uploadPresensiFeedback").innerHTML = "";
+
+        await loadPresensiData();
+        await loadBingkisanData();
+        loadDashboardData();
+        if (typeof loadMasterStats === "function") loadMasterStats();
+
+        alert("✓ Verifikasi berhasil! Seluruh data pendaftaran, presensi, kuasa perwakilan, dan pengambilan bingkisan telah dihapus/direset.");
+      } catch (err) {
+        console.error("Reset Presensi Error:", err);
+        alert("❌ Gagal menghapus data presensi: " + err.message);
+      }
+    }
+
+    document.getElementById("btnResetAllPresensi").addEventListener("click", resetAllPresensiWithPassword);
+    document.getElementById("btnResetAllPresensiAdmin").addEventListener("click", resetAllPresensiWithPassword);
+
     document.getElementById("btnExportPresensi").addEventListener("click", () => {
       const wb = XLSX.utils.book_new();
       const membersMap = {};
@@ -3250,7 +3324,7 @@
         };
       });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2Data), "Pemegang_Kuasa_Akhir");
-      XLSX.writeFile(wb, "Rekap_Presensi_Kuorum_RAT_KOPKARSAI.xlsx");
+      XLSX.writeFile(wb, "Rekap_Presensi_Kuorum_RAT_Koperasi_Konsumen_Usaha_Bersama_SAI.xlsx");
     });
 
     // ==================== 8. AMBIL BINGKISAN PESERTA HADIR (ADMIN ONLY) ====================
@@ -3269,7 +3343,7 @@
       if (!memSnap.exists()) {
         feedbackEl.innerHTML = `
           <div style="background:#fee2e2; border:2px solid #ef4444; color:#991b1b; padding:12px 16px; border-radius:12px; font-weight:700;">
-            ❌ DITOLAK: NIK <u>${escapeHtml(nik)}</u> tidak terdaftar dalam master anggota KOPKARSAI.
+            ❌ DITOLAK: NIK <u>${escapeHtml(nik)}</u> tidak terdaftar dalam master anggota Koperasi Konsumen Usaha Bersama SAI.
           </div>`;
         return;
       }
@@ -3420,7 +3494,7 @@
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Rekap_Bingkisan_RAT");
-      XLSX.writeFile(wb, "Rekap_Pengambilan_Bingkisan_RAT_KOPKARSAI.xlsx");
+      XLSX.writeFile(wb, "Rekap_Pengambilan_Bingkisan_RAT_Koperasi_Konsumen_Usaha_Bersama_SAI.xlsx");
     });
 
     // ==================== 7. MANAGEMENT ADMIN ====================
@@ -3505,7 +3579,7 @@
     async function loadConfigAdmin() {
       const snap = await get(ref(db, "config"));
       const cfg = snap.exists() ? snap.val() : {
-        judul: "Selamat Datang, Anggota KOPKARSAI!",
+        judul: "Selamat Datang, Anggota Koperasi Konsumen Usaha Bersama SAI!",
         sambutan: "Portal Resmi Rapat Anggota Tahunan Koperasi Konsumen Usaha Bersama SAI",
         rundown: "08.00 - Presensi Kehadiran Peserta\n09.00 - Pembukaan & Laporan Kuorum\n09.30 - Penyampaian LPJ Pengurus & Pengawas\n11.00 - Tanya Jawab & Pengesahan\n12.00 - Pengundian Doorprize RAT",
         targetKuorum: 50,
@@ -3550,7 +3624,7 @@
       ]);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "MasterAnggota");
-      XLSX.writeFile(wb, "Template_Master_Anggota_KOPKARSAI.xlsx");
+      XLSX.writeFile(wb, "Template_Master_Anggota_Koperasi_Konsumen_Usaha_Bersama_SAI.xlsx");
     });
 
     document.getElementById("btnUploadMaster").addEventListener("click", async () => {
@@ -3897,7 +3971,7 @@
       ]);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "HadiahDoorprize");
-      XLSX.writeFile(wb, "Template_Hadiah_Doorprize_KOPKARSAI.xlsx");
+      XLSX.writeFile(wb, "Template_Hadiah_Doorprize_Koperasi_Konsumen_Usaha_Bersama_SAI.xlsx");
     });
 
     document.getElementById("btnUploadPrizes").addEventListener("click", async () => {
@@ -4082,7 +4156,7 @@
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Pemenang_Doorprize");
-      XLSX.writeFile(wb, "Pemenang_Doorprize_RAT_KOPKARSAI.xlsx");
+      XLSX.writeFile(wb, "Pemenang_Doorprize_RAT_Koperasi_Konsumen_Usaha_Bersama_SAI.xlsx");
     });
 
     document.getElementById("btnResetDoorprize").addEventListener("click", async () => {
