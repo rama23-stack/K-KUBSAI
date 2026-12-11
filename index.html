@@ -3,9 +3,831 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard RAT - Koperasi Konsumen Usaha Bersama SAI (KOPKARSAI)</title>
+  <title>Portal RAT - Koperasi Konsumen Usaha Bersama SAI (KOPKARSAI)</title>
   <link rel="icon" type="image/png" href="logo.png" />
-  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #065f46 0%, #064e3b 48%, #022c22 100%);
+      --sidebar-bg: linear-gradient(180deg, #047857 0%, #065f46 58%, #022c22 100%);
+      --green-main: #047857;
+      --green-dark: #064e3b;
+      --green-light: #ecfdf5;
+      --green-accent: #10b981;
+      --gold-main: #f59e0b;
+      --gold-bright: #fbbf24;
+      --gold-soft: #fef3c7;
+      --danger: #ef4444;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --card-bg: #ffffff;
+      --border-light: #e2e8f0;
+      --shadow-card: 0 14px 32px rgba(2, 34, 24, 0.28);
+      --radius-xl: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-dark);
+      min-height: 100vh;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== ADMIN BANNER ==================== */
+    .admin-banner {
+      background: linear-gradient(90deg, #fef3c7, #fde68a);
+      color: #78350f;
+      padding: 8px 20px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--gold-main);
+      z-index: 100;
+    }
+
+    /* ==================== DASHBOARD SHELL ==================== */
+    .dashboard-shell {
+      display: flex;
+      flex: 1;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 248px;
+      background: var(--sidebar-bg);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 0;
+      box-shadow: 6px 0 28px rgba(2, 28, 20, 0.42);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+      z-index: 50;
+      border-right: 1px solid rgba(251, 191, 36, 0.18);
+    }
+
+    .sidebar-brand {
+      text-align: center;
+      padding: 0 18px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .sidebar-logo-wrap {
+      width: 70px;
+      height: 70px;
+      background: #ffffff;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      border: 3px solid var(--gold-bright);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+    }
+
+    .sidebar-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .sidebar-brand h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+    }
+
+    .sidebar-brand span {
+      font-size: 0.74rem;
+      color: var(--gold-bright);
+      font-weight: 600;
+      display: block;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 18px 0;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 22px;
+      color: rgba(255, 255, 255, 0.82);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      position: relative;
+      transition: all 0.2s ease;
+      margin-right: 14px;
+      border-radius: 0 14px 14px 0;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .nav-item:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .nav-item.active {
+      background: rgba(251, 191, 36, 0.22);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 5px;
+      height: 26px;
+      background: var(--gold-bright);
+      border-radius: 0 6px 6px 0;
+    }
+
+    .nav-icon {
+      font-size: 1.12rem;
+      width: 24px;
+      text-align: center;
+    }
+
+    .sidebar-bottom {
+      padding: 14px 0 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* ==================== MAIN WORKSPACE ==================== */
+    .dashboard-main {
+      flex: 1;
+      padding: 26px 32px 42px;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .welcome-title {
+      color: #ffffff;
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .welcome-sub {
+      color: rgba(236, 253, 245, 0.84);
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .glass-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 14px;
+      padding: 8px 14px;
+      min-width: 230px;
+    }
+
+    .glass-search input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-size: 0.88rem;
+      width: 100%;
+    }
+
+    .glass-search input::placeholder {
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .icon-pill-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      font-size: 1.05rem;
+    }
+
+    .icon-pill-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 8px;
+      height: 8px;
+      background: var(--gold-bright);
+      border-radius: 50%;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(251, 191, 36, 0.22);
+      border: 1px solid var(--gold-bright);
+      color: #fff;
+      padding: 6px 14px 6px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .user-pill:hover {
+      background: rgba(251, 191, 36, 0.35);
+    }
+
+    .user-avatar-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      color: var(--green-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    /* ==================== BENTO GRID (HOME VIEW) ==================== */
+    .bento-top-row {
+      display: grid;
+      grid-template-columns: 2.15fr 1fr;
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+
+    .bento-right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .bento-bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .bento-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-xl);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-top: 3px solid transparent;
+      transition: transform 0.2s ease;
+    }
+
+    .bento-card.clickable:hover {
+      transform: translateY(-3px);
+      border-top-color: var(--gold-main);
+      cursor: pointer;
+    }
+
+    .bento-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .bento-big-num {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      line-height: 1.15;
+    }
+
+    .bento-label-accent {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--green-main);
+      margin-top: 2px;
+    }
+
+    .pill-select {
+      border: 1px solid var(--border-light);
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .kpi-card-inner {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .kpi-circle-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .kpi-circle-icon.green {
+      background: var(--green-light);
+      color: var(--green-main);
+      border: 2px solid #a7f3d0;
+    }
+
+    .kpi-circle-icon.gold {
+      background: var(--gold-soft);
+      color: #b45309;
+      border: 2px solid #fde68a;
+    }
+
+    /* Slideshow Galeri */
+    .bento-slideshow {
+      position: relative;
+      width: 100%;
+      height: 245px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ecfdf5 0%, #fef3c7 100%);
+      border: 1px solid #d1fae5;
+    }
+
+    .slide-item {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .slide-item.active {
+      display: block;
+    }
+
+    .slide-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .slide-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(2, 44, 34, 0.88));
+      color: #fff;
+      padding: 22px 16px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .slide-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--green-dark);
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .slide-arrow.prev { left: 10px; }
+    .slide-arrow.next { right: 10px; }
+
+    .slide-dots {
+      position: absolute;
+      bottom: 10px;
+      right: 14px;
+      display: flex;
+      gap: 5px;
+    }
+
+    .slide-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+    }
+
+    .slide-dot.active {
+      background: var(--gold-bright);
+      width: 18px;
+      border-radius: 999px;
+    }
+
+    /* Donut Ring */
+    .donut-layout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .donut-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .legend-dot-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .dot-green {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green-main);
+    }
+
+    .dot-gold {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold-main);
+    }
+
+    .legend-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      padding-left: 16px;
+    }
+
+    /* Rundown List */
+    .rundown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 175px;
+      overflow-y: auto;
+    }
+
+    .rundown-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      border-left: 4px solid var(--gold-main);
+    }
+
+    /* Kartu Jadwal / Registrasi CTA (Miring Halus Seperti Referensi) */
+    .schedule-cta-card {
+      background: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: 0 18px 38px rgba(2, 34, 24, 0.35);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transform: rotate(2deg);
+      transition: transform 0.25s ease;
+      border: 2px solid var(--gold-bright);
+    }
+
+    .schedule-cta-card:hover {
+      transform: rotate(0deg) translateY(-3px);
+    }
+
+    .calendar-3d-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #f1f5f9 0%, #ffffff 40%, #ecfdf5 100%);
+      border: 2px solid #a7f3d0;
+      box-shadow: 0 10px 20px rgba(4, 120, 87, 0.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      margin: 10px auto;
+    }
+
+    .cal-top-bar {
+      background: var(--gold-main);
+      height: 18px;
+      width: 100%;
+    }
+
+    .cal-day-num {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--green-dark);
+    }
+
+    /* ==================== PANEL SUB-MENU DI SEBELAH KANAN ==================== */
+    .panel-section {
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-title {
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary { background: var(--green-main); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--green-dark); }
+    .btn-success { background: #16a34a; color: #ffffff; }
+    .btn-accent { background: var(--gold-main); color: #1e1b4b; }
+    .btn-accent:hover:not(:disabled) { background: var(--gold-bright); }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-secondary { background: #94a3b8; color: #ffffff; }
+    .btn-outline { background: #ffffff; color: var(--green-main); border: 1.5px solid var(--green-main); }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; border-radius: 9px; }
+    .btn-lg { padding: 13px 22px; font-size: 0.95rem; }
+    .w-100 { width: 100%; }
+
+    /* Forms & Tables */
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-weight: 700; font-size: 0.84rem; margin-bottom: 6px; color: var(--text-dark); }
+    .form-control { width: 100%; padding: 10px 13px; border: 1.5px solid #cbd5e1; border-radius: 11px; font-family: inherit; font-size: 0.9rem; }
+    .form-control:focus { outline: none; border-color: var(--green-main); }
+    .input-row { display: flex; gap: 8px; }
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .sub-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .badge { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+    .badge-primary { background: var(--green-light); color: var(--green-main); }
+    .badge-success { background: #dcfce7; color: #15803d; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-gold { background: #fde68a; color: #78350f; }
+
+    .alert {
+      background: #fef3c7;
+      border: 1.5px solid var(--gold-main);
+      color: #92400e;
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+
+    .verify-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+
+    .info-table td { padding: 4px 6px; font-size: 0.9rem; }
+    .table-responsive { overflow-x: auto; }
+    .max-h-300 { max-height: 340px; overflow-y: auto; }
+
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .data-table th { background: var(--green-light); color: var(--green-dark); text-align: left; padding: 10px 12px; position: sticky; top: 0; }
+    .data-table td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
+
+    /* Stats & Progress */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 16px 0; }
+    .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; text-align: center; }
+    .stat-label { display: block; font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 1.45rem; font-weight: 800; }
+
+    .progress-wrapper { background: #e2e8f0; border-radius: 999px; height: 24px; overflow: hidden; margin-top: 10px; }
+    .progress-bar {
+      background: linear-gradient(90deg, var(--green-main), var(--gold-main));
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.4s ease;
+    }
+
+    /* Materi & Q&A */
+    .materi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .materi-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .qa-item { border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; margin-top: 12px; background: #f8fafc; }
+    .qa-answer { background: var(--green-light); border-left: 4px solid var(--green-main); padding: 10px 14px; border-radius: 10px; margin-top: 10px; font-size: 0.88rem; }
+
+    /* Doorprize Stage */
+    .draw-stage {
+      background: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
+      color: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 28px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      border: 2px solid var(--gold-bright);
+      box-shadow: var(--shadow-card);
+    }
+
+    .draw-badge { background: var(--gold-bright); color: #022c22; padding: 5px 14px; border-radius: 999px; font-weight: 800; font-size: 0.8rem; }
+    .draw-roll-box { background: #ffffff; color: var(--text-dark); border-radius: 16px; padding: 20px; max-width: 520px; margin: 16px auto 0; }
+    .roll-nik { font-size: 1.9rem; font-weight: 800; color: var(--green-main); letter-spacing: 2px; }
+    .roll-nama { font-size: 1.3rem; font-weight: 800; margin-top: 4px; }
+    .roll-divisi { font-size: 0.9rem; color: var(--text-muted); }
+    .prize-img { max-height: 130px; margin: 12px auto 0; border-radius: 12px; display: block; }
+    .winner-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; }
+
+    /* Gallery Admin */
+    .gallery-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+    .gallery-thumb-card { border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #f8fafc; }
+    .gallery-thumb-card img { width: 100%; height: 120px; object-fit: cover; }
+    .gallery-thumb-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 0.8rem; }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 34, 24, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
+
+    .mt-1 { margin-top: 8px; }
+    .mt-2 { margin-top: 16px; }
+    .mb-1 { margin-bottom: 8px; }
+    .small { font-size: 0.82rem; }
+    .muted { color: var(--text-muted); }
+    .text-success { color: #16a34a; }
+    .text-danger { color: var(--danger); }
+    .text-center { text-align: center; }
+    .fw-bold { font-weight: 700; }
+
+    @media (max-width: 1024px) {
+      .bento-top-row, .bento-bottom-row { grid-template-columns: 1fr; }
+      .schedule-cta-card { transform: none; }
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-shell { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; padding: 14px 16px; border-radius: 0 0 20px 20px; }
+      .sidebar-brand { display: flex; align-items: center; gap: 12px; text-align: left; padding-bottom: 12px; }
+      .sidebar-logo-wrap { width: 46px; height: 46px; margin: 0; }
+      .sidebar-nav, .sidebar-bottom { flex-direction: row; overflow-x: auto; padding: 8px 0 4px; gap: 8px; }
+      .nav-item { margin-right: 0; border-radius: 12px; padding: 8px 14px; white-space: nowrap; }
+      .nav-item.active::before { display: none; }
+      .dashboard-main { padding: 18px 16px 32px; }
+      .welcome-title { font-size: 1.45rem; }
+    }
+  </style>
 </head>
 <body>
 
@@ -13,14 +835,14 @@
   <div id="adminBanner" class="admin-banner hidden">
     <span>🔐 <strong>MODE ADMIN AKTIF</strong> (<span id="adminEmailLabel"></span>)</span>
     <div style="display:flex; gap:8px;">
-      <a href="admin.html" class="btn btn-sm btn-accent">⚙️ Management Admin</a>
-      <button id="btnLogoutGlobal" class="btn btn-sm btn-danger">Logout</button>
+      <button type="button" class="btn btn-sm btn-accent" onclick="switchView('admin')">⚙️ Management Admin</button>
+      <button type="button" id="btnLogoutGlobal" class="btn btn-sm btn-danger">Logout</button>
     </div>
   </div>
 
   <div class="dashboard-shell">
 
-    <!-- ==================== SIDEBAR KIRI (GAYA REFERENSI) ==================== -->
+    <!-- ==================== SIDEBAR KIRI (HIJAU & GOLD) ==================== -->
     <aside class="sidebar">
       <div>
         <div class="sidebar-brand">
@@ -34,50 +856,50 @@
         </div>
 
         <nav class="sidebar-nav">
-          <a href="index.html" class="nav-item active">
+          <button type="button" class="nav-item active" data-view="home" onclick="switchView('home')">
             <span class="nav-icon">🏠</span>
             <span>Home</span>
-          </a>
-          <a href="registrasi.html" id="sideNavReg" class="nav-item">
+          </button>
+          <button type="button" class="nav-item" data-view="registrasi" onclick="switchView('registrasi')">
             <span class="nav-icon" id="sideRegIcon">📝</span>
             <span id="sideRegLabel">Registrasi</span>
-          </a>
-          <a href="materi.html" class="nav-item">
+          </button>
+          <button type="button" class="nav-item" data-view="materi" onclick="switchView('materi')">
             <span class="nav-icon">📚</span>
             <span>Materi RAT</span>
-          </a>
-          <a href="qa.html" class="nav-item">
+          </button>
+          <button type="button" class="nav-item" data-view="qa" onclick="switchView('qa')">
             <span class="nav-icon">💬</span>
             <span>Tanya Jawab</span>
-          </a>
-          <a href="doorprize.html" class="nav-item">
+          </button>
+          <button type="button" class="nav-item" data-view="doorprize" onclick="switchView('doorprize')">
             <span class="nav-icon">🎁</span>
             <span>Doorprize</span>
-          </a>
+          </button>
         </nav>
       </div>
 
       <!-- Menu Khusus Admin di Bagian Bawah Sidebar -->
       <div class="sidebar-bottom">
-        <a href="presensi.html" class="nav-item admin-only hidden">
+        <button type="button" class="nav-item admin-only hidden" data-view="presensi" onclick="switchView('presensi')">
           <span class="nav-icon">📊</span>
           <span>Presensi Kuorum</span>
-        </a>
-        <a href="admin.html" class="nav-item admin-only hidden">
+        </button>
+        <button type="button" class="nav-item admin-only hidden" data-view="admin" onclick="switchView('admin')">
           <span class="nav-icon">⚙️</span>
           <span>Management Admin</span>
-        </a>
-        <a href="#login" id="sideLoginTrigger" class="nav-item guest-only">
+        </button>
+        <button type="button" id="sideLoginTrigger" class="nav-item guest-only">
           <span class="nav-icon">🔐</span>
           <span>Login Admin</span>
-        </a>
+        </button>
       </div>
     </aside>
 
-    <!-- ==================== AREA DASHBOARD UTAMA ==================== -->
+    <!-- ==================== PANEL KANAN (BERUBAH SESUAI MENU YANG DIPILIH) ==================== -->
     <main class="dashboard-main">
 
-      <!-- TOP BAR (Welcome + Search + Refresh + User Pill) -->
+      <!-- TOP BAR -->
       <div class="topbar">
         <div>
           <h1 class="welcome-title" id="displayJudulAcara">Selamat Datang, Anggota KOPKARSAI!</h1>
@@ -87,11 +909,11 @@
         <div class="topbar-actions">
           <div class="glass-search">
             <span>🔍</span>
-            <input type="text" id="quickSearchInput" placeholder="Cari menu atau materi RAT..." />
+            <input type="text" id="quickSearchInput" placeholder="Cari menu atau materi..." />
           </div>
 
-          <button type="button" id="btnRefreshDashboard" class="icon-pill-btn" title="Refresh Data Dashboard">
-            🔔<span class="notif-dot"></span>
+          <button type="button" id="btnRefreshAll" class="icon-pill-btn" title="Refresh Data Terbaru">
+            🔄<span class="notif-dot"></span>
           </button>
 
           <button type="button" id="btnOpenLoginModal" class="user-pill guest-only">
@@ -99,144 +921,643 @@
             <span>Login Admin &#9662;</span>
           </button>
 
-          <a href="admin.html" class="user-pill admin-only hidden" style="text-decoration:none;">
+          <button type="button" class="user-pill admin-only hidden" onclick="switchView('admin')">
             <span class="user-avatar-circle">✓</span>
             <span>Admin Panel &#9662;</span>
-          </a>
+          </button>
         </div>
       </div>
 
-      <!-- ==================== BARIS ATAS: KARTU UTAMA + 2 KPI KANAN ==================== -->
-      <div class="bento-top-row">
+      <!-- ====================================================================== -->
+      <!-- VIEW 1: HOME DASHBOARD (BENTO LAYOUT)                                  -->
+      <!-- ====================================================================== -->
+      <section id="view-home" class="panel-section">
 
-        <!-- Kartu Besar Kiri: Galeri & Informasi RAT -->
-        <div class="bento-card">
-          <div class="bento-header">
+        <div class="bento-top-row">
+          <!-- Kartu Besar Kiri: Galeri Foto Slideshow RAT -->
+          <div class="bento-card">
+            <div class="bento-header">
+              <div>
+                <div class="bento-big-num">Galeri & Dokumentasi RAT</div>
+                <div class="bento-label-accent">Koperasi Konsumen Usaha Bersama SAI (KOPKARSAI)</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="small muted"><span style="color:var(--green-main);">&#9679;</span> Hijau</span>
+                <span class="small muted"><span style="color:var(--gold-main);">&#9679;</span> Gold</span>
+                <span class="pill-select">RAT 2026</span>
+              </div>
+            </div>
+
+            <div class="bento-slideshow" id="slideshowContainer">
+              <div id="slidesTrack" style="width:100%; height:100%;">
+                <div class="slide-item active" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
+                  <h3 style="color:var(--green-dark); font-size:1.25rem;">Selamat Datang di Portal RAT KOPKARSAI</h3>
+                  <p class="muted small mt-1" style="max-width:480px;">Pilih menu di sebelah kiri untuk melakukan registrasi kehadiran, membaca Tata Tertib & LPJ RAT, menyampaikan aspirasi, atau memantau undian doorprize.</p>
+                </div>
+              </div>
+              <button type="button" class="slide-arrow prev hidden" id="btnPrevSlide">&#10094;</button>
+              <button type="button" class="slide-arrow next hidden" id="btnNextSlide">&#10095;</button>
+              <div class="slide-dots" id="slideDots"></div>
+            </div>
+          </div>
+
+          <!-- 2 Kartu KPI Kanan Atas -->
+          <div class="bento-right-stack">
+            <div class="bento-card clickable" onclick="switchView('materi')">
+              <div class="kpi-card-inner">
+                <div class="kpi-circle-icon green">📚</div>
+                <div>
+                  <div class="bento-big-num" id="kpiMateriCount">0 Dokumen</div>
+                  <div class="bento-label-accent">Materi & Tata Tertib RAT</div>
+                  <span class="pill-select" style="display:inline-block; margin-top:8px;">Buka Dokumen &rarr;</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bento-card clickable" onclick="switchView('qa')">
+              <div class="kpi-card-inner">
+                <div class="kpi-circle-icon gold">💬</div>
+                <div>
+                  <div class="bento-big-num" id="kpiQaCount">0 Aspirasi</div>
+                  <div class="bento-label-accent">Forum Tanya & Jawab</div>
+                  <span class="pill-select" style="display:inline-block; margin-top:8px;">Kirim Pertanyaan &rarr;</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Baris Bawah: Status Ring + Susunan Acara + Kartu Jadwal Registrasi -->
+        <div class="bento-bottom-row">
+          <div class="bento-card">
+            <div class="bento-header">
+              <h3 style="font-size:1.02rem; font-weight:800;">Ringkasan Layanan RAT</h3>
+              <span class="pill-select">Live</span>
+            </div>
+
+            <div class="donut-layout">
+              <svg width="126" height="126" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="46" fill="none" stroke="#d1fae5" stroke-width="11" />
+                <circle cx="60" cy="60" r="46" fill="none" stroke="#047857" stroke-width="11"
+                  stroke-dasharray="215 289" stroke-linecap="round" transform="rotate(-90 60 60)" />
+                <circle cx="60" cy="60" r="30" fill="none" stroke="#fef3c7" stroke-width="10" />
+                <circle cx="60" cy="60" r="30" fill="none" stroke="#f59e0b" stroke-width="10"
+                  stroke-dasharray="135 188" stroke-linecap="round" transform="rotate(-90 60 60)" />
+              </svg>
+
+              <div class="donut-legend">
+                <div>
+                  <div class="legend-dot-row"><span class="dot-green"></span><span>Dokumen RAT</span></div>
+                  <div class="legend-val" id="donutMateriVal">0 File</div>
+                </div>
+                <div>
+                  <div class="legend-dot-row"><span class="dot-gold"></span><span>Pemenang Undian</span></div>
+                  <div class="legend-val" id="donutWinnerVal">0 Orang</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-card">
+            <div class="bento-header">
+              <h3 style="font-size:1.02rem; font-weight:800;">Susunan Acara RAT</h3>
+              <span class="pill-select">Rundown</span>
+            </div>
+            <div id="displayRundownList" class="rundown-list">
+              <div class="rundown-row">Memuat susunan acara...</div>
+            </div>
+          </div>
+
+          <div class="schedule-cta-card">
+            <h3 style="font-size:1.05rem; font-weight:800; color:var(--text-dark);">Agenda RAT KOPKARSAI</h3>
+            <div class="calendar-3d-badge">
+              <div class="cal-top-bar"></div>
+              <div class="cal-day-num">RAT</div>
+            </div>
+            <p class="fw-bold" style="font-size:0.95rem; color:var(--text-dark);" id="regCardStatusLabel">
+              Registrasi Kehadiran Dibuka
+            </p>
+            <p class="small muted" id="regCardSubLabel">Hadir Langsung / Perwakilan Kuasa</p>
+            <button type="button" id="btnCardRegAction" onclick="switchView('registrasi')" class="btn btn-accent w-100 mt-1" style="border-radius:14px; padding:12px;">
+              📝 Isi Registrasi Sekarang
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================== -->
+      <!-- VIEW 2: REGISTRASI PESERTA (HADIR SENDIRI / DIWAKILKAN MAX 10 ORANG)    -->
+      <!-- ====================================================================== -->
+      <section id="view-registrasi" class="panel-section hidden">
+        <div class="card">
+          <div class="flex-between">
+            <h3>Registrasi Kehadiran Peserta RAT</h3>
+            <span id="regStatusBadge" class="badge badge-success">Sesi Registrasi Dibuka</span>
+          </div>
+
+          <div id="regClosedAlert" class="alert hidden">
+            🔒 <strong>Registrasi Kehadiran Ditutup:</strong> Sesi pengisian registrasi saat ini sedang dikunci/ditutup oleh Panitia RAT.
+          </div>
+
+          <div id="regFormContainer" class="mt-1">
+            <div class="form-group">
+              <label for="inputNik">Masukkan Nomor Induk Karyawan (NIK) Anda</label>
+              <div class="input-row">
+                <input type="text" id="inputNik" class="form-control" placeholder="Contoh: 100201" autocomplete="off" />
+                <button type="button" id="btnCekNik" class="btn btn-primary">Cek NIK</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="verifyBox" class="verify-box hidden">
+            <div class="flex-between">
+              <h4>Data Anggota Ditemukan</h4>
+              <span id="verStatusBadge" class="badge badge-primary">Belum Registrasi</span>
+            </div>
+
+            <table class="info-table mt-1">
+              <tr><td width="130">NIK</td><td>: <strong id="verNik">-</strong></td></tr>
+              <tr><td>Nama Lengkap</td><td>: <strong id="verNama">-</strong></td></tr>
+              <tr><td>Divisi / Bagian</td><td>: <strong id="verDivisi">-</strong></td></tr>
+              <tr id="verDetailRow" class="hidden"><td>Keterangan</td><td>: <span id="verDetailText">-</span></td></tr>
+            </table>
+
+            <div id="kodeGroup" class="form-group hidden mt-1">
+              <label for="inputKode">Kode Verifikasi / PIN Anggota</label>
+              <input type="text" id="inputKode" class="form-control" placeholder="Masukkan kode verifikasi" />
+            </div>
+
+            <div id="actionButtonsGroup" class="mt-2">
+              <p class="small muted mb-1">Silakan pilih status kehadiran Anda pada RAT KOPKARSAI:</p>
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+                <button type="button" id="btnPilihHadir" class="btn btn-success btn-lg">
+                  ✅ HADIR (Sebagai Diri Sendiri)
+                </button>
+                <button type="button" id="btnPilihTidakHadir" class="btn btn-outline btn-lg" style="border: 2px solid #d97706; color: #92400e;">
+                  🤝 TIDAK HADIR (Diwakilkan)
+                </button>
+              </div>
+            </div>
+
+            <!-- Form Pilih Wakil (Maksimal 10 Orang per Wakil) -->
+            <div id="proxySelectionBox" class="hidden mt-2" style="background:#fffbeb; border:2px solid #f59e0b; border-radius:12px; padding:16px;">
+              <h4 style="color:#92400e;">Pilih Anggota yang Mewakili Anda</h4>
+              <p class="small muted mt-1">Ketik NIK atau Nama anggota aktif yang akan mewakili Anda (maksimal 1 orang mewakili 10 anggota).</p>
+
+              <div class="form-group mt-1">
+                <label>Cari NIK / Nama Penerima Kuasa (Wakil)</label>
+                <div class="input-row">
+                  <input type="text" id="inputCariWakil" class="form-control" placeholder="Ketik NIK atau Nama wakil..." autocomplete="off" />
+                  <button type="button" id="btnCariWakil" class="btn btn-primary">Cari Wakil</button>
+                </div>
+              </div>
+
+              <div id="hasilCariWakil" class="mt-1"></div>
+
+              <div id="selectedWakilBox" class="hidden mt-1" style="background:#fff; border:1px solid #047857; border-radius:10px; padding:12px;">
+                <div class="flex-between">
+                  <div>
+                    <span class="badge badge-success">Wakil Terpilih</span>
+                    <p class="mt-1"><strong id="selWakilNama">-</strong> (NIK: <span id="selWakilNik">-</span>)</p>
+                    <p class="small muted">Divisi: <span id="selWakilDivisi">-</span> &bull; Kuota Mewakili: <strong id="selWakilKuota">0/10</strong></p>
+                  </div>
+                  <button type="button" id="btnBatalWakil" class="btn btn-sm btn-outline">Ganti</button>
+                </div>
+                <button type="button" id="btnConfirmTidakHadir" class="btn btn-primary btn-lg mt-2">
+                  Konfirmasi Tidak Hadir & Simpan Perwakilan
+                </button>
+              </div>
+            </div>
+
+            <p id="regMessage" class="mt-1"></p>
+          </div>
+        </div>
+
+        <!-- Ringkasan Hasil Registrasi -->
+        <div id="mySummaryCard" class="card hidden" style="border-left: 5px solid var(--gold-main);">
+          <div class="flex-between">
             <div>
-              <div class="bento-big-num" id="heroCardHeadline">RAT KOPKARSAI 2026</div>
-              <div class="bento-label-purple">Dokumentasi & Informasi Rapat Anggota Tahunan</div>
+              <span id="mySummaryBadge" class="badge badge-success">-</span>
+              <h3 id="mySummaryNama" class="mt-1">-</h3>
+              <p class="small muted" id="mySummaryInfo">-</p>
             </div>
-            <div style="display:flex; align-items:center; gap:12px;">
-              <span class="small muted"><span style="color:var(--purple-main);">&#9679;</span> Portal Aktif</span>
-              <span class="small muted"><span style="color:var(--green-accent);">&#9679;</span> Live Sync</span>
-              <span class="pill-select">k-kubsai.my.id</span>
-            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="switchView('home')">Kembali ke Home &rarr;</button>
+          </div>
+          <div id="myProxyListBox" class="hidden mt-2" style="background:#ecfdf5; padding:12px; border-radius:10px; border:1px solid #a7f3d0;">
+            <strong class="small text-success">Daftar Anggota yang Anda Wakili (<span id="myProxyCount">0</span>/10 Orang):</strong>
+            <ul id="myProxyUl" class="small mt-1" style="padding-left:18px;"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================== -->
+      <!-- VIEW 3: MATERI & TATA TERTIB RAT (KATEGORI TERPISAH)                   -->
+      <!-- ====================================================================== -->
+      <section id="view-materi" class="panel-section hidden">
+        <div class="card">
+          <div class="flex-between">
+            <h3>Materi & Tata Tertib RAT KOPKARSAI</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadMaterials()">🔄 Refresh Dokumen</button>
           </div>
 
-          <!-- Area Slideshow Galeri -->
-          <div class="bento-slideshow" id="slideshowContainer">
-            <div id="slidesTrack" style="width:100%; height:100%;">
-              <div class="slide-item active" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
-                <h3 style="color:var(--purple-main); font-size:1.25rem;">Koperasi Konsumen Usaha Bersama SAI</h3>
-                <p class="muted small mt-1" style="max-width:480px;">Gunakan menu di samping kiri untuk melakukan registrasi kehadiran, membaca Tata Tertib & LPJ RAT, menyampaikan aspirasi, serta memantau undian doorprize.</p>
+          <div class="btn-group mt-1" id="categoryFilterBar">
+            <button type="button" class="btn btn-sm btn-primary" data-cat="ALL">Semua Dokumen</button>
+            <button type="button" class="btn btn-sm btn-outline" data-cat="Tata Tertib RAT">📜 Tata Tertib RAT</button>
+            <button type="button" class="btn btn-sm btn-outline" data-cat="LPJ Pengurus">📘 LPJ Pengurus</button>
+            <button type="button" class="btn btn-sm btn-outline" data-cat="Laporan Pengawas">📗 Laporan Pengawas</button>
+            <button type="button" class="btn btn-sm btn-outline" data-cat="RK & RAPB">📙 RK & RAPB</button>
+            <button type="button" class="btn btn-sm btn-outline" data-cat="Dokumen Lainnya">📁 Dokumen Lainnya</button>
+          </div>
+
+          <div id="materiGroupedContainer" class="mt-2">
+            <p class="muted">Memuat daftar dokumen RAT...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================== -->
+      <!-- VIEW 4: TANYA & JAWAB ASPIRASI (SENSOR * DI GUEST, ADMIN JAWAB)        -->
+      <!-- ====================================================================== -->
+      <section id="view-qa" class="panel-section hidden">
+        <div class="card">
+          <h3>Kirim Pertanyaan / Aspirasi RAT</h3>
+          <p class="small muted mt-1">Isi Nama, NIK, dan Pertanyaan Anda (tanpa perlu registrasi terlebih dahulu). Nama dan NIK akan disensor (<code>***</code>) pada tampilan peserta umum dan terlihat lengkap oleh Admin.</p>
+
+          <form id="formQa" class="mt-1">
+            <div class="admin-grid">
+              <div class="form-group">
+                <label for="qaNama">Nama Lengkap</label>
+                <input type="text" id="qaNama" class="form-control" required placeholder="Masukkan nama lengkap Anda" />
+              </div>
+              <div class="form-group">
+                <label for="qaNik">NIK Anggota</label>
+                <input type="text" id="qaNik" class="form-control" required placeholder="Masukkan NIK Anda" />
               </div>
             </div>
-            <button type="button" class="slide-arrow prev hidden" id="btnPrevSlide">&#10094;</button>
-            <button type="button" class="slide-arrow next hidden" id="btnNextSlide">&#10095;</button>
-            <div class="slide-dots" id="slideDots"></div>
+            <div class="form-group">
+              <label for="qaText">Pertanyaan atau Usulan Sidang</label>
+              <textarea id="qaText" class="form-control" rows="3" required placeholder="Tuliskan pertanyaan atau masukan Anda untuk dibahas dalam RAT..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">📩 Kirim Pertanyaan</button>
+          </form>
+          <p id="qaFeedback" class="mt-1"></p>
+        </div>
+
+        <div class="card">
+          <div class="flex-between">
+            <h3>Daftar Pertanyaan & Jawaban Pengurus</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadQaList()">🔄 Refresh</button>
+          </div>
+          <div id="qaListContainer">
+            <p class="muted mt-1">Memuat daftar pertanyaan...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================== -->
+      <!-- VIEW 5: DOORPRIZE RAT (LAYAR PANTAU PESERTA & PEMENANG)                -->
+      <!-- ====================================================================== -->
+      <section id="view-doorprize" class="panel-section hidden">
+        <div class="draw-stage">
+          <span class="draw-badge" id="liveBatchBadge">MENUNGGU PENGUNDIAN</span>
+          <h2 id="livePrizeName" class="mt-1">Doorprize RAT KOPKARSAI</h2>
+          <img id="livePrizeImg" class="prize-img hidden" alt="Gambar Hadiah" />
+
+          <div class="draw-roll-box">
+            <div id="liveRollNik" class="roll-nik">------</div>
+            <div id="liveRollNama" class="roll-nama">SIAP MENGUNDI</div>
+            <div id="liveRollDivisi" class="roll-divisi">Pantau layar ini saat admin memulai pengundian</div>
           </div>
         </div>
 
-        <!-- 2 Kartu KPI Kanan Atas -->
-        <div class="bento-right-stack">
-
-          <!-- KPI 1: Dokumen Materi RAT -->
-          <a href="materi.html" class="bento-card" style="text-decoration:none; color:inherit;">
-            <div class="kpi-card-inner">
-              <div class="kpi-circle-icon purple">📚</div>
-              <div>
-                <div class="bento-big-num" id="kpiMateriCount">0</div>
-                <div class="bento-label-purple">Dokumen Materi RAT</div>
-                <span class="pill-select" style="display:inline-block; margin-top:8px;">Tata Tertib & LPJ &rarr;</span>
-              </div>
-            </div>
-          </a>
-
-          <!-- KPI 2: Tanya Jawab Aspirasi -->
-          <a href="qa.html" class="bento-card" style="text-decoration:none; color:inherit;">
-            <div class="kpi-card-inner">
-              <div class="kpi-circle-icon green">💬</div>
-              <div>
-                <div class="bento-big-num" id="kpiQaCount">0</div>
-                <div class="bento-label-purple">Aspirasi & Tanya Jawab</div>
-                <span class="pill-select" style="display:inline-block; margin-top:8px;">Forum Sidang &rarr;</span>
-              </div>
-            </div>
-          </a>
-
-        </div>
-      </div>
-
-      <!-- ==================== BARIS BAWAH: DONUT CHART + RUNDOWN + KARTU JADWAL ==================== -->
-      <div class="bento-bottom-row">
-
-        <!-- Kartu Bawah 1: Donut Ring Ringkasan Menu & Sesi -->
-        <div class="bento-card">
-          <div class="bento-header">
-            <h3 style="font-size:1.02rem; font-weight:800;">Status Layanan RAT</h3>
-            <span class="pill-select">Hari Ini</span>
+        <div class="card">
+          <div class="flex-between">
+            <h3>Daftar Pemenang Doorprize RAT</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadPublicWinners()">🔄 Refresh Daftar</button>
           </div>
+          <div class="table-responsive mt-1">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>NO</th>
+                  <th>NIK</th>
+                  <th>NAMA</th>
+                  <th>DIVISI</th>
+                  <th>HADIAH</th>
+                  <th>GAMBAR HADIAH</th>
+                </tr>
+              </thead>
+              <tbody id="publicWinnersBody">
+                <tr><td colspan="6" class="text-center muted">Memuat daftar pemenang...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-          <div class="donut-layout">
-            <!-- SVG Concentric Donut Ring (Identik dengan Gaya Referensi) -->
-            <svg width="128" height="128" viewBox="0 0 120 120">
-              <circle cx="60" cy="60" r="46" fill="none" stroke="#e2e8f0" stroke-width="11" />
-              <circle cx="60" cy="60" r="46" fill="none" stroke="#4338ca" stroke-width="11"
-                stroke-dasharray="210 289" stroke-linecap="round" transform="rotate(-90 60 60)" />
-              <circle cx="60" cy="60" r="30" fill="none" stroke="#dcfce7" stroke-width="10" />
-              <circle cx="60" cy="60" r="30" fill="none" stroke="#22c55e" stroke-width="10"
-                stroke-dasharray="130 188" stroke-linecap="round" transform="rotate(-90 60 60)" />
-            </svg>
-
-            <div class="donut-legend">
-              <div class="legend-item">
-                <div class="legend-dot-row"><span class="dot-purple"></span><span>Dokumen RAT</span></div>
-                <div class="legend-val" id="donutMateriVal">0 File</div>
-              </div>
-              <div class="legend-item">
-                <div class="legend-dot-row"><span class="dot-green"></span><span>Pemenang Undian</span></div>
-                <div class="legend-val" id="donutWinnerVal">0 Orang</div>
-              </div>
+      <!-- ====================================================================== -->
+      <!-- VIEW 6: PRESENSI & KUORUM (KHUSUS MODE ADMIN)                          -->
+      <!-- ====================================================================== -->
+      <section id="view-presensi" class="panel-section hidden">
+        <div class="card">
+          <div class="flex-between">
+            <h3>Status Pencapaian Kuorum RAT (Mode Admin)</h3>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="loadPresensiData()">🔄 Refresh Data</button>
+              <button type="button" id="btnExportPresensi" class="btn btn-accent btn-sm">📥 Export Excel (.xlsx)</button>
             </div>
           </div>
+          <p class="small muted mt-1">Kuorum dihitung dari gabungan <strong>Hadir Sendiri</strong> ditambah <strong>Anggota yang Diwakilkan</strong>.</p>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Total Anggota Aktif</span>
+              <strong id="statTotal" class="stat-value">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Hadir Sendiri</span>
+              <strong id="statHadirSendiri" class="stat-value text-success">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Diwakilkan (Kuasa)</span>
+              <strong id="statDiwakilkan" class="stat-value" style="color:#b45309;">0</strong>
+            </div>
+            <div class="stat-box" style="background:var(--green-light); border-color:#6ee7b7;">
+              <span class="stat-label">Total Suara Kuorum</span>
+              <strong id="statKuorumTotal" class="stat-value" style="color:var(--green-dark);">0 (0%)</strong>
+            </div>
+          </div>
+
+          <div class="progress-wrapper">
+            <div id="kuorumBar" class="progress-bar" style="width: 0%">0%</div>
+          </div>
+          <p id="kuorumStatusText" class="text-center mt-1 fw-bold">Memuat status kuorum...</p>
         </div>
 
-        <!-- Kartu Bawah 2: Susunan Acara / Rundown -->
-        <div class="bento-card">
-          <div class="bento-header">
-            <h3 style="font-size:1.02rem; font-weight:800;">Susunan Acara RAT</h3>
-            <span class="pill-select">Agenda</span>
+        <div class="card">
+          <div class="flex-between">
+            <div>
+              <h3>Summary Penerima Kuasa (Orang yang Mewakili)</h3>
+              <p class="small muted">Rekap anggota yang mewakili anggota lain (batas maksimal 10 orang per wakil).</p>
+            </div>
+            <span id="totalWakilBadge" class="badge badge-gold">0 Penerima Kuasa</span>
           </div>
-          <div id="displayRundownList" class="rundown-list">
-            <div class="rundown-row">Memuat susunan acara...</div>
+
+          <div class="table-responsive max-h-300 mt-1">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>NIK Wakil</th>
+                  <th>Nama Penerima Kuasa</th>
+                  <th>Divisi</th>
+                  <th>Status Wakil</th>
+                  <th>Jumlah Diwakili</th>
+                  <th>Daftar Anggota yang Diwakili</th>
+                </tr>
+              </thead>
+              <tbody id="proxySummaryBody">
+                <tr><td colspan="6" class="text-center muted">Memuat data perwakilan...</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
 
-        <!-- Kartu Bawah 3: Kartu Jadwal & Tombol Aksi Registrasi (Gaya Kartu RSVP Referensi) -->
-        <div class="schedule-cta-card">
-          <h3 style="font-size:1.05rem; font-weight:800; color:var(--text-dark);">Agenda RAT KOPKARSAI</h3>
-
-          <div class="calendar-3d-badge">
-            <div class="cal-top-bar"></div>
-            <div class="cal-day-num">RAT</div>
+        <div class="card">
+          <div class="flex-between">
+            <h3>Daftar Lengkap Kehadiran & Perwakilan</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="filterStatus" class="form-control" style="max-width:190px;">
+                <option value="all">Semua Status</option>
+                <option value="hadir">Hadir Sendiri</option>
+                <option value="mewakilkan">Diwakilkan</option>
+                <option value="belum">Belum Registrasi</option>
+              </select>
+              <input type="text" id="searchPresensi" class="form-control" style="max-width:210px;" placeholder="Cari NIK / Nama..." />
+            </div>
           </div>
 
-          <p class="fw-bold" style="font-size:0.95rem; color:var(--text-dark);" id="regCardStatusLabel">
-            Registrasi Kehadiran Dibuka
-          </p>
-          <p class="small muted" id="regCardSubLabel">Hadir Langsung / Perwakilan Kuasa</p>
+          <div class="table-responsive max-h-300 mt-1">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>NIK</th>
+                  <th>Nama Anggota</th>
+                  <th>Divisi</th>
+                  <th>Status Kehadiran</th>
+                  <th>Keterangan / Wakil</th>
+                </tr>
+              </thead>
+              <tbody id="presensiTableBody">
+                <tr><td colspan="5" class="text-center muted">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-          <a href="registrasi.html" id="btnCardRegAction" class="btn btn-primary w-100 mt-1" style="border-radius:14px; padding:12px;">
-            📝 Isi Registrasi Sekarang
-          </a>
+      <!-- ====================================================================== -->
+      <!-- VIEW 7: MANAGEMENT ADMIN (PUSAT KENDALI LENGKAP)                       -->
+      <!-- ====================================================================== -->
+      <section id="view-admin" class="panel-section hidden">
+
+        <h3 class="section-title">1. Kelola Foto Galeri Bergantian (Slideshow Beranda)</h3>
+        <div class="card">
+          <div class="admin-grid">
+            <div class="form-group">
+              <label for="admGalleryFile">Pilih File Foto (JPG / PNG)</label>
+              <input type="file" id="admGalleryFile" accept="image/*" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="admGalleryCaption">Keterangan / Caption Foto (Opsional)</label>
+              <input type="text" id="admGalleryCaption" class="form-control" placeholder="Contoh: Suasana Sidang RAT KOPKARSAI" />
+            </div>
+          </div>
+          <button type="button" id="btnUploadGalleryPhoto" class="btn btn-primary">+ Unggah Foto ke Galeri</button>
+          <div id="adminGalleryList" class="gallery-admin-grid mt-2"></div>
         </div>
 
-      </div>
+        <h3 class="section-title">2. Kelola Informasi Halaman Utama & Buka/Tutup Registrasi (Gembok)</h3>
+        <div class="card">
+          <div class="form-group">
+            <label for="admJudulAcara">Judul Utama Acara</label>
+            <input type="text" id="admJudulAcara" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label for="admSambutan">Teks Sambutan</label>
+            <textarea id="admSambutan" class="form-control" rows="2"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="admRundown">Susunan Acara / Rundown (1 baris per agenda)</label>
+            <textarea id="admRundown" class="form-control" rows="4"></textarea>
+          </div>
+          <div class="admin-grid">
+            <div class="form-group">
+              <label for="admTargetKuorum">Target Persentase Kuorum (%)</label>
+              <input type="number" id="admTargetKuorum" class="form-control" value="50" min="1" max="100" />
+            </div>
+            <div class="form-group">
+              <label for="admRegOpen">Status Sesi Registrasi Peserta</label>
+              <select id="admRegOpen" class="form-control">
+                <option value="true">🔓 Dibuka (Peserta bisa mengisi registrasi)</option>
+                <option value="false">🔒 Ditutup (Menu Registrasi digembok)</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" id="btnSaveHomeConfig" class="btn btn-primary">💾 Simpan Informasi & Status Registrasi</button>
+        </div>
+
+        <h3 class="section-title">3. Kelola Data Master Anggota (Upload & Hapus)</h3>
+        <div class="card">
+          <div class="flex-between">
+            <div>
+              <p class="small muted">Status Database Saat Ini:</p>
+              <h4 id="masterStatsInfo" class="mt-1">Memuat statistik anggota...</h4>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline" onclick="loadMasterStats()">🔄 Cek Status</button>
+          </div>
+
+          <div class="admin-grid mt-2">
+            <div class="sub-box">
+              <h4>📤 Upload Master Anggota (.xlsx)</h4>
+              <p class="small muted mt-1">Kolom wajib: <code>NIK</code>, <code>NAMA</code>, <code>DIVISI</code>. Opsional: <code>KODE</code>.</p>
+              <input type="file" id="fileMasterExcel" accept=".xlsx,.xls" class="form-control mt-1" />
+              <div class="btn-group">
+                <button type="button" id="btnUploadMaster" class="btn btn-primary">Upload & Timpa Master</button>
+                <button type="button" id="btnDownloadTemplateMember" class="btn btn-outline">Unduh Template</button>
+              </div>
+            </div>
+
+            <div class="sub-box" style="border-color: #fca5a5; background: #fef2f2;">
+              <h4 class="text-danger">🗑️ Hapus Data Master Anggota</h4>
+              <p class="small muted mt-1">Hapus satu NIK tertentu atau hapus permanen seluruh data anggota.</p>
+              <div class="input-row mt-1">
+                <input type="text" id="delSingleNik" class="form-control" placeholder="Ketik NIK untuk hapus 1 anggota..." />
+                <button type="button" id="btnDeleteSingleMember" class="btn btn-danger btn-sm">Hapus NIK</button>
+              </div>
+              <div class="mt-2">
+                <button type="button" id="btnDeleteAllMembers" class="btn btn-danger w-100">⚠️ Hapus SEMUA Data Master Anggota</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="section-title">4. Kelola Dokumen & Materi RAT (Tata Tertib, LPJ, Lainnya)</h3>
+        <div class="card">
+          <div class="admin-grid">
+            <div class="form-group">
+              <label for="matKategori">Kategori Dokumen</label>
+              <select id="matKategori" class="form-control">
+                <option value="Tata Tertib RAT">Tata Tertib RAT</option>
+                <option value="LPJ Pengurus">LPJ Pengurus</option>
+                <option value="Laporan Pengawas">Laporan Pengawas</option>
+                <option value="RK & RAPB">RK & RAPB</option>
+                <option value="Dokumen Lainnya">Dokumen Lainnya</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="matJudul">Judul Dokumen</label>
+              <input type="text" id="matJudul" class="form-control" placeholder="Contoh: Tata Tertib Sidang RAT 2026" />
+            </div>
+          </div>
+          <div class="admin-grid">
+            <div class="form-group">
+              <label for="matUrl">Tautan File (Google Drive / PDF URL)</label>
+              <input type="url" id="matUrl" class="form-control" placeholder="https://drive.google.com/..." />
+            </div>
+            <div class="form-group">
+              <label for="matDesc">Ringkasan Singkat (Opsional)</label>
+              <input type="text" id="matDesc" class="form-control" placeholder="Keterangan singkat dokumen..." />
+            </div>
+          </div>
+          <button type="button" id="btnAddMateri" class="btn btn-primary">+ Tambahkan Dokumen RAT</button>
+
+          <div class="table-responsive max-h-300 mt-2">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Kategori</th>
+                  <th>Judul Dokumen</th>
+                  <th>Link</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adminMateriTableBody">
+                <tr><td colspan="4" class="text-center muted">Memuat daftar dokumen...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3 class="section-title">5. Pengaturan & Start Pengundian Doorprize RAT</h3>
+        <div class="card">
+          <div class="admin-grid">
+            <div class="sub-box">
+              <h4>📦 Upload Daftar Hadiah (.xlsx)</h4>
+              <p class="small muted mt-1">Kolom: <code>BATCH</code>, <code>HADIAH</code>, <code>QTY</code>, <code>GAMBAR</code>.</p>
+              <input type="file" id="filePrizeExcel" accept=".xlsx,.xls" class="form-control mt-1" />
+              <div class="btn-group">
+                <button type="button" id="btnUploadPrizes" class="btn btn-primary">Upload Hadiah</button>
+                <button type="button" id="btnDownloadTemplatePrize" class="btn btn-outline">Template Hadiah</button>
+              </div>
+            </div>
+
+            <div class="sub-box">
+              <h4>🎲 Kontrol Panggung & Start Undian</h4>
+              <div class="form-group mt-1">
+                <label for="selectDrawPrize">Pilih Hadiah yang Akan Diundi</label>
+                <select id="selectDrawPrize" class="form-control"></select>
+              </div>
+              <div class="btn-group">
+                <button type="button" id="btnStartDraw" class="btn btn-accent btn-lg">🎰 START UNDIAN (3 DETIK)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="draw-stage mt-2">
+            <span class="draw-badge" id="admDrawBatchBadge">SIAP MENGUNDI</span>
+            <h3 id="admDrawPrizeName" class="mt-1">Pilih Hadiah & Tekan START UNDIAN</h3>
+            <div class="draw-roll-box">
+              <div id="admRollNik" class="roll-nik">------</div>
+              <div id="admRollNama" class="roll-nama">MENUNGGU UNDIAN</div>
+              <div id="admRollDivisi" class="roll-divisi">-</div>
+            </div>
+            <div id="admClaimButtons" class="btn-group hidden" style="justify-content:center; margin-top:14px;">
+              <button type="button" id="btnClaimWin" class="btn btn-accent">✅ Sah / Hadir Klaim Hadiah</button>
+              <button type="button" id="btnForfeitWin" class="btn btn-danger">❌ Gugurkan (Tidak Hadir)</button>
+            </div>
+          </div>
+
+          <div class="flex-between mt-2">
+            <h4>Daftar Pemenang Doorprize</h4>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnExportWinners" class="btn btn-sm btn-success">📥 Export Pemenang (.xlsx)</button>
+              <button type="button" id="btnResetDoorprize" class="btn btn-sm btn-danger">⚠️ Reset Data Doorprize</button>
+            </div>
+          </div>
+          <div class="table-responsive max-h-300 mt-1">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>NO</th>
+                  <th>NIK</th>
+                  <th>NAMA</th>
+                  <th>DIVISI</th>
+                  <th>HADIAH</th>
+                  <th>STATUS</th>
+                </tr>
+              </thead>
+              <tbody id="adminWinnersBody">
+                <tr><td colspan="6" class="text-center muted">Belum ada pemenang doorprize.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
     </main>
   </div>
 
-  <!-- Modal Login Admin Global -->
+  <!-- Modal Login Admin -->
   <div id="loginModal" class="modal hidden">
     <div class="modal-content">
       <div class="flex-between">
@@ -261,18 +1582,61 @@
 
   <script type="module">
     import { auth, db, initGlobalAuth } from "./firebase-config.js";
-    import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { ref, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { signInWithEmailAndPassword, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { ref, get, set, push, update, remove, runTransaction, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    initGlobalAuth();
+    let isAdminUser = false;
+    let regOpen = true;
+    let verifiedMember = null;
+    let selectedWakil = null;
+    let cachedMembers = null;
+    let allMaterials = [];
+    let selectedCategory = "ALL";
+    let allPresensiMembers = [];
+    let targetKuorum = 50;
+    let doorprizeListenerAttached = false;
+
+    // ==================== AUTH & NAVIGASI VIEW DINAMIS ====================
+    initGlobalAuth((adminState) => {
+      isAdminUser = adminState;
+      const activeNav = document.querySelector(".nav-item.active");
+      const currentView = activeNav ? activeNav.dataset.view : "home";
+      if (!isAdminUser && (currentView === "presensi" || currentView === "admin")) {
+        switchView("home");
+      } else if (currentView === "qa") {
+        loadQaList();
+      } else if (currentView === "admin" && isAdminUser) {
+        loadAllAdminData();
+      }
+    });
+
+    window.switchView = (viewName) => {
+      if ((viewName === "presensi" || viewName === "admin") && !isAdminUser) {
+        alert("Menu ini hanya tersedia dalam Mode Admin.");
+        return;
+      }
+
+      document.querySelectorAll(".nav-item[data-view]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+
+      document.querySelectorAll(".panel-section").forEach(sec => {
+        sec.classList.toggle("hidden", sec.id !== `view-${viewName}`);
+      });
+
+      if (viewName === "home") loadDashboardData();
+      else if (viewName === "registrasi") loadRegConfig();
+      else if (viewName === "materi") loadMaterials();
+      else if (viewName === "qa") loadQaList();
+      else if (viewName === "doorprize") initDoorprizeView();
+      else if (viewName === "presensi") loadPresensiData();
+      else if (viewName === "admin") loadAllAdminData();
+    };
 
     // Modal Login
     const loginModal = document.getElementById("loginModal");
     document.getElementById("btnOpenLoginModal").addEventListener("click", () => loginModal.classList.remove("hidden"));
-    document.getElementById("sideLoginTrigger").addEventListener("click", (e) => {
-      e.preventDefault();
-      loginModal.classList.remove("hidden");
-    });
+    document.getElementById("sideLoginTrigger").addEventListener("click", () => loginModal.classList.remove("hidden"));
     document.getElementById("btnCloseLoginModal").addEventListener("click", () => loginModal.classList.add("hidden"));
 
     document.getElementById("formAdminLogin").addEventListener("submit", async (e) => {
@@ -291,18 +1655,23 @@
       }
     });
 
-    // Pencarian Cepat di Topbar
+    // Quick Search & Refresh
     document.getElementById("quickSearchInput").addEventListener("keypress", (e) => {
       if (e.key === "Enter") {
         const q = e.target.value.trim().toLowerCase();
-        if (q.includes("reg") || q.includes("hadir")) window.location.href = "registrasi.html";
-        else if (q.includes("tanya") || q.includes("qa")) window.location.href = "qa.html";
-        else if (q.includes("door") || q.includes("undi")) window.location.href = "doorprize.html";
-        else window.location.href = "materi.html";
+        if (q.includes("reg") || q.includes("hadir")) switchView("registrasi");
+        else if (q.includes("tanya") || q.includes("qa")) switchView("qa");
+        else if (q.includes("door") || q.includes("undi")) switchView("doorprize");
+        else switchView("materi");
       }
     });
 
-    // Galeri Slideshow
+    document.getElementById("btnRefreshAll").addEventListener("click", () => {
+      const activeNav = document.querySelector(".nav-item.active");
+      switchView(activeNav ? activeNav.dataset.view : "home");
+    });
+
+    // ==================== 1. HOME DASHBOARD & GALERI ====================
     let slides = [], currentSlide = 0, slideTimer = null;
 
     function showSlide(index) {
@@ -330,8 +1699,6 @@
         get(ref(db, "doorprize/winners"))
       ]);
 
-      // 1. Config & Status Buka/Tutup Registrasi (Tanda Gembok)
-      let regOpen = true;
       let rundownText = "08.00 - Registrasi Peserta\n09.00 - Pembukaan & Laporan Kuorum\n09.30 - Penyampaian LPJ Pengurus & Pengawas\n11.00 - Tanya Jawab & Pengesahan\n12.00 - Pengundian Doorprize RAT";
 
       if (cfgSnap.exists()) {
@@ -340,38 +1707,17 @@
         if (cfg.sambutan) document.getElementById("displaySambutan").textContent = cfg.sambutan;
         if (cfg.rundown) rundownText = cfg.rundown;
         regOpen = cfg.regOpen !== false;
+      } else {
+        regOpen = true;
       }
 
-      // Render Rundown
+      updateRegLockIndicators();
+
       const lines = rundownText.split("\n").map(l => l.trim()).filter(Boolean);
       document.getElementById("displayRundownList").innerHTML = lines.map(line =>
         `<div class="rundown-row"><strong>&#9679;</strong><span>${line}</span></div>`
       ).join("");
 
-      // Update Indikator Gembok Registrasi (Sidebar & Kartu Jadwal)
-      const sideIcon = document.getElementById("sideRegIcon");
-      const sideLabel = document.getElementById("sideRegLabel");
-      const cardStatus = document.getElementById("regCardStatusLabel");
-      const cardSub = document.getElementById("regCardSubLabel");
-      const cardBtn = document.getElementById("btnCardRegAction");
-
-      if (regOpen) {
-        sideIcon.textContent = "📝";
-        sideLabel.textContent = "Registrasi";
-        cardStatus.textContent = "Registrasi Kehadiran Dibuka";
-        cardSub.textContent = "Hadir Langsung / Perwakilan Kuasa";
-        cardBtn.textContent = "📝 Isi Registrasi Sekarang";
-        cardBtn.className = "btn btn-primary w-100 mt-1";
-      } else {
-        sideIcon.textContent = "🔒";
-        sideLabel.textContent = "Registrasi (Tutup)";
-        cardStatus.textContent = "🔒 Registrasi Ditutup";
-        cardSub.textContent = "Sesi registrasi dikunci oleh panitia";
-        cardBtn.textContent = "🔒 Sesi Registrasi Ditutup";
-        cardBtn.className = "btn btn-secondary w-100 mt-1";
-      }
-
-      // 2. Galeri Slideshow
       slides = [];
       if (galSnap.exists()) galSnap.forEach(c => slides.push({ id: c.key, ...c.val() }));
 
@@ -394,7 +1740,6 @@
         startAutoSlide();
       }
 
-      // 3. Statistik Materi, Q&A, dan Pemenang Doorprize
       const matCount = matSnap.exists() ? matSnap.numChildren() : 0;
       const qaCount = qaSnap.exists() ? qaSnap.numChildren() : 0;
       const winCount = winSnap.exists() ? winSnap.numChildren() : 0;
@@ -405,7 +1750,1185 @@
       document.getElementById("donutWinnerVal").textContent = `${winCount} Orang`;
     }
 
-    document.getElementById("btnRefreshDashboard").addEventListener("click", loadDashboardData);
+    function updateRegLockIndicators() {
+      const sideIcon = document.getElementById("sideRegIcon");
+      const sideLabel = document.getElementById("sideRegLabel");
+      const cardStatus = document.getElementById("regCardStatusLabel");
+      const cardSub = document.getElementById("regCardSubLabel");
+      const cardBtn = document.getElementById("btnCardRegAction");
+      const regBadge = document.getElementById("regStatusBadge");
+
+      if (regOpen) {
+        sideIcon.textContent = "📝";
+        sideLabel.textContent = "Registrasi";
+        cardStatus.textContent = "Registrasi Kehadiran Dibuka";
+        cardSub.textContent = "Hadir Langsung / Perwakilan Kuasa";
+        cardBtn.textContent = "📝 Isi Registrasi Sekarang";
+        cardBtn.className = "btn btn-accent w-100 mt-1";
+        regBadge.textContent = "Sesi Registrasi Dibuka";
+        regBadge.className = "badge badge-success";
+      } else {
+        sideIcon.textContent = "🔒";
+        sideLabel.textContent = "Registrasi (Tutup)";
+        cardStatus.textContent = "🔒 Registrasi Ditutup";
+        cardSub.textContent = "Sesi registrasi dikunci oleh panitia";
+        cardBtn.textContent = "🔒 Sesi Registrasi Ditutup";
+        cardBtn.className = "btn btn-secondary w-100 mt-1";
+        regBadge.textContent = "🔒 Sesi Registrasi Ditutup";
+        regBadge.className = "badge badge-warning";
+      }
+
+      document.getElementById("regClosedAlert").classList.toggle("hidden", regOpen);
+      document.getElementById("regFormContainer").classList.toggle("hidden", !regOpen);
+    }
+
+    // ==================== 2. REGISTRASI PESERTA ====================
+    async function loadRegConfig() {
+      const snap = await get(ref(db, "config"));
+      regOpen = !(snap.exists() && snap.val().regOpen === false);
+      updateRegLockIndicators();
+    }
+
+    function showRegMessage(msg, isError = false) {
+      const el = document.getElementById("regMessage");
+      el.textContent = msg;
+      el.className = isError ? "text-danger mt-1" : "text-success mt-1";
+    }
+
+    document.getElementById("btnCekNik").addEventListener("click", cekNikAction);
+    document.getElementById("inputNik").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); cekNikAction(); }
+    });
+
+    async function cekNikAction() {
+      if (!regOpen) return alert("Sesi registrasi sedang ditutup oleh panitia.");
+      const nik = document.getElementById("inputNik").value.trim().toUpperCase();
+      if (!nik) return alert("Silakan masukkan NIK Anda.");
+
+      const snap = await get(ref(db, `members/${nik}`));
+      document.getElementById("verifyBox").classList.remove("hidden");
+      document.getElementById("regMessage").textContent = "";
+      document.getElementById("proxySelectionBox").classList.add("hidden");
+      document.getElementById("selectedWakilBox").classList.add("hidden");
+      document.getElementById("hasilCariWakil").innerHTML = "";
+      selectedWakil = null;
+
+      if (!snap.exists()) {
+        verifiedMember = null;
+        document.getElementById("verNik").textContent = nik;
+        document.getElementById("verNama").textContent = "TIDAK DITEMUKAN";
+        document.getElementById("verDivisi").textContent = "-";
+        document.getElementById("verStatusBadge").textContent = "Tidak Terdaftar";
+        document.getElementById("verStatusBadge").className = "badge badge-warning";
+        document.getElementById("verDetailRow").classList.add("hidden");
+        document.getElementById("kodeGroup").classList.add("hidden");
+        document.getElementById("actionButtonsGroup").classList.add("hidden");
+        showRegMessage("NIK tidak ditemukan dalam database anggota aktif KOPKARSAI.", true);
+        return;
+      }
+
+      verifiedMember = snap.val();
+      const status = verifiedMember.status || (verifiedMember.hadir ? "hadir" : "");
+      const mewakiliList = verifiedMember.mewakiliList ? Object.values(verifiedMember.mewakiliList) : [];
+
+      document.getElementById("verNik").textContent = verifiedMember.nik;
+      document.getElementById("verNama").textContent = verifiedMember.nama;
+      document.getElementById("verDivisi").textContent = verifiedMember.divisi || "-";
+
+      const statusBadge = document.getElementById("verStatusBadge");
+      const detailRow = document.getElementById("verDetailRow");
+      const detailText = document.getElementById("verDetailText");
+
+      if (status === "hadir") {
+        statusBadge.textContent = "✓ Sudah Tercatat HADIR";
+        statusBadge.className = "badge badge-success";
+        detailRow.classList.remove("hidden");
+        detailText.innerHTML = `Hadir sebagai diri sendiri` + (mewakiliList.length ? ` &bull; <strong>Mewakili ${mewakiliList.length} orang</strong>` : "");
+        document.getElementById("kodeGroup").classList.add("hidden");
+        document.getElementById("actionButtonsGroup").classList.add("hidden");
+        renderMySummary(verifiedMember);
+        showRegMessage("Data kehadiran Anda sudah tercatat sebelumnya.");
+        return;
+      }
+
+      if (status === "mewakilkan") {
+        statusBadge.textContent = "🤝 Sudah Tercatat DIWAKILKAN";
+        statusBadge.className = "badge badge-gold";
+        detailRow.classList.remove("hidden");
+        const w = verifiedMember.diwakiliOleh || {};
+        detailText.innerHTML = `Tidak hadir &bull; Diwakili oleh <strong>${w.nama || "-"} (${w.nik || "-"})</strong>`;
+        document.getElementById("kodeGroup").classList.add("hidden");
+        document.getElementById("actionButtonsGroup").classList.add("hidden");
+        renderMySummary(verifiedMember);
+        showRegMessage("Status perwakilan Anda sudah tercatat sebelumnya.");
+        return;
+      }
+
+      statusBadge.textContent = "Belum Registrasi";
+      statusBadge.className = "badge badge-primary";
+      if (mewakiliList.length > 0) {
+        detailRow.classList.remove("hidden");
+        detailText.innerHTML = `Sudah ditunjuk mewakili <strong>${mewakiliList.length}/10 anggota</strong>`;
+      } else {
+        detailRow.classList.add("hidden");
+      }
+
+      document.getElementById("kodeGroup").classList.toggle("hidden", !verifiedMember.kode);
+      document.getElementById("inputKode").value = "";
+      document.getElementById("actionButtonsGroup").classList.remove("hidden");
+    }
+
+    function validatePin() {
+      if (!verifiedMember) return false;
+      if (verifiedMember.kode) {
+        const inputKode = document.getElementById("inputKode").value.trim();
+        if (inputKode !== String(verifiedMember.kode).trim()) {
+          showRegMessage("Kode verifikasi / PIN salah.", true);
+          return false;
+        }
+      }
+      return true;
+    }
+
+    document.getElementById("btnPilihHadir").addEventListener("click", async () => {
+      if (!verifiedMember || !validatePin()) return;
+      const btn = document.getElementById("btnPilihHadir");
+      btn.disabled = true;
+
+      try {
+        const latestSnap = await get(ref(db, `members/${verifiedMember.nik}`));
+        const latest = latestSnap.val();
+        if (latest.status === "hadir" || latest.status === "mewakilkan" || latest.hadir === true) {
+          showRegMessage("Status Anda sudah tercatat sebelumnya.", true);
+          return;
+        }
+
+        const waktu = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+        await update(ref(db, `members/${verifiedMember.nik}`), {
+          hadir: true,
+          status: "hadir",
+          waktuHadir: waktu
+        });
+
+        await runTransaction(ref(db, "stats"), (st) => {
+          const cur = st || { totalCount: 0, hadirCount: 0, hadirSendiriCount: 0, diwakilkanCount: 0 };
+          cur.hadirSendiriCount = (cur.hadirSendiriCount || cur.hadirCount || 0) + 1;
+          cur.diwakilkanCount = cur.diwakilkanCount || 0;
+          cur.hadirCount = cur.hadirSendiriCount + cur.diwakilkanCount;
+          return cur;
+        });
+
+        cachedMembers = null;
+        verifiedMember.status = "hadir";
+        verifiedMember.hadir = true;
+        verifiedMember.waktuHadir = waktu;
+
+        document.getElementById("actionButtonsGroup").classList.add("hidden");
+        document.getElementById("proxySelectionBox").classList.add("hidden");
+        document.getElementById("verStatusBadge").textContent = "✓ Sudah Tercatat HADIR";
+        document.getElementById("verStatusBadge").className = "badge badge-success";
+        showRegMessage("✓ Registrasi HADIR berhasil! 1 kehadiran sebagai diri sendiri telah dicatat.");
+        renderMySummary(verifiedMember);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("btnPilihTidakHadir").addEventListener("click", () => {
+      if (!verifiedMember || !validatePin()) return;
+      const existingProxies = verifiedMember.mewakiliList ? Object.keys(verifiedMember.mewakiliList).length : 0;
+      if (existingProxies > 0) {
+        alert(`Anda sudah ditunjuk sebagai wakil untuk ${existingProxies} orang lainnya, sehingga tidak dapat memilih status Tidak Hadir.`);
+        return;
+      }
+      document.getElementById("proxySelectionBox").classList.remove("hidden");
+      document.getElementById("inputCariWakil").focus();
+    });
+
+    document.getElementById("btnCariWakil").addEventListener("click", cariWakilAction);
+    document.getElementById("inputCariWakil").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); cariWakilAction(); }
+    });
+
+    async function cariWakilAction() {
+      const q = document.getElementById("inputCariWakil").value.trim().toLowerCase();
+      const resBox = document.getElementById("hasilCariWakil");
+      if (q.length < 2) {
+        resBox.innerHTML = `<p class="small text-danger">Ketik minimal 2 huruf/angka NIK atau nama wakil.</p>`;
+        return;
+      }
+
+      resBox.innerHTML = `<p class="small muted">Mencari data anggota...</p>`;
+      if (!cachedMembers) {
+        const snap = await get(ref(db, "members"));
+        cachedMembers = snap.exists() ? Object.values(snap.val()) : [];
+      }
+
+      const matches = cachedMembers.filter(m =>
+        m.nik !== verifiedMember.nik &&
+        (m.nik.toLowerCase().includes(q) || m.nama.toLowerCase().includes(q))
+      ).slice(0, 10);
+
+      if (!matches.length) {
+        resBox.innerHTML = `<p class="small text-danger">Anggota wakil tidak ditemukan.</p>`;
+        return;
+      }
+
+      resBox.innerHTML = matches.map(m => {
+        const mStatus = m.status || (m.hadir ? "hadir" : "");
+        const countProxy = m.mewakiliList ? Object.keys(m.mewakiliList).length : 0;
+        const isMewakilkan = mStatus === "mewakilkan";
+        const isFull = countProxy >= 10;
+        const disabled = isMewakilkan || isFull;
+
+        let statusInfo = `Mewakili: <strong>${countProxy}/10 orang</strong>`;
+        if (isMewakilkan) statusInfo = `<span class="text-danger">Tidak bisa dipilih (Status: Tidak Hadir/Mewakilkan)</span>`;
+        else if (isFull) statusInfo = `<span class="text-danger">Kuota Penuh (10/10)</span>`;
+
+        return `
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <strong>${m.nama}</strong> <span class="small muted">(${m.nik} - ${m.divisi || "-"})</span><br/>
+              <span class="small">${statusInfo}</span>
+            </div>
+            <button type="button" class="btn btn-sm ${disabled ? "btn-secondary" : "btn-primary"}"
+              ${disabled ? "disabled" : `onclick="selectWakil('${m.nik}')"`}>
+              ${disabled ? "Tidak Tersedia" : "Pilih Wakil"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.selectWakil = async (nikWakil) => {
+      const snap = await get(ref(db, `members/${nikWakil}`));
+      if (!snap.exists()) return alert("Data wakil tidak ditemukan.");
+      const w = snap.val();
+      const countProxy = w.mewakiliList ? Object.keys(w.mewakiliList).length : 0;
+
+      if (w.status === "mewakilkan") return alert("Anggota tersebut berstatus Tidak Hadir (Mewakilkan).");
+      if (countProxy >= 10) return alert(`Kuota perwakilan ${w.nama} sudah penuh (10/10 orang).`);
+
+      selectedWakil = w;
+      document.getElementById("hasilCariWakil").innerHTML = "";
+      document.getElementById("selectedWakilBox").classList.remove("hidden");
+      document.getElementById("selWakilNama").textContent = w.nama;
+      document.getElementById("selWakilNik").textContent = w.nik;
+      document.getElementById("selWakilDivisi").textContent = w.divisi || "-";
+      document.getElementById("selWakilKuota").textContent = `${countProxy}/10 orang`;
+    };
+
+    document.getElementById("btnBatalWakil").addEventListener("click", () => {
+      selectedWakil = null;
+      document.getElementById("selectedWakilBox").classList.add("hidden");
+    });
+
+    document.getElementById("btnConfirmTidakHadir").addEventListener("click", async () => {
+      if (!verifiedMember || !selectedWakil) return alert("Silakan pilih anggota wakil terlebih dahulu.");
+      const btn = document.getElementById("btnConfirmTidakHadir");
+      btn.disabled = true;
+
+      try {
+        const [selfSnap, wakilSnap] = await Promise.all([
+          get(ref(db, `members/${verifiedMember.nik}`)),
+          get(ref(db, `members/${selectedWakil.nik}`))
+        ]);
+
+        const selfData = selfSnap.val();
+        const wakilData = wakilSnap.val();
+
+        if (selfData.status === "hadir" || selfData.status === "mewakilkan" || selfData.hadir === true) {
+          showRegMessage("Status kehadiran Anda sudah tercatat sebelumnya.", true);
+          return;
+        }
+
+        const currentProxies = wakilData.mewakiliList ? Object.keys(wakilData.mewakiliList) : [];
+        if (wakilData.status === "mewakilkan") return alert("Wakil yang dipilih berstatus Tidak Hadir.");
+        if (currentProxies.length >= 10) return alert(`Kuota ${wakilData.nama} sudah penuh (10/10).`);
+
+        const waktu = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+
+        await update(ref(db, `members/${verifiedMember.nik}`), {
+          hadir: false,
+          status: "mewakilkan",
+          waktuHadir: waktu,
+          diwakiliOleh: { nik: wakilData.nik, nama: wakilData.nama, divisi: wakilData.divisi || "-" }
+        });
+
+        await update(ref(db, `members/${wakilData.nik}/mewakiliList`), {
+          [verifiedMember.nik]: { nik: verifiedMember.nik, nama: verifiedMember.nama, divisi: verifiedMember.divisi || "-", waktu }
+        });
+
+        await runTransaction(ref(db, "stats"), (st) => {
+          const cur = st || { totalCount: 0, hadirCount: 0, hadirSendiriCount: 0, diwakilkanCount: 0 };
+          cur.hadirSendiriCount = cur.hadirSendiriCount || cur.hadirCount || 0;
+          cur.diwakilkanCount = (cur.diwakilkanCount || 0) + 1;
+          cur.hadirCount = cur.hadirSendiriCount + cur.diwakilkanCount;
+          return cur;
+        });
+
+        cachedMembers = null;
+        verifiedMember.status = "mewakilkan";
+        verifiedMember.diwakiliOleh = { nik: wakilData.nik, nama: wakilData.nama };
+
+        document.getElementById("actionButtonsGroup").classList.add("hidden");
+        document.getElementById("proxySelectionBox").classList.add("hidden");
+        document.getElementById("verStatusBadge").textContent = "🤝 Sudah Tercatat DIWAKILKAN";
+        document.getElementById("verStatusBadge").className = "badge badge-gold";
+        showRegMessage(`✓ Berhasil dicatat! Kehadiran Anda diwakilkan kepada ${wakilData.nama} (${wakilData.nik}).`);
+        renderMySummary(verifiedMember);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function renderMySummary(m) {
+      const card = document.getElementById("mySummaryCard");
+      card.classList.remove("hidden");
+      document.getElementById("mySummaryNama").textContent = `${m.nama} (${m.nik})`;
+
+      const status = m.status || (m.hadir ? "hadir" : "");
+      const badge = document.getElementById("mySummaryBadge");
+      const info = document.getElementById("mySummaryInfo");
+
+      if (status === "hadir") {
+        badge.textContent = "✓ Hadir Sebagai Diri Sendiri (1 Suara)";
+        badge.className = "badge badge-success";
+        info.textContent = `Divisi: ${m.divisi || "-"} • Tercatat pukul ${m.waktuHadir || "-"}`;
+      } else if (status === "mewakilkan") {
+        badge.textContent = "🤝 Tidak Hadir (Diwakilkan)";
+        badge.className = "badge badge-gold";
+        info.textContent = `Diwakili oleh: ${m.diwakiliOleh?.nama || "-"} (${m.diwakiliOleh?.nik || "-"})`;
+      }
+
+      const proxies = m.mewakiliList ? Object.values(m.mewakiliList) : [];
+      const proxyBox = document.getElementById("myProxyListBox");
+      if (proxies.length > 0) {
+        proxyBox.classList.remove("hidden");
+        document.getElementById("myProxyCount").textContent = proxies.length;
+        document.getElementById("myProxyUl").innerHTML = proxies.map(p =>
+          `<li><strong>${p.nama}</strong> (${p.nik} - ${p.divisi || "-"})</li>`
+        ).join("");
+      } else {
+        proxyBox.classList.add("hidden");
+      }
+    }
+
+    // ==================== 3. MATERI & TATA TERTIB RAT ====================
+    const CATEGORY_ORDER = ["Tata Tertib RAT", "LPJ Pengurus", "Laporan Pengawas", "RK & RAPB", "Dokumen Lainnya"];
+
+    window.loadMaterials = async () => {
+      const snap = await get(ref(db, "materials"));
+      allMaterials = [];
+      if (snap.exists()) snap.forEach(c => allMaterials.push({ id: c.key, ...c.val() }));
+      renderMaterials();
+    };
+
+    function renderMaterials() {
+      const container = document.getElementById("materiGroupedContainer");
+      if (!allMaterials.length) {
+        container.innerHTML = `<p class="muted">Belum ada dokumen atau materi RAT yang diunggah panitia.</p>`;
+        return;
+      }
+
+      const catsToShow = selectedCategory === "ALL" ? CATEGORY_ORDER : [selectedCategory];
+      let html = "";
+
+      catsToShow.forEach(cat => {
+        const items = allMaterials.filter(m => {
+          const mCat = m.kategori || "Dokumen Lainnya";
+          if (cat === "Dokumen Lainnya") return !["Tata Tertib RAT", "LPJ Pengurus", "Laporan Pengawas", "RK & RAPB"].includes(mCat);
+          return mCat === cat;
+        });
+
+        if (items.length > 0) {
+          const isTatib = cat === "Tata Tertib RAT";
+          html += `
+            <div style="margin-bottom: 22px;">
+              <h4 style="color:var(--green-dark); margin-bottom:10px; font-weight:800;">${isTatib ? "📜 " : ""}${cat} (${items.length})</h4>
+              <div class="materi-grid">
+                ${items.map(item => `
+                  <div class="materi-item" style="${isTatib ? "border-left: 4px solid #f59e0b; background:#fffbeb;" : ""}">
+                    <div>
+                      <span class="badge ${isTatib ? "badge-gold" : "badge-primary"}">${item.kategori || "Dokumen Lainnya"}</span>
+                      <h4 class="mt-1">${item.judul}</h4>
+                      <p class="small muted mt-1">${item.deskripsi || "Dokumen resmi RAT KOPKARSAI."}</p>
+                    </div>
+                    <a href="${item.url}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">📄 Buka / Unduh Dokumen</a>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      container.innerHTML = html || `<p class="muted">Belum ada dokumen pada kategori <strong>${selectedCategory}</strong>.</p>`;
+    }
+
+    document.querySelectorAll("#categoryFilterBar button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#categoryFilterBar button").forEach(b => b.className = "btn btn-sm btn-outline");
+        btn.className = "btn btn-sm btn-primary";
+        selectedCategory = btn.dataset.cat;
+        renderMaterials();
+      });
+    });
+
+    // ==================== 4. TANYA & JAWAB (SENSOR * DI GUEST, ADMIN JAWAB) ====================
+    function maskText(str, visiblePrefix = 2) {
+      const clean = String(str || "").trim();
+      if (!clean) return "***";
+      return clean.split(" ").map(word => {
+        if (word.length <= visiblePrefix) return word[0] + "*".repeat(Math.max(2, word.length - 1));
+        return word.slice(0, visiblePrefix) + "*".repeat(word.length - visiblePrefix);
+      }).join(" ");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("formQa").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nama = document.getElementById("qaNama").value.trim();
+      const nik = document.getElementById("qaNik").value.trim().toUpperCase();
+      const pertanyaan = document.getElementById("qaText").value.trim();
+      if (!nama || !nik || !pertanyaan) return;
+
+      await push(ref(db, "qa"), {
+        nama,
+        nik,
+        pertanyaan,
+        jawaban: "",
+        waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+        createdAt: Date.now()
+      });
+
+      document.getElementById("qaText").value = "";
+      const fb = document.getElementById("qaFeedback");
+      fb.textContent = "✓ Pertanyaan Anda berhasil dikirim dan langsung tampil di forum.";
+      fb.className = "text-success mt-1";
+      loadQaList();
+    });
+
+    window.loadQaList = async () => {
+      const snap = await get(ref(db, "qa"));
+      const container = document.getElementById("qaListContainer");
+      const items = [];
+      if (snap.exists()) snap.forEach(c => items.push({ id: c.key, ...c.val() }));
+      items.reverse();
+
+      if (!items.length) {
+        container.innerHTML = `<p class="muted mt-1">Belum ada pertanyaan yang masuk.</p>`;
+        return;
+      }
+
+      container.innerHTML = items.map(q => {
+        const displayNama = isAdminUser ? escapeHtml(q.nama) : escapeHtml(maskText(q.nama, 2));
+        const displayNik = isAdminUser ? escapeHtml(q.nik) : escapeHtml(maskText(q.nik, 2));
+        const hasAnswer = Boolean(q.jawaban && q.jawaban.trim());
+
+        return `
+          <div class="qa-item">
+            <div class="flex-between">
+              <div>
+                <strong>${displayNama}</strong>
+                <span class="small muted"> (NIK: ${displayNik}) &bull; ${q.waktu || ""}</span>
+              </div>
+              <span class="badge ${hasAnswer ? "badge-success" : "badge-warning"}">
+                ${hasAnswer ? "✓ Sudah Dijawab" : "Menunggu Jawaban"}
+              </span>
+            </div>
+
+            <p class="mt-1" style="font-size:0.96rem;">${escapeHtml(q.pertanyaan)}</p>
+
+            ${hasAnswer ? `
+              <div class="qa-answer">
+                <strong>Jawaban Pengurus / Panitia:</strong><br/>
+                <span>${escapeHtml(q.jawaban)}</span>
+              </div>
+            ` : ""}
+
+            ${isAdminUser ? `
+              <div style="margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+                <label class="small" style="font-weight:700; color:#92400e;">[Admin] Tulis / Edit Jawaban Resmi:</label>
+                <div class="input-row mt-1">
+                  <input type="text" id="ansInput_${q.id}" class="form-control" value="${escapeHtml(q.jawaban || "")}" placeholder="Ketik jawaban pengurus di sini..." />
+                  <button type="button" class="btn btn-success btn-sm" onclick="saveQaAnswer('${q.id}')">Simpan</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteQaItem('${q.id}')">Hapus</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    };
+
+    window.saveQaAnswer = async (id) => {
+      const input = document.getElementById(`ansInput_${id}`);
+      if (!input) return;
+      await update(ref(db, `qa/${id}`), { jawaban: input.value.trim() });
+      alert("✓ Jawaban berhasil disimpan!");
+      loadQaList();
+    };
+
+    window.deleteQaItem = async (id) => {
+      if (!confirm("Hapus pertanyaan ini?")) return;
+      await remove(ref(db, `qa/${id}`));
+      loadQaList();
+    };
+
+    // ==================== 5. DOORPRIZE PANTAU PESERTA ====================
+    let localRollTimer = null;
+
+    function initDoorprizeView() {
+      loadPublicWinners();
+      if (doorprizeListenerAttached) return;
+      doorprizeListenerAttached = true;
+
+      onValue(ref(db, "doorprize/liveState"), (snap) => {
+        if (!snap.exists()) return;
+        const st = snap.val();
+
+        document.getElementById("liveBatchBadge").textContent = st.batch || "DOORPRIZE RAT";
+        document.getElementById("livePrizeName").textContent = st.hadiah || "Doorprize RAT";
+
+        const imgEl = document.getElementById("livePrizeImg");
+        if (st.gambar) {
+          imgEl.src = st.gambar;
+          imgEl.classList.remove("hidden");
+        } else {
+          imgEl.classList.add("hidden");
+        }
+
+        if (localRollTimer) {
+          clearInterval(localRollTimer);
+          localRollTimer = null;
+        }
+
+        if (st.status === "rolling") {
+          localRollTimer = setInterval(() => {
+            document.getElementById("liveRollNik").textContent = Math.floor(100000 + Math.random() * 900000);
+            document.getElementById("liveRollNama").textContent = "MENGACAK PESERTA...";
+            document.getElementById("liveRollDivisi").textContent = "Harap tunggu 3 detik...";
+          }, 90);
+        } else {
+          document.getElementById("liveRollNik").textContent = st.nik || "------";
+          document.getElementById("liveRollNama").textContent = st.nama || "MENUNGGU UNDIAN";
+          document.getElementById("liveRollDivisi").textContent = st.divisi || "-";
+          loadPublicWinners();
+        }
+      });
+    }
+
+    window.loadPublicWinners = async () => {
+      const snap = await get(ref(db, "doorprize/winners"));
+      const tbody = document.getElementById("publicWinnersBody");
+      if (!snap.exists()) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center muted">Belum ada pemenang doorprize.</td></tr>`;
+        return;
+      }
+      const list = Object.values(snap.val());
+      tbody.innerHTML = list.map((w, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${w.nik}</strong></td>
+          <td>${w.nama}</td>
+          <td>${w.divisi || "-"}</td>
+          <td><strong>${w.hadiah}</strong><br/><span class="small muted">${w.batch || ""}</span></td>
+          <td>${w.gambar ? `<img src="${w.gambar}" class="winner-thumb" alt="Hadiah" />` : "-"}</td>
+        </tr>
+      `).join("");
+    };
+
+    // ==================== 6. PRESENSI & KUORUM (ADMIN ONLY) ====================
+    window.loadPresensiData = async () => {
+      const [cfgSnap, memSnap] = await Promise.all([
+        get(ref(db, "config")),
+        get(ref(db, "members"))
+      ]);
+
+      if (cfgSnap.exists() && cfgSnap.val().targetKuorum) {
+        targetKuorum = Number(cfgSnap.val().targetKuorum) || 50;
+      }
+
+      allPresensiMembers = memSnap.exists() ? Object.values(memSnap.val()) : [];
+
+      const total = allPresensiMembers.length;
+      const hadirSendiri = allPresensiMembers.filter(m => (m.status === "hadir" || (m.hadir === true && m.status !== "mewakilkan"))).length;
+      const diwakilkan = allPresensiMembers.filter(m => m.status === "mewakilkan").length;
+      const totalSuaraKuorum = hadirSendiri + diwakilkan;
+      const persen = total > 0 ? ((totalSuaraKuorum / total) * 100).toFixed(1) : 0;
+
+      await set(ref(db, "stats"), {
+        totalCount: total,
+        hadirSendiriCount: hadirSendiri,
+        diwakilkanCount: diwakilkan,
+        hadirCount: totalSuaraKuorum
+      });
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statHadirSendiri").textContent = hadirSendiri;
+      document.getElementById("statDiwakilkan").textContent = diwakilkan;
+      document.getElementById("statKuorumTotal").textContent = `${totalSuaraKuorum} (${persen}%)`;
+
+      const bar = document.getElementById("kuorumBar");
+      bar.style.width = `${Math.min(persen, 100)}%`;
+      bar.textContent = `${persen}% (${totalSuaraKuorum}/${total})`;
+
+      const statusText = document.getElementById("kuorumStatusText");
+      if (total === 0) {
+        statusText.textContent = "Data master anggota belum diunggah di menu Management Admin.";
+        statusText.className = "text-center mt-1 muted";
+      } else if (Number(persen) >= targetKuorum) {
+        statusText.textContent = `✅ KUORUM TERCAPAI (${persen}% dari target minimal ${targetKuorum}%)`;
+        statusText.className = "text-center mt-1 text-success";
+      } else {
+        statusText.textContent = `⏳ Belum Kuorum — Target minimal ${targetKuorum}% (Saat ini ${persen}%)`;
+        statusText.className = "text-center mt-1 text-danger";
+      }
+
+      renderProxySummary();
+      renderPresensiTable();
+    };
+
+    function renderProxySummary() {
+      const tbody = document.getElementById("proxySummaryBody");
+      const wakilList = allPresensiMembers
+        .filter(m => m.mewakiliList && Object.keys(m.mewakiliList).length > 0)
+        .sort((a, b) => Object.keys(b.mewakiliList).length - Object.keys(a.mewakiliList).length);
+
+      document.getElementById("totalWakilBadge").textContent = `${wakilList.length} Penerima Kuasa`;
+
+      if (!wakilList.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center muted">Belum ada anggota yang diwakilkan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = wakilList.map(w => {
+        const list = Object.values(w.mewakiliList);
+        const isHadir = w.status === "hadir" || w.hadir === true;
+        const namaDiwakili = list.map(p => `${p.nama} (${p.nik})`).join(", ");
+        return `
+          <tr>
+            <td><strong>${w.nik}</strong></td>
+            <td>${w.nama}</td>
+            <td>${w.divisi || "-"}</td>
+            <td>${isHadir ? '<span class="badge badge-success">Hadir</span>' : '<span class="badge badge-warning">Belum Cek-in</span>'}</td>
+            <td><span class="badge badge-primary">${list.length} / 10 Orang</span></td>
+            <td class="small">${namaDiwakili}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderPresensiTable() {
+      const q = document.getElementById("searchPresensi").value.trim().toLowerCase();
+      const filter = document.getElementById("filterStatus").value;
+      const tbody = document.getElementById("presensiTableBody");
+
+      const filtered = allPresensiMembers.filter(m => {
+        const st = m.status || (m.hadir ? "hadir" : "belum");
+        const matchStatus = filter === "all" || st === filter;
+        const matchText = !q || m.nik.toLowerCase().includes(q) || m.nama.toLowerCase().includes(q) || (m.divisi || "").toLowerCase().includes(q);
+        return matchStatus && matchText;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center muted">Tidak ada data yang sesuai filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.slice(0, 150).map(m => {
+        const st = m.status || (m.hadir ? "hadir" : "belum");
+        const proxyCount = m.mewakiliList ? Object.keys(m.mewakiliList).length : 0;
+
+        let badgeHtml = `<span class="badge badge-warning">Belum Registrasi</span>`;
+        let ketHtml = proxyCount > 0 ? `Ditunjuk mewakili <strong>${proxyCount} orang</strong>` : "-";
+
+        if (st === "hadir") {
+          badgeHtml = `<span class="badge badge-success">Hadir Sendiri</span>`;
+          ketHtml = `Pukul ${m.waktuHadir || "-"}` + (proxyCount > 0 ? ` &bull; <strong>Mewakili ${proxyCount} orang</strong>` : "");
+        } else if (st === "mewakilkan") {
+          badgeHtml = `<span class="badge badge-gold">Diwakilkan</span>`;
+          ketHtml = `Diwakili oleh <strong>${m.diwakiliOleh?.nama || "-"} (${m.diwakiliOleh?.nik || "-"})</strong>`;
+        }
+
+        return `
+          <tr>
+            <td><strong>${m.nik}</strong></td>
+            <td>${m.nama}</td>
+            <td>${m.divisi || "-"}</td>
+            <td>${badgeHtml}</td>
+            <td class="small">${ketHtml}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("searchPresensi").addEventListener("input", renderPresensiTable);
+    document.getElementById("filterStatus").addEventListener("change", renderPresensiTable);
+
+    document.getElementById("btnExportPresensi").addEventListener("click", () => {
+      const wb = XLSX.utils.book_new();
+      const sheet1Data = allPresensiMembers.map(m => {
+        const st = m.status || (m.hadir ? "hadir" : "belum");
+        const proxyCount = m.mewakiliList ? Object.keys(m.mewakiliList).length : 0;
+        return {
+          NIK: m.nik,
+          NAMA: m.nama,
+          DIVISI: m.divisi || "-",
+          STATUS: st === "hadir" ? "HADIR SENDIRI" : (st === "mewakilkan" ? "DIWAKILKAN" : "BELUM REGISTRASI"),
+          SUARA_KUORUM: (st === "hadir" || st === "mewakilkan") ? 1 : 0,
+          DIWAKILI_OLEH: st === "mewakilkan" ? `${m.diwakiliOleh?.nama || ""} (${m.diwakiliOleh?.nik || ""})` : "-",
+          JUMLAH_YANG_DIWAKILI: proxyCount,
+          WAKTU: m.waktuHadir || "-"
+        };
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet1Data), "Presensi_Kuorum");
+
+      const sheet2Data = allPresensiMembers
+        .filter(m => m.mewakiliList && Object.keys(m.mewakiliList).length > 0)
+        .map(w => {
+          const list = Object.values(w.mewakiliList);
+          return {
+            NIK_WAKIL: w.nik,
+            NAMA_WAKIL: w.nama,
+            DIVISI: w.divisi || "-",
+            JUMLAH_DIWAKILI: list.length,
+            DAFTAR_PEMBERI_KUASA: list.map(p => `${p.nama} (${p.nik})`).join("; ")
+          };
+        });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2Data), "Summary_Perwakilan");
+      XLSX.writeFile(wb, "Rekap_Presensi_Kuorum_RAT_KOPKARSAI.xlsx");
+    });
+
+    // ==================== 7. MANAGEMENT ADMIN ====================
+    function loadAllAdminData() {
+      loadGalleryAdmin();
+      loadConfigAdmin();
+      loadMasterStats();
+      loadMaterialsAdmin();
+      loadDoorprizeAdmin();
+    }
+
+    async function loadGalleryAdmin() {
+      const snap = await get(ref(db, "gallery"));
+      const container = document.getElementById("adminGalleryList");
+      if (!snap.exists()) {
+        container.innerHTML = `<p class="muted small">Belum ada foto galeri yang diunggah.</p>`;
+        return;
+      }
+      const list = [];
+      snap.forEach(c => list.push({ id: c.key, ...c.val() }));
+      container.innerHTML = list.map(s => `
+        <div class="gallery-thumb-card">
+          <img src="${s.imageData}" alt="Galeri" />
+          <div class="gallery-thumb-body">
+            <span>${s.caption || "<em>Tanpa keterangan</em>"}</span>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deletePhoto('${s.id}')">Hapus Foto</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.deletePhoto = async (id) => {
+      if (!confirm("Hapus foto ini dari slideshow beranda?")) return;
+      await remove(ref(db, `gallery/${id}`));
+      loadGalleryAdmin();
+    };
+
+    function compressImageToBase64(file, maxWidth = 960, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("btnUploadGalleryPhoto").addEventListener("click", async () => {
+      const fileInput = document.getElementById("admGalleryFile");
+      const file = fileInput.files[0];
+      if (!file) return alert("Pilih file foto terlebih dahulu.");
+      const btn = document.getElementById("btnUploadGalleryPhoto");
+      btn.disabled = true;
+      btn.textContent = "Mengunggah...";
+      try {
+        const imageData = await compressImageToBase64(file);
+        const caption = document.getElementById("admGalleryCaption").value.trim();
+        await push(ref(db, "gallery"), { imageData, caption, createdAt: Date.now() });
+        fileInput.value = "";
+        document.getElementById("admGalleryCaption").value = "";
+        await loadGalleryAdmin();
+        alert("✓ Foto berhasil ditambahkan ke galeri beranda!");
+      } catch (e) {
+        alert("Gagal mengunggah foto: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "+ Unggah Foto ke Galeri";
+      }
+    });
+
+    async function loadConfigAdmin() {
+      const snap = await get(ref(db, "config"));
+      const cfg = snap.exists() ? snap.val() : {
+        judul: "Selamat Datang, Anggota KOPKARSAI!",
+        sambutan: "Portal Resmi Rapat Anggota Tahunan Koperasi Konsumen Usaha Bersama SAI",
+        rundown: "08.00 - Registrasi Peserta\n09.00 - Pembukaan & Laporan Kuorum\n09.30 - Penyampaian LPJ Pengurus & Pengawas\n11.00 - Tanya Jawab & Pengesahan\n12.00 - Pengundian Doorprize RAT",
+        targetKuorum: 50,
+        regOpen: true
+      };
+      document.getElementById("admJudulAcara").value = cfg.judul || "";
+      document.getElementById("admSambutan").value = cfg.sambutan || "";
+      document.getElementById("admRundown").value = cfg.rundown || "";
+      document.getElementById("admTargetKuorum").value = cfg.targetKuorum || 50;
+      document.getElementById("admRegOpen").value = cfg.regOpen === false ? "false" : "true";
+    }
+
+    document.getElementById("btnSaveHomeConfig").addEventListener("click", async () => {
+      const newRegOpen = document.getElementById("admRegOpen").value === "true";
+      await update(ref(db, "config"), {
+        judul: document.getElementById("admJudulAcara").value.trim(),
+        sambutan: document.getElementById("admSambutan").value.trim(),
+        rundown: document.getElementById("admRundown").value.trim(),
+        targetKuorum: Number(document.getElementById("admTargetKuorum").value) || 50,
+        regOpen: newRegOpen
+      });
+      regOpen = newRegOpen;
+      updateRegLockIndicators();
+      alert("✓ Informasi halaman & status registrasi berhasil disimpan!");
+    });
+
+    window.loadMasterStats = async () => {
+      const snap = await get(ref(db, "stats"));
+      if (snap.exists()) {
+        const st = snap.val();
+        document.getElementById("masterStatsInfo").innerHTML =
+          `Total Terdaftar: <span class="text-success">${st.totalCount || 0} Anggota</span> &bull; Suara Kuorum: <span>${st.hadirCount || 0}</span>`;
+      } else {
+        document.getElementById("masterStatsInfo").textContent = "0 Anggota (Database master masih kosong)";
+      }
+    };
+
+    document.getElementById("btnDownloadTemplateMember").addEventListener("click", () => {
+      const ws = XLSX.utils.json_to_sheet([
+        { NIK: "100201", NAMA: "BUDI SANTOSO", DIVISI: "PRODUKSI", KODE: "" },
+        { NIK: "100202", NAMA: "SITI AMINAH", DIVISI: "ENGINEERING", KODE: "" }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "MasterAnggota");
+      XLSX.writeFile(wb, "Template_Master_Anggota_KOPKARSAI.xlsx");
+    });
+
+    document.getElementById("btnUploadMaster").addEventListener("click", async () => {
+      const file = document.getElementById("fileMasterExcel").files[0];
+      if (!file) return alert("Pilih file Excel master anggota terlebih dahulu.");
+      if (!confirm("Upload file ini akan menggantikan data master anggota sebelumnya. Lanjutkan?")) return;
+
+      const wb = XLSX.read(await file.arrayBuffer());
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      const membersObj = {};
+      let count = 0;
+
+      rows.forEach(r => {
+        const nik = String(r.NIK || r.nik || "").trim().toUpperCase();
+        const nama = String(r.NAMA || r.nama || "").trim();
+        const divisi = String(r.DIVISI || r.divisi || "UMUM").trim();
+        const kode = String(r.KODE || r.kode || "").trim();
+        if (nik && nama) {
+          membersObj[nik] = { nik, nama, divisi, kode, hadir: false, status: "" };
+          count++;
+        }
+      });
+
+      if (!count) return alert("Tidak ada baris valid ditemukan di Excel.");
+      await set(ref(db, "members"), membersObj);
+      await set(ref(db, "stats"), { totalCount: count, hadirCount: 0, hadirSendiriCount: 0, diwakilkanCount: 0 });
+      document.getElementById("fileMasterExcel").value = "";
+      await loadMasterStats();
+      alert(`✓ Berhasil mengunggah ${count} data master anggota!`);
+    });
+
+    document.getElementById("btnDeleteSingleMember").addEventListener("click", async () => {
+      const inputEl = document.getElementById("delSingleNik");
+      const nik = inputEl.value.trim().toUpperCase();
+      if (!nik) return alert("Masukkan NIK anggota yang akan dihapus.");
+      const snap = await get(ref(db, `members/${nik}`));
+      if (!snap.exists()) return alert(`NIK ${nik} tidak ditemukan.`);
+      const m = snap.val();
+      if (!confirm(`Hapus anggota ${m.nama} (${nik}) dari database?`)) return;
+
+      await remove(ref(db, `members/${nik}`));
+      await runTransaction(ref(db, "stats/totalCount"), (c) => Math.max(0, (c || 1) - 1));
+      inputEl.value = "";
+      await loadMasterStats();
+      alert(`✓ Data anggota ${m.nama} (${nik}) berhasil dihapus.`);
+    });
+
+    document.getElementById("btnDeleteAllMembers").addEventListener("click", async () => {
+      const konfirmasi = prompt("PERINGATAN: Seluruh data master anggota akan dihapus permanen.\nKetik HAPUS untuk melanjutkan:");
+      if (konfirmasi !== "HAPUS") return alert("Penghapusan dibatalkan.");
+      await remove(ref(db, "members"));
+      await set(ref(db, "stats"), { totalCount: 0, hadirCount: 0, hadirSendiriCount: 0, diwakilkanCount: 0 });
+      await loadMasterStats();
+      alert("✓ Seluruh data master anggota telah dihapus bersih.");
+    });
+
+    async function loadMaterialsAdmin() {
+      const snap = await get(ref(db, "materials"));
+      const tbody = document.getElementById("adminMateriTableBody");
+      if (!snap.exists()) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center muted">Belum ada dokumen RAT yang ditambahkan.</td></tr>`;
+        return;
+      }
+      const list = [];
+      snap.forEach(c => list.push({ id: c.key, ...c.val() }));
+      tbody.innerHTML = list.map(m => `
+        <tr>
+          <td><span class="badge badge-primary">${m.kategori || "Dokumen Lainnya"}</span></td>
+          <td><strong>${m.judul}</strong><br/><span class="small muted">${m.deskripsi || ""}</span></td>
+          <td><a href="${m.url}" target="_blank" rel="noopener">Lihat Link</a></td>
+          <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteMateriAdmin('${m.id}')">Hapus</button></td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("btnAddMateri").addEventListener("click", async () => {
+      const kategori = document.getElementById("matKategori").value;
+      const judul = document.getElementById("matJudul").value.trim();
+      const url = document.getElementById("matUrl").value.trim();
+      const deskripsi = document.getElementById("matDesc").value.trim();
+      if (!judul || !url) return alert("Judul dan Tautan File wajib diisi.");
+
+      await push(ref(db, "materials"), { kategori, judul, url, deskripsi, createdAt: Date.now() });
+      document.getElementById("matJudul").value = "";
+      document.getElementById("matUrl").value = "";
+      document.getElementById("matDesc").value = "";
+      await loadMaterialsAdmin();
+      alert(`✓ Dokumen "${judul}" berhasil ditambahkan ke kategori ${kategori}!`);
+    });
+
+    window.deleteMateriAdmin = async (id) => {
+      if (!confirm("Hapus dokumen ini?")) return;
+      await remove(ref(db, `materials/${id}`));
+      loadMaterialsAdmin();
+    };
+
+    // Doorprize Admin
+    let prizesList = [];
+    let winnersList = [];
+    let activeCandidate = null;
+    let isDrawing = false;
+
+    async function loadDoorprizeAdmin() {
+      const snap = await get(ref(db, "doorprize"));
+      const data = snap.exists() ? snap.val() : {};
+
+      prizesList = data.prizes ? Object.entries(data.prizes).map(([id, val]) => ({ id, ...val })) : [];
+      winnersList = data.winners ? Object.values(data.winners) : [];
+
+      const sel = document.getElementById("selectDrawPrize");
+      if (!prizesList.length) {
+        sel.innerHTML = `<option value="">-- Belum ada daftar hadiah --</option>`;
+      } else {
+        sel.innerHTML = prizesList.map(p => {
+          const sisa = Math.max(0, (Number(p.qty) || 0) - (Number(p.won) || 0));
+          return `<option value="${p.id}" ${sisa <= 0 ? "disabled" : ""}>[${p.batch}] ${p.hadiah} (Sisa: ${sisa}/${p.qty})</option>`;
+        }).join("");
+      }
+
+      const tbody = document.getElementById("adminWinnersBody");
+      if (!winnersList.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center muted">Belum ada pemenang doorprize.</td></tr>`;
+      } else {
+        tbody.innerHTML = winnersList.map((w, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${w.nik}</strong></td>
+            <td>${w.nama}</td>
+            <td>${w.divisi || "-"}</td>
+            <td>${w.hadiah} (${w.batch})</td>
+            <td><span class="badge ${w.claimed ? "badge-success" : "badge-warning"}">${w.claimed ? "Sah / Klaim" : "Menunggu"}</span></td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    document.getElementById("btnDownloadTemplatePrize").addEventListener("click", () => {
+      const ws = XLSX.utils.json_to_sheet([
+        { BATCH: "BATCH 1", HADIAH: "Kompor Gas 2 Tungku", QTY: 3, GAMBAR: "" },
+        { BATCH: "GRAND PRIZE", HADIAH: "Sepeda Listrik", QTY: 1, GAMBAR: "" }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "HadiahDoorprize");
+      XLSX.writeFile(wb, "Template_Hadiah_Doorprize_KOPKARSAI.xlsx");
+    });
+
+    document.getElementById("btnUploadPrizes").addEventListener("click", async () => {
+      const file = document.getElementById("filePrizeExcel").files[0];
+      if (!file) return alert("Pilih file Excel hadiah terlebih dahulu.");
+      const wb = XLSX.read(await file.arrayBuffer());
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      const prizesObj = {};
+      rows.forEach((r, idx) => {
+        const batch = String(r.BATCH || r.batch || "BATCH 1").trim();
+        const hadiah = String(r.HADIAH || r.hadiah || "").trim();
+        const qty = Number(r.QTY || r.qty || 1);
+        const gambar = String(r.GAMBAR || r.gambar || "").trim();
+        if (hadiah) prizesObj[`p_${idx + 1}`] = { batch, hadiah, qty, won: 0, gambar };
+      });
+      await set(ref(db, "doorprize/prizes"), prizesObj);
+      document.getElementById("filePrizeExcel").value = "";
+      await loadDoorprizeAdmin();
+      alert("✓ Daftar hadiah doorprize berhasil diunggah!");
+    });
+
+    document.getElementById("btnStartDraw").addEventListener("click", async () => {
+      if (isDrawing) return;
+      const prizeId = document.getElementById("selectDrawPrize").value;
+      const prize = prizesList.find(p => p.id === prizeId);
+      if (!prize) return alert("Pilih hadiah yang tersedia terlebih dahulu.");
+
+      const memSnap = await get(ref(db, "members"));
+      if (!memSnap.exists()) return alert("Data master anggota kosong.");
+
+      const wonNiks = new Set(winnersList.map(w => w.nik));
+      const pool = Object.values(memSnap.val()).filter(m =>
+        (m.status === "hadir" || m.hadir === true) && !wonNiks.has(m.nik)
+      );
+
+      if (!pool.length) return alert("Tidak ada peserta hadir yang memenuhi syarat undian.");
+
+      isDrawing = true;
+      document.getElementById("admClaimButtons").classList.add("hidden");
+      document.getElementById("admDrawBatchBadge").textContent = `${prize.batch} — MENGUNDI...`;
+      document.getElementById("admDrawPrizeName").textContent = prize.hadiah;
+
+      await set(ref(db, "doorprize/liveState"), {
+        status: "rolling",
+        batch: prize.batch,
+        hadiah: prize.hadiah,
+        gambar: prize.gambar || "",
+        nik: "------",
+        nama: "MENGACAK PEMENANG...",
+        divisi: ""
+      });
+
+      const rollInterval = setInterval(() => {
+        const rand = pool[Math.floor(Math.random() * pool.length)];
+        document.getElementById("admRollNik").textContent = rand.nik;
+        document.getElementById("admRollNama").textContent = rand.nama;
+        document.getElementById("admRollDivisi").textContent = rand.divisi || "-";
+      }, 80);
+
+      setTimeout(async () => {
+        clearInterval(rollInterval);
+        const winner = pool[Math.floor(Math.random() * pool.length)];
+        activeCandidate = { ...winner, prizeId: prize.id, batch: prize.batch, hadiah: prize.hadiah, gambar: prize.gambar || "" };
+
+        document.getElementById("admDrawBatchBadge").textContent = `PEMENANG ${prize.batch}`;
+        document.getElementById("admRollNik").textContent = winner.nik;
+        document.getElementById("admRollNama").textContent = winner.nama;
+        document.getElementById("admRollDivisi").textContent = winner.divisi || "-";
+        document.getElementById("admClaimButtons").classList.remove("hidden");
+
+        await set(ref(db, "doorprize/liveState"), {
+          status: "winner",
+          batch: prize.batch,
+          hadiah: prize.hadiah,
+          gambar: prize.gambar || "",
+          nik: winner.nik,
+          nama: winner.nama,
+          divisi: winner.divisi || "-"
+        });
+
+        isDrawing = false;
+      }, 3000);
+    });
+
+    document.getElementById("btnClaimWin").addEventListener("click", async () => {
+      if (!activeCandidate) return;
+      await push(ref(db, "doorprize/winners"), {
+        nik: activeCandidate.nik,
+        nama: activeCandidate.nama,
+        divisi: activeCandidate.divisi || "-",
+        batch: activeCandidate.batch,
+        hadiah: activeCandidate.hadiah,
+        gambar: activeCandidate.gambar,
+        claimed: true,
+        waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+      });
+      await runTransaction(ref(db, `doorprize/prizes/${activeCandidate.prizeId}/won`), (c) => (c || 0) + 1);
+      document.getElementById("admClaimButtons").classList.add("hidden");
+      activeCandidate = null;
+      await loadDoorprizeAdmin();
+      alert("✓ Pemenang sah dicatat!");
+    });
+
+    document.getElementById("btnForfeitWin").addEventListener("click", async () => {
+      if (!activeCandidate) return;
+      if (!confirm(`Gugurkan ${activeCandidate.nama} (${activeCandidate.nik}) karena tidak hadir?`)) return;
+      document.getElementById("admClaimButtons").classList.add("hidden");
+      activeCandidate = null;
+      await set(ref(db, "doorprize/liveState"), {
+        status: "idle",
+        batch: "DIUNDI ULANG",
+        hadiah: "Pemenang Sebelumnya Gugur",
+        nik: "------",
+        nama: "MENUNGGU UNDIAN ULANG",
+        divisi: "-"
+      });
+    });
+
+    document.getElementById("btnExportWinners").addEventListener("click", () => {
+      const rows = winnersList.map((w, i) => ({
+        NO: i + 1,
+        NIK: w.nik,
+        NAMA: w.nama,
+        DIVISI: w.divisi,
+        BATCH: w.batch,
+        HADIAH: w.hadiah,
+        WAKTU: w.waktu || "-"
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Pemenang_Doorprize");
+      XLSX.writeFile(wb, "Pemenang_Doorprize_RAT_KOPKARSAI.xlsx");
+    });
+
+    document.getElementById("btnResetDoorprize").addEventListener("click", async () => {
+      const pass = prompt("Masukkan ulang Password Admin untuk mereset seluruh data doorprize:");
+      if (!pass) return;
+      try {
+        const cred = EmailAuthProvider.credential(auth.currentUser.email, pass);
+        await reauthenticateWithCredential(auth.currentUser, cred);
+        await remove(ref(db, "doorprize"));
+        await loadDoorprizeAdmin();
+        alert("✓ Seluruh data hadiah dan pemenang doorprize telah direset.");
+      } catch {
+        alert("Password salah. Reset doorprize dibatalkan.");
+      }
+    });
+
+    // Muat data awal Home Dashboard
     loadDashboardData();
   </script>
 </body>
