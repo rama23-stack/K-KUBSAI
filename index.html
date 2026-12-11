@@ -562,7 +562,7 @@
       border-left: 4px solid var(--gold-main);
     }
 
-    /* Kartu Jadwal / Registrasi CTA (Miring Halus Seperti Referensi) */
+    /* Kartu Jadwal / Registrasi CTA */
     .schedule-cta-card {
       background: #ffffff;
       border-radius: var(--radius-xl);
@@ -1596,6 +1596,12 @@
     let targetKuorum = 50;
     let doorprizeListenerAttached = false;
 
+    function countChildren(snap) {
+      if (!snap || !snap.exists()) return 0;
+      const val = snap.val();
+      return val && typeof val === "object" ? Object.keys(val).length : 0;
+    }
+
     // ==================== AUTH & NAVIGASI VIEW DINAMIS ====================
     initGlobalAuth((adminState) => {
       isAdminUser = adminState;
@@ -1691,7 +1697,7 @@
     window.goToSlide = (idx) => { showSlide(idx); startAutoSlide(); };
 
     async function loadDashboardData() {
-      const [cfgSnap, galSnap, matSnap, qaSnap, winSnap] = await Promise.all([
+      const [cfgRes, galRes, matRes, qaRes, winRes] = await Promise.allSettled([
         get(ref(db, "config")),
         get(ref(db, "gallery")),
         get(ref(db, "materials")),
@@ -1699,9 +1705,15 @@
         get(ref(db, "doorprize/winners"))
       ]);
 
+      const cfgSnap = cfgRes.status === "fulfilled" ? cfgRes.value : null;
+      const galSnap = galRes.status === "fulfilled" ? galRes.value : null;
+      const matSnap = matRes.status === "fulfilled" ? matRes.value : null;
+      const qaSnap = qaRes.status === "fulfilled" ? qaRes.value : null;
+      const winSnap = winRes.status === "fulfilled" ? winRes.value : null;
+
       let rundownText = "08.00 - Registrasi Peserta\n09.00 - Pembukaan & Laporan Kuorum\n09.30 - Penyampaian LPJ Pengurus & Pengawas\n11.00 - Tanya Jawab & Pengesahan\n12.00 - Pengundian Doorprize RAT";
 
-      if (cfgSnap.exists()) {
+      if (cfgSnap && cfgSnap.exists()) {
         const cfg = cfgSnap.val();
         if (cfg.judul) document.getElementById("displayJudulAcara").textContent = cfg.judul;
         if (cfg.sambutan) document.getElementById("displaySambutan").textContent = cfg.sambutan;
@@ -1719,7 +1731,7 @@
       ).join("");
 
       slides = [];
-      if (galSnap.exists()) galSnap.forEach(c => slides.push({ id: c.key, ...c.val() }));
+      if (galSnap && galSnap.exists()) galSnap.forEach(c => slides.push({ id: c.key, ...c.val() }));
 
       if (slides.length > 0) {
         document.getElementById("btnPrevSlide").classList.toggle("hidden", slides.length <= 1);
@@ -1740,9 +1752,9 @@
         startAutoSlide();
       }
 
-      const matCount = matSnap.exists() ? matSnap.numChildren() : 0;
-      const qaCount = qaSnap.exists() ? qaSnap.numChildren() : 0;
-      const winCount = winSnap.exists() ? winSnap.numChildren() : 0;
+      const matCount = countChildren(matSnap);
+      const qaCount = countChildren(qaSnap);
+      const winCount = countChildren(winSnap);
 
       document.getElementById("kpiMateriCount").textContent = `${matCount} Dokumen`;
       document.getElementById("kpiQaCount").textContent = `${qaCount} Aspirasi`;
@@ -2213,7 +2225,8 @@
       const fb = document.getElementById("qaFeedback");
       fb.textContent = "✓ Pertanyaan Anda berhasil dikirim dan langsung tampil di forum.";
       fb.className = "text-success mt-1";
-      loadQaList();
+      await loadQaList();
+      loadDashboardData();
     });
 
     window.loadQaList = async () => {
@@ -2280,7 +2293,8 @@
     window.deleteQaItem = async (id) => {
       if (!confirm("Hapus pertanyaan ini?")) return;
       await remove(ref(db, `qa/${id}`));
-      loadQaList();
+      await loadQaList();
+      loadDashboardData();
     };
 
     // ==================== 5. DOORPRIZE PANTAU PESERTA ====================
@@ -2723,13 +2737,15 @@
       document.getElementById("matUrl").value = "";
       document.getElementById("matDesc").value = "";
       await loadMaterialsAdmin();
+      loadDashboardData();
       alert(`✓ Dokumen "${judul}" berhasil ditambahkan ke kategori ${kategori}!`);
     });
 
     window.deleteMateriAdmin = async (id) => {
       if (!confirm("Hapus dokumen ini?")) return;
       await remove(ref(db, `materials/${id}`));
-      loadMaterialsAdmin();
+      await loadMaterialsAdmin();
+      loadDashboardData();
     };
 
     // Doorprize Admin
@@ -2880,6 +2896,7 @@
       document.getElementById("admClaimButtons").classList.add("hidden");
       activeCandidate = null;
       await loadDoorprizeAdmin();
+      loadDashboardData();
       alert("✓ Pemenang sah dicatat!");
     });
 
@@ -2922,6 +2939,7 @@
         await reauthenticateWithCredential(auth.currentUser, cred);
         await remove(ref(db, "doorprize"));
         await loadDoorprizeAdmin();
+        loadDashboardData();
         alert("✓ Seluruh data hadiah dan pemenang doorprize telah direset.");
       } catch {
         alert("Password salah. Reset doorprize dibatalkan.");
