@@ -1151,13 +1151,13 @@
       </section>
 
       <!-- ====================================================================== -->
-      <!-- VIEW 3: MATERI & TATA TERTIB RAT (KATEGORI TERPISAH)                   -->
+      <!-- VIEW 3: MATERI & TATA TERTIB RAT (KATEGORI TERPISAH - REAL TIME)       -->
       <!-- ====================================================================== -->
       <section id="view-materi" class="panel-section hidden">
         <div class="card">
           <div class="flex-between">
             <h3>Materi & Tata Tertib RAT KOPKARSAI</h3>
-            <button type="button" class="btn btn-outline btn-sm" onclick="loadMaterials()">🔄 Refresh Dokumen</button>
+            <span class="badge badge-success">● Sinkronisasi Real-Time</span>
           </div>
 
           <div class="btn-group mt-1" id="categoryFilterBar">
@@ -1176,7 +1176,7 @@
       </section>
 
       <!-- ====================================================================== -->
-      <!-- VIEW 4: TANYA & JAWAB ASPIRASI (SENSOR * DI GUEST, ADMIN JAWAB)        -->
+      <!-- VIEW 4: TANYA & JAWAB ASPIRASI (REAL TIME - SENSOR * DI GUEST)         -->
       <!-- ====================================================================== -->
       <section id="view-qa" class="panel-section hidden">
         <div class="card">
@@ -1198,7 +1198,7 @@
               <label for="qaText">Pertanyaan atau Usulan Sidang</label>
               <textarea id="qaText" class="form-control" rows="3" required placeholder="Tuliskan pertanyaan atau masukan Anda untuk dibahas dalam RAT..."></textarea>
             </div>
-            <button type="submit" class="btn btn-primary">📩 Kirim Pertanyaan</button>
+            <button type="submit" id="btnSubmitQa" class="btn btn-primary">📩 Kirim Pertanyaan</button>
           </form>
           <p id="qaFeedback" class="mt-1"></p>
         </div>
@@ -1206,7 +1206,7 @@
         <div class="card">
           <div class="flex-between">
             <h3>Daftar Pertanyaan & Jawaban Pengurus</h3>
-            <button type="button" class="btn btn-outline btn-sm" onclick="loadQaList()">🔄 Refresh</button>
+            <span class="badge badge-success">● Sinkronisasi Real-Time</span>
           </div>
           <div id="qaListContainer">
             <p class="muted mt-1">Memuat daftar pertanyaan...</p>
@@ -1591,6 +1591,7 @@
     let selectedWakil = null;
     let cachedMembers = null;
     let allMaterials = [];
+    let allQaItems = [];
     let selectedCategory = "ALL";
     let allPresensiMembers = [];
     let targetKuorum = 50;
@@ -1602,15 +1603,59 @@
       return val && typeof val === "object" ? Object.keys(val).length : 0;
     }
 
+    // ==================== REAL-TIME LISTENERS UNTUK MATERI & TANYA JAWAB ====================
+    function initRealtimeContentSync() {
+      // 1. Listener Real-Time Materi RAT
+      onValue(ref(db, "materials"), (snap) => {
+        const list = [];
+        if (snap.exists()) {
+          snap.forEach(c => {
+            const val = c.val();
+            if (val && typeof val === "object") {
+              list.push({ id: c.key, ...val });
+            }
+          });
+        }
+        allMaterials = list;
+
+        // Update angka di Home secara real-time
+        document.getElementById("kpiMateriCount").textContent = `${allMaterials.length} Dokumen`;
+        document.getElementById("donutMateriVal").textContent = `${allMaterials.length} File`;
+
+        // Render ulang tampilan Materi RAT & Tabel Admin
+        renderMaterials();
+        renderMaterialsAdminTable();
+      });
+
+      // 2. Listener Real-Time Tanya Jawab / Aspirasi
+      onValue(ref(db, "qa"), (snap) => {
+        const list = [];
+        if (snap.exists()) {
+          snap.forEach(c => {
+            const val = c.val();
+            if (val && typeof val === "object") {
+              list.push({ id: c.key, ...val });
+            }
+          });
+        }
+        allQaItems = list.reverse();
+
+        // Update angka di Home secara real-time
+        document.getElementById("kpiQaCount").textContent = `${allQaItems.length} Aspirasi`;
+
+        // Render ulang daftar Tanya Jawab
+        renderQaList();
+      });
+    }
+
     // ==================== AUTH & NAVIGASI VIEW DINAMIS ====================
     initGlobalAuth((adminState) => {
       isAdminUser = adminState;
+      renderQaList();
       const activeNav = document.querySelector(".nav-item.active");
       const currentView = activeNav ? activeNav.dataset.view : "home";
       if (!isAdminUser && (currentView === "presensi" || currentView === "admin")) {
         switchView("home");
-      } else if (currentView === "qa") {
-        loadQaList();
       } else if (currentView === "admin" && isAdminUser) {
         loadAllAdminData();
       }
@@ -1632,8 +1677,8 @@
 
       if (viewName === "home") loadDashboardData();
       else if (viewName === "registrasi") loadRegConfig();
-      else if (viewName === "materi") loadMaterials();
-      else if (viewName === "qa") loadQaList();
+      else if (viewName === "materi") renderMaterials();
+      else if (viewName === "qa") renderQaList();
       else if (viewName === "doorprize") initDoorprizeView();
       else if (viewName === "presensi") loadPresensiData();
       else if (viewName === "admin") loadAllAdminData();
@@ -1697,18 +1742,14 @@
     window.goToSlide = (idx) => { showSlide(idx); startAutoSlide(); };
 
     async function loadDashboardData() {
-      const [cfgRes, galRes, matRes, qaRes, winRes] = await Promise.allSettled([
+      const [cfgRes, galRes, winRes] = await Promise.allSettled([
         get(ref(db, "config")),
         get(ref(db, "gallery")),
-        get(ref(db, "materials")),
-        get(ref(db, "qa")),
         get(ref(db, "doorprize/winners"))
       ]);
 
       const cfgSnap = cfgRes.status === "fulfilled" ? cfgRes.value : null;
       const galSnap = galRes.status === "fulfilled" ? galRes.value : null;
-      const matSnap = matRes.status === "fulfilled" ? matRes.value : null;
-      const qaSnap = qaRes.status === "fulfilled" ? qaRes.value : null;
       const winSnap = winRes.status === "fulfilled" ? winRes.value : null;
 
       let rundownText = "08.00 - Registrasi Peserta\n09.00 - Pembukaan & Laporan Kuorum\n09.30 - Penyampaian LPJ Pengurus & Pengawas\n11.00 - Tanya Jawab & Pengesahan\n12.00 - Pengundian Doorprize RAT";
@@ -1752,13 +1793,7 @@
         startAutoSlide();
       }
 
-      const matCount = countChildren(matSnap);
-      const qaCount = countChildren(qaSnap);
       const winCount = countChildren(winSnap);
-
-      document.getElementById("kpiMateriCount").textContent = `${matCount} Dokumen`;
-      document.getElementById("kpiQaCount").textContent = `${qaCount} Aspirasi`;
-      document.getElementById("donutMateriVal").textContent = `${matCount} File`;
       document.getElementById("donutWinnerVal").textContent = `${winCount} Orang`;
     }
 
@@ -2129,13 +2164,6 @@
     // ==================== 3. MATERI & TATA TERTIB RAT ====================
     const CATEGORY_ORDER = ["Tata Tertib RAT", "LPJ Pengurus", "Laporan Pengawas", "RK & RAPB", "Dokumen Lainnya"];
 
-    window.loadMaterials = async () => {
-      const snap = await get(ref(db, "materials"));
-      allMaterials = [];
-      if (snap.exists()) snap.forEach(c => allMaterials.push({ id: c.key, ...c.val() }));
-      renderMaterials();
-    };
-
     function renderMaterials() {
       const container = document.getElementById("materiGroupedContainer");
       if (!allMaterials.length) {
@@ -2148,8 +2176,10 @@
 
       catsToShow.forEach(cat => {
         const items = allMaterials.filter(m => {
-          const mCat = m.kategori || "Dokumen Lainnya";
-          if (cat === "Dokumen Lainnya") return !["Tata Tertib RAT", "LPJ Pengurus", "Laporan Pengawas", "RK & RAPB"].includes(mCat);
+          const mCat = (m.kategori || "Dokumen Lainnya").trim();
+          if (cat === "Dokumen Lainnya") {
+            return !["Tata Tertib RAT", "LPJ Pengurus", "Laporan Pengawas", "RK & RAPB"].includes(mCat);
+          }
           return mCat === cat;
         });
 
@@ -2162,11 +2192,11 @@
                 ${items.map(item => `
                   <div class="materi-item" style="${isTatib ? "border-left: 4px solid #f59e0b; background:#fffbeb;" : ""}">
                     <div>
-                      <span class="badge ${isTatib ? "badge-gold" : "badge-primary"}">${item.kategori || "Dokumen Lainnya"}</span>
-                      <h4 class="mt-1">${item.judul}</h4>
-                      <p class="small muted mt-1">${item.deskripsi || "Dokumen resmi RAT KOPKARSAI."}</p>
+                      <span class="badge ${isTatib ? "badge-gold" : "badge-primary"}">${escapeHtml(item.kategori || "Dokumen Lainnya")}</span>
+                      <h4 class="mt-1">${escapeHtml(item.judul || "Dokumen RAT")}</h4>
+                      <p class="small muted mt-1">${escapeHtml(item.deskripsi || "Dokumen resmi RAT KOPKARSAI.")}</p>
                     </div>
-                    <a href="${item.url}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">📄 Buka / Unduh Dokumen</a>
+                    <a href="${escapeHtml(item.url || "#")}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">📄 Buka / Unduh Dokumen</a>
                   </div>
                 `).join("")}
               </div>
@@ -2187,7 +2217,7 @@
       });
     });
 
-    // ==================== 4. TANYA & JAWAB (SENSOR * DI GUEST, ADMIN JAWAB) ====================
+    // ==================== 4. TANYA & JAWAB (REAL TIME - SENSOR * DI GUEST) ====================
     function maskText(str, visiblePrefix = 2) {
       const clean = String(str || "").trim();
       if (!clean) return "***";
@@ -2207,41 +2237,42 @@
 
     document.getElementById("formQa").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const btn = document.getElementById("btnSubmitQa");
       const nama = document.getElementById("qaNama").value.trim();
       const nik = document.getElementById("qaNik").value.trim().toUpperCase();
       const pertanyaan = document.getElementById("qaText").value.trim();
       if (!nama || !nik || !pertanyaan) return;
 
-      await push(ref(db, "qa"), {
-        nama,
-        nik,
-        pertanyaan,
-        jawaban: "",
-        waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
-        createdAt: Date.now()
-      });
+      btn.disabled = true;
+      try {
+        await push(ref(db, "qa"), {
+          nama,
+          nik,
+          pertanyaan,
+          jawaban: "",
+          waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+          createdAt: Date.now()
+        });
 
-      document.getElementById("qaText").value = "";
-      const fb = document.getElementById("qaFeedback");
-      fb.textContent = "✓ Pertanyaan Anda berhasil dikirim dan langsung tampil di forum.";
-      fb.className = "text-success mt-1";
-      await loadQaList();
-      loadDashboardData();
+        document.getElementById("qaText").value = "";
+        const fb = document.getElementById("qaFeedback");
+        fb.textContent = "✓ Pertanyaan Anda berhasil dikirim dan langsung tampil di bawah ini.";
+        fb.className = "text-success mt-1";
+      } catch (err) {
+        alert("Gagal mengirim pertanyaan: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
     });
 
-    window.loadQaList = async () => {
-      const snap = await get(ref(db, "qa"));
+    function renderQaList() {
       const container = document.getElementById("qaListContainer");
-      const items = [];
-      if (snap.exists()) snap.forEach(c => items.push({ id: c.key, ...c.val() }));
-      items.reverse();
-
-      if (!items.length) {
+      if (!allQaItems.length) {
         container.innerHTML = `<p class="muted mt-1">Belum ada pertanyaan yang masuk.</p>`;
         return;
       }
 
-      container.innerHTML = items.map(q => {
+      container.innerHTML = allQaItems.map(q => {
         const displayNama = isAdminUser ? escapeHtml(q.nama) : escapeHtml(maskText(q.nama, 2));
         const displayNik = isAdminUser ? escapeHtml(q.nik) : escapeHtml(maskText(q.nik, 2));
         const hasAnswer = Boolean(q.jawaban && q.jawaban.trim());
@@ -2280,21 +2311,18 @@
           </div>
         `;
       }).join("");
-    };
+    }
 
     window.saveQaAnswer = async (id) => {
       const input = document.getElementById(`ansInput_${id}`);
       if (!input) return;
       await update(ref(db, `qa/${id}`), { jawaban: input.value.trim() });
       alert("✓ Jawaban berhasil disimpan!");
-      loadQaList();
     };
 
     window.deleteQaItem = async (id) => {
       if (!confirm("Hapus pertanyaan ini?")) return;
       await remove(ref(db, `qa/${id}`));
-      await loadQaList();
-      loadDashboardData();
     };
 
     // ==================== 5. DOORPRIZE PANTAU PESERTA ====================
@@ -2527,7 +2555,7 @@
       loadGalleryAdmin();
       loadConfigAdmin();
       loadMasterStats();
-      loadMaterialsAdmin();
+      renderMaterialsAdminTable();
       loadDoorprizeAdmin();
     }
 
@@ -2706,46 +2734,48 @@
       alert("✓ Seluruh data master anggota telah dihapus bersih.");
     });
 
-    async function loadMaterialsAdmin() {
-      const snap = await get(ref(db, "materials"));
+    function renderMaterialsAdminTable() {
       const tbody = document.getElementById("adminMateriTableBody");
-      if (!snap.exists()) {
+      if (!tbody) return;
+      if (!allMaterials.length) {
         tbody.innerHTML = `<tr><td colspan="4" class="text-center muted">Belum ada dokumen RAT yang ditambahkan.</td></tr>`;
         return;
       }
-      const list = [];
-      snap.forEach(c => list.push({ id: c.key, ...c.val() }));
-      tbody.innerHTML = list.map(m => `
+      tbody.innerHTML = allMaterials.map(m => `
         <tr>
-          <td><span class="badge badge-primary">${m.kategori || "Dokumen Lainnya"}</span></td>
-          <td><strong>${m.judul}</strong><br/><span class="small muted">${m.deskripsi || ""}</span></td>
-          <td><a href="${m.url}" target="_blank" rel="noopener">Lihat Link</a></td>
+          <td><span class="badge badge-primary">${escapeHtml(m.kategori || "Dokumen Lainnya")}</span></td>
+          <td><strong>${escapeHtml(m.judul || "")}</strong><br/><span class="small muted">${escapeHtml(m.deskripsi || "")}</span></td>
+          <td><a href="${escapeHtml(m.url || "#")}" target="_blank" rel="noopener">Lihat Link</a></td>
           <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteMateriAdmin('${m.id}')">Hapus</button></td>
         </tr>
       `).join("");
     }
 
     document.getElementById("btnAddMateri").addEventListener("click", async () => {
+      const btn = document.getElementById("btnAddMateri");
       const kategori = document.getElementById("matKategori").value;
       const judul = document.getElementById("matJudul").value.trim();
       const url = document.getElementById("matUrl").value.trim();
       const deskripsi = document.getElementById("matDesc").value.trim();
       if (!judul || !url) return alert("Judul dan Tautan File wajib diisi.");
 
-      await push(ref(db, "materials"), { kategori, judul, url, deskripsi, createdAt: Date.now() });
-      document.getElementById("matJudul").value = "";
-      document.getElementById("matUrl").value = "";
-      document.getElementById("matDesc").value = "";
-      await loadMaterialsAdmin();
-      loadDashboardData();
-      alert(`✓ Dokumen "${judul}" berhasil ditambahkan ke kategori ${kategori}!`);
+      btn.disabled = true;
+      try {
+        await push(ref(db, "materials"), { kategori, judul, url, deskripsi, createdAt: Date.now() });
+        document.getElementById("matJudul").value = "";
+        document.getElementById("matUrl").value = "";
+        document.getElementById("matDesc").value = "";
+        alert(`✓ Dokumen "${judul}" berhasil ditambahkan ke kategori ${kategori}!`);
+      } catch (err) {
+        alert("Gagal menambahkan dokumen: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     window.deleteMateriAdmin = async (id) => {
       if (!confirm("Hapus dokumen ini?")) return;
       await remove(ref(db, `materials/${id}`));
-      await loadMaterialsAdmin();
-      loadDashboardData();
     };
 
     // Doorprize Admin
@@ -2946,7 +2976,8 @@
       }
     });
 
-    // Muat data awal Home Dashboard
+    // Jalankan sinkronisasi real-time & muat dashboard
+    initRealtimeContentSync();
     loadDashboardData();
   </script>
 </body>
