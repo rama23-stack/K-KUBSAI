@@ -2681,32 +2681,70 @@
     });
 
     document.getElementById("btnUploadMaster").addEventListener("click", async () => {
+      const btn = document.getElementById("btnUploadMaster");
       const file = document.getElementById("fileMasterExcel").files[0];
       if (!file) return alert("Pilih file Excel master anggota terlebih dahulu.");
+      if (typeof XLSX === "undefined") {
+        return alert("Library Excel (SheetJS) gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.");
+      }
       if (!confirm("Upload file ini akan menggantikan data master anggota sebelumnya. Lanjutkan?")) return;
 
-      const wb = XLSX.read(await file.arrayBuffer());
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-      const membersObj = {};
-      let count = 0;
+      btn.disabled = true;
+      btn.textContent = "⏳ Memproses Excel...";
 
-      rows.forEach(r => {
-        const nik = String(r.NIK || r.nik || "").trim().toUpperCase();
-        const nama = String(r.NAMA || r.nama || "").trim();
-        const divisi = String(r.DIVISI || r.divisi || "UMUM").trim();
-        const kode = String(r.KODE || r.kode || "").trim();
-        if (nik && nama) {
-          membersObj[nik] = { nik, nama, divisi, kode, hadir: false, status: "" };
-          count++;
+      try {
+        const buffer = await file.arrayBuffer();
+        const wb = XLSX.read(buffer);
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+
+        if (!rows.length) {
+          alert("File Excel kosong atau tidak memiliki baris data.");
+          return;
         }
-      });
 
-      if (!count) return alert("Tidak ada baris valid ditemukan di Excel.");
-      await set(ref(db, "members"), membersObj);
-      await set(ref(db, "stats"), { totalCount: count, hadirCount: 0, hadirSendiriCount: 0, diwakilkanCount: 0 });
-      document.getElementById("fileMasterExcel").value = "";
-      await loadMasterStats();
-      alert(`✓ Berhasil mengunggah ${count} data master anggota!`);
+        const membersObj = {};
+        let count = 0;
+
+        rows.forEach(r => {
+          const cleanRow = {};
+          Object.keys(r).forEach(k => {
+            cleanRow[k.trim().toUpperCase()] = r[k];
+          });
+
+          const rawNik = String(cleanRow.NIK || cleanRow["NO INDUK"] || cleanRow["NO. INDUK"] || "").trim().toUpperCase();
+          const nik = rawNik.replace(/[.#$\/\[\]]/g, "");
+          const nama = String(cleanRow.NAMA || cleanRow["NAMA LENGKAP"] || cleanRow["NAMA ANGGOTA"] || "").trim();
+          const divisi = String(cleanRow.DIVISI || cleanRow.BAGIAN || cleanRow.DEPARTEMEN || "UMUM").trim();
+          const kode = String(cleanRow.KODE || cleanRow.PIN || "").trim();
+
+          if (nik && nama) {
+            membersObj[nik] = { nik, nama, divisi, kode, hadir: false, status: "" };
+            count++;
+          }
+        });
+
+        if (!count) {
+          const detectedCols = Object.keys(rows[0]).join(", ");
+          alert(`Tidak ada data valid ditemukan.\nKolom terdeteksi di baris 1 Excel Anda: [${detectedCols}]\n\nPastikan baris paling atas (Baris 1) langsung berisi header: NIK, NAMA, DIVISI.`);
+          return;
+        }
+
+        btn.textContent = `⏳ Menyimpan ${count} anggota...`;
+        await set(ref(db, "members"), membersObj);
+        await set(ref(db, "stats"), { totalCount: count, hadirCount: 0, hadirSendiriCount: 0, diwakilkanCount: 0 });
+
+        cachedMembers = null;
+        document.getElementById("fileMasterExcel").value = "";
+        await loadMasterStats();
+        alert(`✓ Berhasil mengunggah ${count} data master anggota!`);
+      } catch (err) {
+        console.error("Upload Master Error:", err);
+        alert(`❌ Gagal mengunggah master anggota:\n${err.message}\n\nPastikan Anda sudah login sebagai Admin dan Firebase Rules mengizinkan akses tulis ke /members.`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Upload & Timpa Master";
+      }
     });
 
     document.getElementById("btnDeleteSingleMember").addEventListener("click", async () => {
@@ -2720,6 +2758,7 @@
 
       await remove(ref(db, `members/${nik}`));
       await runTransaction(ref(db, "stats/totalCount"), (c) => Math.max(0, (c || 1) - 1));
+      cachedMembers = null;
       inputEl.value = "";
       await loadMasterStats();
       alert(`✓ Data anggota ${m.nama} (${nik}) berhasil dihapus.`);
@@ -2730,6 +2769,7 @@
       if (konfirmasi !== "HAPUS") return alert("Penghapusan dibatalkan.");
       await remove(ref(db, "members"));
       await set(ref(db, "stats"), { totalCount: 0, hadirCount: 0, hadirSendiriCount: 0, diwakilkanCount: 0 });
+      cachedMembers = null;
       await loadMasterStats();
       alert("✓ Seluruh data master anggota telah dihapus bersih.");
     });
