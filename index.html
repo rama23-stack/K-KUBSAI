@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RAT Koperasi Konsumen Usaha Bersama SAI (KOPKARSAI)</title>
+  <title>Dashboard RAT - Koperasi Konsumen Usaha Bersama SAI (KOPKARSAI)</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
+  <!-- Banner Mode Admin -->
   <div id="adminBanner" class="admin-banner hidden">
     <span>🔐 <strong>MODE ADMIN AKTIF</strong> (<span id="adminEmailLabel"></span>)</span>
     <div style="display:flex; gap:8px;">
@@ -17,151 +18,230 @@
     </div>
   </div>
 
-  <header class="main-header">
-    <div class="container header-flex">
-      <div class="brand">
-        <img src="logo.png" alt="Logo KOPKARSAI" class="brand-logo-img" onerror="this.style.display='none'" />
-        <div>
-          <h1>Koperasi Konsumen Usaha Bersama SAI</h1>
-          <p class="subtitle">KOPKARSAI &bull; Portal Resmi Rapat Anggota Tahunan (RAT)</p>
-        </div>
-      </div>
+  <div class="dashboard-shell">
+
+    <!-- ==================== SIDEBAR KIRI (GAYA REFERENSI) ==================== -->
+    <aside class="sidebar">
       <div>
-        <button id="btnOpenLoginModal" class="btn btn-outline-light guest-only">🔐 Login Admin</button>
+        <div class="sidebar-brand">
+          <div class="sidebar-logo-wrap">
+            <img src="logo.png" alt="Logo KOPKARSAI" onerror="this.style.display='none'" />
+          </div>
+          <div>
+            <h2>KOPKARSAI</h2>
+            <span>Portal RAT 2026</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a href="index.html" class="nav-item active">
+            <span class="nav-icon">🏠</span>
+            <span>Home</span>
+          </a>
+          <a href="registrasi.html" id="sideNavReg" class="nav-item">
+            <span class="nav-icon" id="sideRegIcon">📝</span>
+            <span id="sideRegLabel">Registrasi</span>
+          </a>
+          <a href="materi.html" class="nav-item">
+            <span class="nav-icon">📚</span>
+            <span>Materi RAT</span>
+          </a>
+          <a href="qa.html" class="nav-item">
+            <span class="nav-icon">💬</span>
+            <span>Tanya Jawab</span>
+          </a>
+          <a href="doorprize.html" class="nav-item">
+            <span class="nav-icon">🎁</span>
+            <span>Doorprize</span>
+          </a>
+        </nav>
       </div>
-    </div>
-  </header>
 
-  <main class="container main-content">
-
-    <!-- Hero Card Sambutan -->
-    <div class="card hero-card">
-      <div class="flex-between">
-        <span class="badge badge-gold">✨ Rapat Anggota Tahunan KOPKARSAI</span>
-        <span id="homeRegBadge" class="badge badge-success">Registrasi Dibuka</span>
+      <!-- Menu Khusus Admin di Bagian Bawah Sidebar -->
+      <div class="sidebar-bottom">
+        <a href="presensi.html" class="nav-item admin-only hidden">
+          <span class="nav-icon">📊</span>
+          <span>Presensi Kuorum</span>
+        </a>
+        <a href="admin.html" class="nav-item admin-only hidden">
+          <span class="nav-icon">⚙️</span>
+          <span>Management Admin</span>
+        </a>
+        <a href="#login" id="sideLoginTrigger" class="nav-item guest-only">
+          <span class="nav-icon">🔐</span>
+          <span>Login Admin</span>
+        </a>
       </div>
-      <h2 id="displayJudulAcara">Selamat Datang di Portal RAT Koperasi Konsumen Usaha Bersama SAI</h2>
-      <p id="displaySambutan" class="muted">Lakukan registrasi kehadiran, baca materi digital RAT, sampaikan aspirasi sidang, dan pantau pengundian doorprize secara langsung.</p>
-    </div>
+    </aside>
 
-    <!-- Galeri Foto Bergantian (Slideshow) -->
-    <div id="slideshowContainer" class="slideshow-wrapper hidden">
-      <div id="slidesTrack"></div>
-      <button type="button" class="slide-arrow prev" id="btnPrevSlide">&#10094;</button>
-      <button type="button" class="slide-arrow next" id="btnNextSlide">&#10095;</button>
-      <div class="slide-dots" id="slideDots"></div>
-    </div>
+    <!-- ==================== AREA DASHBOARD UTAMA ==================== -->
+    <main class="dashboard-main">
 
-    <!-- Status Sesi Anggota (Jika sudah registrasi di HP) -->
-    <div id="memberSessionCard" class="card session-card hidden">
-      <div class="flex-between">
+      <!-- TOP BAR (Welcome + Search + Refresh + User Pill) -->
+      <div class="topbar">
         <div>
-          <span class="badge badge-success">✓ Terdaftar di Sesi RAT</span>
-          <h3 id="sessNama" class="mt-1">-</h3>
-          <p class="muted small">NIK: <strong id="sessNik">-</strong> | Divisi: <strong id="sessDivisi">-</strong></p>
+          <h1 class="welcome-title" id="displayJudulAcara">Selamat Datang, Anggota KOPKARSAI!</h1>
+          <p class="welcome-sub" id="displaySambutan">Portal Resmi Rapat Anggota Tahunan Koperasi Konsumen Usaha Bersama SAI</p>
         </div>
-        <button id="btnClearSession" class="btn btn-sm btn-outline">Ganti NIK</button>
+
+        <div class="topbar-actions">
+          <div class="glass-search">
+            <span>🔍</span>
+            <input type="text" id="quickSearchInput" placeholder="Cari menu atau materi RAT..." />
+          </div>
+
+          <button type="button" id="btnRefreshDashboard" class="icon-pill-btn" title="Refresh Data Dashboard">
+            🔔<span class="notif-dot"></span>
+          </button>
+
+          <button type="button" id="btnOpenLoginModal" class="user-pill guest-only">
+            <span class="user-avatar-circle">A</span>
+            <span>Login Admin &#9662;</span>
+          </button>
+
+          <a href="admin.html" class="user-pill admin-only hidden" style="text-decoration:none;">
+            <span class="user-avatar-circle">✓</span>
+            <span>Admin Panel &#9662;</span>
+          </a>
+        </div>
       </div>
-    </div>
 
-    <!-- MENU UTAMA -->
-    <h3 class="section-title">Layanan & Menu Utama RAT</h3>
-    <div class="menu-grid">
+      <!-- ==================== BARIS ATAS: KARTU UTAMA + 2 KPI KANAN ==================== -->
+      <div class="bento-top-row">
 
-      <!-- MENU 1: REGISTRASI PESERTA (PUBLIK - ADA GEMBOK JIKA DITUTUP) -->
-      <a href="registrasi.html" id="cardMenuRegistrasi" class="menu-card">
-        <div>
-          <div class="menu-card-top">
-            <div class="menu-icon" id="regMenuIcon">📝</div>
-            <span class="menu-num" id="regMenuBadge">MENU 01 &bull; DIBUKA</span>
+        <!-- Kartu Besar Kiri: Galeri & Informasi RAT -->
+        <div class="bento-card">
+          <div class="bento-header">
+            <div>
+              <div class="bento-big-num" id="heroCardHeadline">RAT KOPKARSAI 2026</div>
+              <div class="bento-label-purple">Dokumentasi & Informasi Rapat Anggota Tahunan</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span class="small muted"><span style="color:var(--purple-main);">&#9679;</span> Portal Aktif</span>
+              <span class="small muted"><span style="color:var(--green-accent);">&#9679;</span> Live Sync</span>
+              <span class="pill-select">k-kubsai.my.id</span>
+            </div>
           </div>
-          <h3 class="mt-1" id="regMenuTitle">Registrasi Peserta</h3>
-          <p class="mt-1" id="regMenuDesc">Verifikasi NIK anggota aktif untuk mencatat kehadiran langsung atau perwakilan kuasa.</p>
-        </div>
-        <span class="menu-cta" id="regMenuCta">Buka Registrasi &rarr;</span>
-      </a>
 
-      <!-- MENU 2: MATERI RAT -->
-      <a href="materi.html" class="menu-card">
-        <div>
-          <div class="menu-card-top">
-            <div class="menu-icon">📚</div>
-            <span class="menu-num">MENU 02 &bull; DOKUMEN</span>
+          <!-- Area Slideshow Galeri -->
+          <div class="bento-slideshow" id="slideshowContainer">
+            <div id="slidesTrack" style="width:100%; height:100%;">
+              <div class="slide-item active" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
+                <h3 style="color:var(--purple-main); font-size:1.25rem;">Koperasi Konsumen Usaha Bersama SAI</h3>
+                <p class="muted small mt-1" style="max-width:480px;">Gunakan menu di samping kiri untuk melakukan registrasi kehadiran, membaca Tata Tertib & LPJ RAT, menyampaikan aspirasi, serta memantau undian doorprize.</p>
+              </div>
+            </div>
+            <button type="button" class="slide-arrow prev hidden" id="btnPrevSlide">&#10094;</button>
+            <button type="button" class="slide-arrow next hidden" id="btnNextSlide">&#10095;</button>
+            <div class="slide-dots" id="slideDots"></div>
           </div>
-          <h3 class="mt-1">Materi & Tata Tertib RAT</h3>
-          <p class="mt-1">Baca dan unduh Tata Tertib, LPJ Pengurus, Pengawas, RK/RAPB, dan dokumen lainnya.</p>
         </div>
-        <span class="menu-cta">Buka Dokumen &rarr;</span>
-      </a>
 
-      <!-- MENU 3: TANYA JAWAB -->
-      <a href="qa.html" class="menu-card">
-        <div>
-          <div class="menu-card-top">
-            <div class="menu-icon">💬</div>
-            <span class="menu-num">MENU 03 &bull; FORUM</span>
+        <!-- 2 Kartu KPI Kanan Atas -->
+        <div class="bento-right-stack">
+
+          <!-- KPI 1: Dokumen Materi RAT -->
+          <a href="materi.html" class="bento-card" style="text-decoration:none; color:inherit;">
+            <div class="kpi-card-inner">
+              <div class="kpi-circle-icon purple">📚</div>
+              <div>
+                <div class="bento-big-num" id="kpiMateriCount">0</div>
+                <div class="bento-label-purple">Dokumen Materi RAT</div>
+                <span class="pill-select" style="display:inline-block; margin-top:8px;">Tata Tertib & LPJ &rarr;</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- KPI 2: Tanya Jawab Aspirasi -->
+          <a href="qa.html" class="bento-card" style="text-decoration:none; color:inherit;">
+            <div class="kpi-card-inner">
+              <div class="kpi-circle-icon green">💬</div>
+              <div>
+                <div class="bento-big-num" id="kpiQaCount">0</div>
+                <div class="bento-label-purple">Aspirasi & Tanya Jawab</div>
+                <span class="pill-select" style="display:inline-block; margin-top:8px;">Forum Sidang &rarr;</span>
+              </div>
+            </div>
+          </a>
+
+        </div>
+      </div>
+
+      <!-- ==================== BARIS BAWAH: DONUT CHART + RUNDOWN + KARTU JADWAL ==================== -->
+      <div class="bento-bottom-row">
+
+        <!-- Kartu Bawah 1: Donut Ring Ringkasan Menu & Sesi -->
+        <div class="bento-card">
+          <div class="bento-header">
+            <h3 style="font-size:1.02rem; font-weight:800;">Status Layanan RAT</h3>
+            <span class="pill-select">Hari Ini</span>
           </div>
-          <h3 class="mt-1">Tanya & Jawab Aspirasi</h3>
-          <p class="mt-1">Kirim pertanyaan atau usulan resmi (identitas disensor di publik) dan lihat jawaban pengurus.</p>
-        </div>
-        <span class="menu-cta">Masuk Tanya Jawab &rarr;</span>
-      </a>
 
-      <!-- MENU 4: DOORPRIZE -->
-      <a href="doorprize.html" class="menu-card">
-        <div>
-          <div class="menu-card-top">
-            <div class="menu-icon">🎁</div>
-            <span class="menu-num">MENU 04 &bull; UNDIAN</span>
+          <div class="donut-layout">
+            <!-- SVG Concentric Donut Ring (Identik dengan Gaya Referensi) -->
+            <svg width="128" height="128" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#e2e8f0" stroke-width="11" />
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#4338ca" stroke-width="11"
+                stroke-dasharray="210 289" stroke-linecap="round" transform="rotate(-90 60 60)" />
+              <circle cx="60" cy="60" r="30" fill="none" stroke="#dcfce7" stroke-width="10" />
+              <circle cx="60" cy="60" r="30" fill="none" stroke="#22c55e" stroke-width="10"
+                stroke-dasharray="130 188" stroke-linecap="round" transform="rotate(-90 60 60)" />
+            </svg>
+
+            <div class="donut-legend">
+              <div class="legend-item">
+                <div class="legend-dot-row"><span class="dot-purple"></span><span>Dokumen RAT</span></div>
+                <div class="legend-val" id="donutMateriVal">0 File</div>
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot-row"><span class="dot-green"></span><span>Pemenang Undian</span></div>
+                <div class="legend-val" id="donutWinnerVal">0 Orang</div>
+              </div>
+            </div>
           </div>
-          <h3 class="mt-1">Doorprize RAT</h3>
-          <p class="mt-1">Pantau layar pengundian hadiah dan daftar pemenang doorprize RAT KOPKARSAI.</p>
         </div>
-        <span class="menu-cta">Lihat Doorprize &rarr;</span>
-      </a>
 
-      <!-- MENU KHUSUS ADMIN 5: PRESENSI & KUORUM -->
-      <a href="presensi.html" class="menu-card admin-menu-card admin-only hidden">
-        <div>
-          <div class="menu-card-top">
-            <div class="menu-icon">📊</div>
-            <span class="menu-num">MENU 05 &bull; ADMIN</span>
+        <!-- Kartu Bawah 2: Susunan Acara / Rundown -->
+        <div class="bento-card">
+          <div class="bento-header">
+            <h3 style="font-size:1.02rem; font-weight:800;">Susunan Acara RAT</h3>
+            <span class="pill-select">Agenda</span>
           </div>
-          <h3 class="mt-1">Presensi & Kuorum</h3>
-          <p class="mt-1">Rekap kehadiran, perhitungan suara kuorum, summary perwakilan, dan export Excel.</p>
-        </div>
-        <span class="menu-cta">Lihat Presensi &rarr;</span>
-      </a>
-
-      <!-- MENU KHUSUS ADMIN 6: MANAGEMENT ADMIN -->
-      <a href="admin.html" class="menu-card admin-menu-card admin-only hidden">
-        <div>
-          <div class="menu-card-top">
-            <div class="menu-icon">⚙️</div>
-            <span class="menu-num">MENU 06 &bull; ADMIN</span>
+          <div id="displayRundownList" class="rundown-list">
+            <div class="rundown-row">Memuat susunan acara...</div>
           </div>
-          <h3 class="mt-1">Management Admin</h3>
-          <p class="mt-1">Buka/tutup registrasi, kelola galeri foto, info halaman, master anggota, dokumen, & undi doorprize.</p>
         </div>
-        <span class="menu-cta">Buka Management Admin &rarr;</span>
-      </a>
 
-    </div>
+        <!-- Kartu Bawah 3: Kartu Jadwal & Tombol Aksi Registrasi (Gaya Kartu RSVP Referensi) -->
+        <div class="schedule-cta-card">
+          <h3 style="font-size:1.05rem; font-weight:800; color:var(--text-dark);">Agenda RAT KOPKARSAI</h3>
 
-    <!-- Jadwal & Susunan Acara -->
-    <h3 class="section-title">Jadwal & Susunan Acara</h3>
-    <div class="card">
-      <div id="displayRundown" class="rundown-box" style="margin-top:0;">Memuat informasi acara...</div>
-    </div>
+          <div class="calendar-3d-badge">
+            <div class="cal-top-bar"></div>
+            <div class="cal-day-num">RAT</div>
+          </div>
 
-  </main>
+          <p class="fw-bold" style="font-size:0.95rem; color:var(--text-dark);" id="regCardStatusLabel">
+            Registrasi Kehadiran Dibuka
+          </p>
+          <p class="small muted" id="regCardSubLabel">Hadir Langsung / Perwakilan Kuasa</p>
+
+          <a href="registrasi.html" id="btnCardRegAction" class="btn btn-primary w-100 mt-1" style="border-radius:14px; padding:12px;">
+            📝 Isi Registrasi Sekarang
+          </a>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
 
   <!-- Modal Login Admin Global -->
   <div id="loginModal" class="modal hidden">
     <div class="modal-content">
       <div class="flex-between">
         <h3>Login Admin KOPKARSAI</h3>
-        <button id="btnCloseLoginModal" class="btn-close">&times;</button>
+        <button type="button" id="btnCloseLoginModal" class="btn-close">&times;</button>
       </div>
       <p class="small muted mt-1">Masuk menggunakan akun panitia untuk membuka Presensi Kuorum dan Management Admin.</p>
       <form id="formAdminLogin" class="mt-1">
@@ -179,10 +259,6 @@
     </div>
   </div>
 
-  <footer class="main-footer">
-    <p>&copy; 2026 Koperasi Konsumen Usaha Bersama SAI (KOPKARSAI) &bull; <strong>k-kubsai.my.id</strong></p>
-  </footer>
-
   <script type="module">
     import { auth, db, initGlobalAuth } from "./firebase-config.js";
     import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -193,6 +269,10 @@
     // Modal Login
     const loginModal = document.getElementById("loginModal");
     document.getElementById("btnOpenLoginModal").addEventListener("click", () => loginModal.classList.remove("hidden"));
+    document.getElementById("sideLoginTrigger").addEventListener("click", (e) => {
+      e.preventDefault();
+      loginModal.classList.remove("hidden");
+    });
     document.getElementById("btnCloseLoginModal").addEventListener("click", () => loginModal.classList.add("hidden"));
 
     document.getElementById("formAdminLogin").addEventListener("submit", async (e) => {
@@ -208,6 +288,17 @@
       } catch {
         errEl.textContent = "Login gagal: Email atau password salah.";
         errEl.classList.remove("hidden");
+      }
+    });
+
+    // Pencarian Cepat di Topbar
+    document.getElementById("quickSearchInput").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        const q = e.target.value.trim().toLowerCase();
+        if (q.includes("reg") || q.includes("hadir")) window.location.href = "registrasi.html";
+        else if (q.includes("tanya") || q.includes("qa")) window.location.href = "qa.html";
+        else if (q.includes("door") || q.includes("undi")) window.location.href = "doorprize.html";
+        else window.location.href = "materi.html";
       }
     });
 
@@ -230,101 +321,92 @@
     document.getElementById("btnNextSlide").addEventListener("click", () => { showSlide(currentSlide + 1); startAutoSlide(); });
     window.goToSlide = (idx) => { showSlide(idx); startAutoSlide(); };
 
-    async function loadGallery() {
-      const snap = await get(ref(db, "gallery"));
-      slides = [];
-      if (snap.exists()) snap.forEach(c => slides.push({ id: c.key, ...c.val() }));
+    async function loadDashboardData() {
+      const [cfgSnap, galSnap, matSnap, qaSnap, winSnap] = await Promise.all([
+        get(ref(db, "config")),
+        get(ref(db, "gallery")),
+        get(ref(db, "materials")),
+        get(ref(db, "qa")),
+        get(ref(db, "doorprize/winners"))
+      ]);
 
-      const wrapper = document.getElementById("slideshowContainer");
-      if (!slides.length) {
-        wrapper.classList.add("hidden");
-        return;
-      }
-
-      wrapper.classList.remove("hidden");
-      document.getElementById("slidesTrack").innerHTML = slides.map((s, idx) => `
-        <div class="slide-item ${idx === 0 ? "active" : ""}">
-          <img src="${s.imageData}" alt="Foto RAT ${idx + 1}" />
-          ${s.caption ? `<div class="slide-caption">${s.caption}</div>` : ""}
-        </div>
-      `).join("");
-
-      document.getElementById("slideDots").innerHTML = slides.map((_, idx) => `
-        <button type="button" class="slide-dot ${idx === 0 ? "active" : ""}" onclick="goToSlide(${idx})"></button>
-      `).join("");
-
-      currentSlide = 0;
-      startAutoSlide();
-    }
-
-    // Sesi Anggota
-    function renderMemberSession() {
-      const saved = JSON.parse(localStorage.getItem("rat_sai_member") || "null");
-      const card = document.getElementById("memberSessionCard");
-      if (saved) {
-        card.classList.remove("hidden");
-        document.getElementById("sessNama").textContent = saved.nama;
-        document.getElementById("sessNik").textContent = saved.nik;
-        document.getElementById("sessDivisi").textContent = saved.divisi;
-      } else {
-        card.classList.add("hidden");
-      }
-    }
-    document.getElementById("btnClearSession").addEventListener("click", () => {
-      localStorage.removeItem("rat_sai_member");
-      renderMemberSession();
-    });
-
-    // Load Config & Status Buka/Tutup Registrasi (Tanda Gembok)
-    async function loadHomeData() {
-      const cfgSnap = await get(ref(db, "config"));
+      // 1. Config & Status Buka/Tutup Registrasi (Tanda Gembok)
       let regOpen = true;
+      let rundownText = "08.00 - Registrasi Peserta\n09.00 - Pembukaan & Laporan Kuorum\n09.30 - Penyampaian LPJ Pengurus & Pengawas\n11.00 - Tanya Jawab & Pengesahan\n12.00 - Pengundian Doorprize RAT";
 
       if (cfgSnap.exists()) {
         const cfg = cfgSnap.val();
         if (cfg.judul) document.getElementById("displayJudulAcara").textContent = cfg.judul;
         if (cfg.sambutan) document.getElementById("displaySambutan").textContent = cfg.sambutan;
-        if (cfg.rundown) document.getElementById("displayRundown").textContent = cfg.rundown;
+        if (cfg.rundown) rundownText = cfg.rundown;
         regOpen = cfg.regOpen !== false;
-      } else {
-        document.getElementById("displayRundown").textContent = "08.00 - Registrasi Peserta\n09.00 - Pembukaan & Laporan Kuorum\n09.30 - Penyampaian LPJ Pengurus & Pengawas\n11.00 - Tanya Jawab & Pengesahan\n12.00 - Pengundian Doorprize RAT";
       }
 
-      const topBadge = document.getElementById("homeRegBadge");
-      const cardReg = document.getElementById("cardMenuRegistrasi");
-      const iconReg = document.getElementById("regMenuIcon");
-      const badgeReg = document.getElementById("regMenuBadge");
-      const titleReg = document.getElementById("regMenuTitle");
-      const ctaReg = document.getElementById("regMenuCta");
+      // Render Rundown
+      const lines = rundownText.split("\n").map(l => l.trim()).filter(Boolean);
+      document.getElementById("displayRundownList").innerHTML = lines.map(line =>
+        `<div class="rundown-row"><strong>&#9679;</strong><span>${line}</span></div>`
+      ).join("");
+
+      // Update Indikator Gembok Registrasi (Sidebar & Kartu Jadwal)
+      const sideIcon = document.getElementById("sideRegIcon");
+      const sideLabel = document.getElementById("sideRegLabel");
+      const cardStatus = document.getElementById("regCardStatusLabel");
+      const cardSub = document.getElementById("regCardSubLabel");
+      const cardBtn = document.getElementById("btnCardRegAction");
 
       if (regOpen) {
-        topBadge.textContent = "Registrasi Dibuka";
-        topBadge.className = "badge badge-success";
-        iconReg.textContent = "📝";
-        badgeReg.textContent = "MENU 01 • DIBUKA";
-        badgeReg.style.background = "var(--primary-light)";
-        badgeReg.style.color = "var(--primary)";
-        titleReg.textContent = "Registrasi Peserta";
-        ctaReg.textContent = "Buka Registrasi →";
-        cardReg.style.opacity = "1";
+        sideIcon.textContent = "📝";
+        sideLabel.textContent = "Registrasi";
+        cardStatus.textContent = "Registrasi Kehadiran Dibuka";
+        cardSub.textContent = "Hadir Langsung / Perwakilan Kuasa";
+        cardBtn.textContent = "📝 Isi Registrasi Sekarang";
+        cardBtn.className = "btn btn-primary w-100 mt-1";
       } else {
-        topBadge.textContent = "🔒 Registrasi Ditutup";
-        topBadge.className = "badge badge-warning";
-        iconReg.textContent = "🔒";
-        iconReg.style.background = "#fef3c7";
-        iconReg.style.borderColor = "#f59e0b";
-        badgeReg.textContent = "🔒 MENU 01 • DITUTUP";
-        badgeReg.style.background = "#fef3c7";
-        badgeReg.style.color = "#92400e";
-        titleReg.textContent = "🔒 Registrasi Peserta (Ditutup)";
-        ctaReg.textContent = "Sesi Registrasi Ditutup Admin";
-        cardReg.style.opacity = "0.85";
+        sideIcon.textContent = "🔒";
+        sideLabel.textContent = "Registrasi (Tutup)";
+        cardStatus.textContent = "🔒 Registrasi Ditutup";
+        cardSub.textContent = "Sesi registrasi dikunci oleh panitia";
+        cardBtn.textContent = "🔒 Sesi Registrasi Ditutup";
+        cardBtn.className = "btn btn-secondary w-100 mt-1";
       }
+
+      // 2. Galeri Slideshow
+      slides = [];
+      if (galSnap.exists()) galSnap.forEach(c => slides.push({ id: c.key, ...c.val() }));
+
+      if (slides.length > 0) {
+        document.getElementById("btnPrevSlide").classList.toggle("hidden", slides.length <= 1);
+        document.getElementById("btnNextSlide").classList.toggle("hidden", slides.length <= 1);
+
+        document.getElementById("slidesTrack").innerHTML = slides.map((s, idx) => `
+          <div class="slide-item ${idx === 0 ? "active" : ""}">
+            <img src="${s.imageData}" alt="Foto RAT ${idx + 1}" />
+            ${s.caption ? `<div class="slide-caption">${s.caption}</div>` : ""}
+          </div>
+        `).join("");
+
+        document.getElementById("slideDots").innerHTML = slides.map((_, idx) => `
+          <button type="button" class="slide-dot ${idx === 0 ? "active" : ""}" onclick="goToSlide(${idx})"></button>
+        `).join("");
+
+        currentSlide = 0;
+        startAutoSlide();
+      }
+
+      // 3. Statistik Materi, Q&A, dan Pemenang Doorprize
+      const matCount = matSnap.exists() ? matSnap.numChildren() : 0;
+      const qaCount = qaSnap.exists() ? qaSnap.numChildren() : 0;
+      const winCount = winSnap.exists() ? winSnap.numChildren() : 0;
+
+      document.getElementById("kpiMateriCount").textContent = `${matCount} Dokumen`;
+      document.getElementById("kpiQaCount").textContent = `${qaCount} Aspirasi`;
+      document.getElementById("donutMateriVal").textContent = `${matCount} File`;
+      document.getElementById("donutWinnerVal").textContent = `${winCount} Orang`;
     }
 
-    renderMemberSession();
-    loadHomeData();
-    loadGallery();
+    document.getElementById("btnRefreshDashboard").addEventListener("click", loadDashboardData);
+    loadDashboardData();
   </script>
 </body>
 </html>
